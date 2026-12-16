@@ -343,3 +343,46 @@ html,body{background:#f4f6fa;color:var(--ministry-ink)}body{font-family:Inter,"S
  .serviceDemo .sd-ministry-footer-links button{font-size:10px}
  .serviceDemo .sd-ministry-footer-staff{padding:0 9px;font-size:9px}
 }
+
+/* Public Ministry directory: discovery-first, readable and usable at narrow widths. */
+.serviceDemo .sd-ministry-hero{background:linear-gradient(135deg,#f7f9fc 0%,#eaf0fb 100%);border-bottom:1px solid #dce3ed}
+.serviceDemo .sd-ministry-hero-inner{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);align-items:center;gap:clamp(24px,5vw,64px);padding-top:clamp(38px,6vw,76px);padding-bottom:clamp(38px,6vw,76px)}
+.serviceDemo .sd-ministry-hero-copy{max-width:760px}
+.serviceDemo .sd-ministry-hero-copy h1{font-size:clamp(2.5rem,6vw,5.2rem);line-height:1.02;letter-spacing:-.055em;font-weight:850;color:#172b46;margin:14px 0 18px}
+.serviceDemo .sd-ministry-hero-copy h1 em{color:#155eef;font-style:normal}
+.serviceDemo .sd-ministry-hero-copy>p{max-width:62ch;color:#34465e;font-size:clamp(1rem,1.5vw,1.12rem);line-height:1.65}
+.serviceDemo .sd-ministry-hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.serviceDemo .sd-ministry-primary,.serviceDemo .sd-ministry-secondary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 17px;border-radius:10px;font-weight:800}
+.serviceDemo .sd-ministry-primary{background:#155eef;color:#fff;border:1px solid #155eef}
+.serviceDemo .sd-ministry-secondary{background:#fff;color:#142b49;border:1px solid #9aabc1}
+.serviceDemo .sd-ministry-hero-note{margin-top:20px;color:#263b55;font-size:.9rem;font-weight:700}
+.serviceDemo .sd-ministry-hero-panel{padding:clamp(22px,3vw,34px);border:1px solid #b9c9df;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(19,48,83,.08)}
+.serviceDemo .sd-ministry-panel-mark{display:grid;place-items:center;width:52px;height:52px;margin-bottom:18px;border-radius:13px;background:#12345b;color:#fff;font-size:1.15rem;font-weight:900}
+.serviceDemo .sd-ministry-hero-panel .sd-kicker{color:#315b88;font-size:.72rem;letter-spacing:.08em}
+.serviceDemo .sd-ministry-hero-panel>strong{display:block;margin:12px 0 8px;color:#172b46;font-size:1.35rem;line-height:1.2}
+.serviceDemo .sd-ministry-hero-panel>p{color:#40536d;line-height:1.6}
+.serviceDemo .sd-ministry-panel-footer{display:flex;justify-content:space-between;gap:12px;margin-top:22px;padding-top:14px;border-top:1px solid #dce3ed;color:#40536d;font-size:.72rem;font-weight:800;letter-spacing:.06em}
+.serviceDemo .sd-ministry-public-access{display:inline-flex;align-items:center;min-height:38px;padding:8px 12px;border:1px solid #b9c9df;border-radius:9px;background:#f4f7fc;color:#1b3555;font-size:.82rem;font-weight:750}
+.serviceDemo .sd-ministry-directory-tools{padding:clamp(20px,3vw,30px);margin:20px 0 24px;border:1px solid #d4deeb;border-radius:16px;background:#fff}
+.serviceDemo .sd-ministry-directory-heading h2{margin:8px 0;color:#172b46;font-size:clamp(1.65rem,3vw,2.3rem);line-height:1.12}
+.serviceDemo .sd-ministry-directory-heading p,.serviceDemo .sd-ministry-boundary-note{color:#40536d;line-height:1.55}
+.serviceDemo .sd-ministry-search input{min-height:50px;border:1px solid #9aabc1;border-radius:10px;color:#172b46;background:#fff;font-size:1rem}
+.serviceDemo .sd-ministry-search input::placeholder{color:#5b6c82;opacity:1}
+.serviceDemo .sd-ministry-category-list{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.serviceDemo .sd-ministry-category-list button{min-height:42px;padding:9px 13px;border:1px solid #9aabc1;border-radius:999px;background:#fff;color:#243b59;font-size:.88rem;font-weight:750}
+.serviceDemo .sd-ministry-category-list button.is-active{background:#12345b;border-color:#12345b;color:#fff}
+.serviceDemo .sd-service-grid.is-ministry-directory{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.serviceDemo .sd-service-grid.is-ministry-directory .sd-service-card{display:flex;min-width:0;flex-direction:column;background:#fff;border:1px solid #cbd6e5;border-radius:15px;box-shadow:0 6px 20px rgba(19,48,83,.055)}
+.serviceDemo .sd-service-grid.is-ministry-directory .sd-service-media{min-height:130px;max-height:180px}
+.serviceDemo .sd-service-grid.is-ministry-directory .sd-service-info{display:flex;flex:1;flex-direction:column;padding:18px}
+.serviceDemo .sd-service-grid.is-ministry-directory .sd-service-title h3{color:#172b46;font-size:1.16rem;line-height:1.25}
+.serviceDemo .sd-service-grid.is-ministry-directory .sd-service-info>p{color:#40536d;font-size:.94rem;line-height:1.55}
+.serviceDemo .sd-service-grid.is-ministry-directory .sd-order-button{margin-top:auto;min-height:46px;background:#155eef;color:#fff;border-radius:9px;font-weight:800}
+.serviceDemo .sd-ministry-no-results{padding:28px;border:1px dashed #9aabc1;border-radius:14px;color:#172b46;background:#fff}
+.serviceDemo .sd-ministry-no-results p{color:#40536d}
+.serviceDemo .sd-ministry-no-results button{min-height:42px;padding:9px 13px;border:1px solid #155eef;border-radius:9px;background:#fff;color:#155eef;font-weight:800}
+.serviceDemo .sd-ministry-footer{background:#102944;color:#fff}
+.serviceDemo .sd-ministry-footer-links button,.serviceDemo .sd-ministry-footer-staff{min-height:42px;color:#fff}
+.serviceDemo :is(button,a,input,select,textarea):focus-visible{outline:3px solid #155eef;outline-offset:3px}
+@media(max-width:760px){.serviceDemo .sd-ministry-hero-inner{grid-template-columns:1fr}.serviceDemo .sd-ministry-hero-panel{max-width:560px}.serviceDemo .sd-service-grid.is-ministry-directory{grid-template-columns:1fr}.serviceDemo .sd-ministry-directory-tools{padding:17px}.serviceDemo .sd-ministry-category-list{flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:thin}.serviceDemo .sd-ministry-category-list button{flex:0 0 auto}.serviceDemo .sd-ministry-service-count{white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){.serviceDemo *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
