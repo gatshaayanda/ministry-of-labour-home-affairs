@@ -46,7 +46,7 @@ check(citizenCloud.includes("OUTBOX_KEY") && citizenCloud.includes("syncMinistry
 check(page.includes("queueMinistryCitizenRequest(cloudRequest)") && page.includes("void syncMinistryCitizenOutbox()"), "citizen submission must save locally first and synchronise without blocking the journey");
 check(account.includes("if (!online || !navigator.onLine)") && account.includes("Upload"), "offline account messaging must remain available while remote uploads are blocked");
 check(offline.includes("not queued for server delivery") && offline.includes("images") && offline.toLowerCase().includes("video streaming"), "offline guidance must clearly explain cached images, video limits and non-sync boundaries");
-check(page.includes("App shell saved") && page.includes("shell.match(\"/offline\")"), "the visible connectivity status must verify both the cached home page and offline fallback");
+check(page.includes("Offline-ready") && page.includes("shell.match(\"/offline\")") && page.includes("shell.match(\"/\")"), "the visible connectivity status must verify both the cached home page and offline fallback");
 check(pwaCss.includes(".pwaUpdate{position:fixed") && pwaCss.includes("bottom:auto"), "update-ready prompt must remain compact and clear of bottom navigation/actions");
 
 if (failures.length) {
