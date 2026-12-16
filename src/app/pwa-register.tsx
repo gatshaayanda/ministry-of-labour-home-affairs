@@ -12,7 +12,7 @@ function environment() {
   const standalone = window.matchMedia("(display-mode: standalone)").matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
   const ios = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const android = /Android/i.test(ua);
-  const embedded = /WhatsApp|Instagram|FBAN|FBAV|Messenger|Line\\/|Twitter|TikTok|Snapchat/i.test(ua) || (android && /; wv\\)/i.test(ua));
+  const embedded = /WhatsApp|Instagram|FBAN|FBAV|Messenger|Line|Twitter|TikTok|Snapchat/i.test(ua) || (android && /; wv/i.test(ua));
   return { standalone, ios, android, embedded };
 }
 function isIosSafari() {
@@ -39,7 +39,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
 
   useEffect(() => {
     const env = environment();
-    const embedded = initialEmbedded || env.embedded;
+  const embedded = /WhatsApp|Instagram|FBAN|FBAV|Messenger|Line|Twitter|TikTok|Snapchat/i.test(ua) || (android && /; wv/i.test(ua));
     setEmbeddedAndroid((initialEmbedded && initialAndroid) || (env.embedded && env.android));
     setManualInstall(!env.standalone && !embedded && isIosSafari());
     setDismissed(wasDismissed());
