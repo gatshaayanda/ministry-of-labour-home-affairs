@@ -126,7 +126,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   }
   function openBrowser() {
     const url = window.location.href;
-    if (environment().android) window.location.href = "intent://" + url.replace(/^https?:\\/\\//, "") + "#Intent;scheme=https;package=com.android.chrome;end";
+    if (environment().android) window.location.href = "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end";
     else window.open(url, "_blank", "noopener,noreferrer");
   }
   function applyUpdate() {
