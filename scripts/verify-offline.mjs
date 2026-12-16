@@ -18,8 +18,8 @@ const check = (condition, message) => { if (!condition) failures.push(message); 
 
 const shellCache = sw.match(/const CACHE_VERSION = "([^"]+)"/)?.[1];
 const mediaCache = sw.match(/const MEDIA_CACHE = "([^"]+)"/)?.[1];
-check(shellCache === "ministry-os-shell-v1", "Ministry must use its own versioned app-shell cache, separate from Iteration 13");
-check(mediaCache === "ministry-os-media-v1", "Ministry must use its own versioned media cache");
+check(shellCache === "ministry-os-shell-v2", "Ministry must use its own versioned app-shell cache, separate from Iteration 13");
+check(mediaCache === "ministry-os-media-v2", "Ministry must use its own versioned media cache");
 check(page.includes('caches.open("' + shellCache + '")'), "the connectivity indicator must inspect the exact Ministry shell cache");
 check(sw.includes('const required = path === "/" || path === "/offline"') && sw.includes("if (required) throw error;"), "home and offline fallback must be stored successfully before the service worker can install");
 check(sw.includes("const criticalAssets = [...discovered]") && sw.includes("Required app-shell asset returned") && sw.includes("await shell.put(request, response);"), "Next.js JavaScript and CSS must be precached before installation succeeds");
@@ -32,8 +32,8 @@ check(sw.includes('event.waitUntil(self.skipWaiting())') && sw.includes('event.d
 check(pwaRegister.includes('register("/sw.js", { updateViaCache: "none" })') && pwaRegister.includes("await registration.update()"), "service worker registration and update checks must bypass stale HTTP caching");
 check(pwaRegister.includes('window.addEventListener("online", online)') && pwaRegister.includes('document.addEventListener("visibilitychange", visibilityChange)'), "returning online or reopening the app must check for updates");
 check(pwaRegister.includes("event.preventDefault()") && pwaRegister.includes("void install()") && pwaRegister.includes("prompt.prompt()"), "native install prompt must be captured and invoked directly from the user's install action");
-check(layout.includes("iteration13-early-install-capture") && layout.includes("beforeInteractive") && layout.includes('applicationName:"Iteration 13"'), "protected early install capture and verified PWA application identity must remain intact");
-check(manifest.display === "standalone" && manifest.start_url === "/" && manifest.scope === "/" && manifest.name === "Iteration 13 | Service Studio", "installed PWA manifest identity, scope and standalone mode must remain valid");
+check(layout.includes("ministry-early-install-capture") && layout.includes("beforeInteractive") && layout.includes('applicationName:"Ministry Services"'), "protected early install capture and verified PWA application identity must remain intact");
+check(manifest.display === "standalone" && manifest.start_url === "/" && manifest.scope === "/" && manifest.name === "Ministry of Labour and Home Affairs", "installed PWA manifest identity, scope and standalone mode must remain valid");
 check(sw.includes('request.destination === "image"') && sw.includes("isApprovedMediaUrl(request.url)") && sw.includes('startsWith("image/")'), "only approved image CDN requests may use the bounded media cache");
 check(sw.includes("const MEDIA_LIMIT = 24") && sw.includes("const MEDIA_MAX_BYTES = 4 * 1024 * 1024") && sw.includes('response.type !== "opaque"'), "media caching must enforce entry, byte and readable-response limits");
 check(sw.includes("ministry-os-shell-") && sw.includes("ministry-os-media-") && sw.includes('key.startsWith("iteration13-shell-")'), "activation must remove obsolete Ministry and inherited Iteration 13 cache versions");
