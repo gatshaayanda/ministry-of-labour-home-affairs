@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 
 type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }> };
 type InstallState = "hidden" | "native" | "embedded";
-const DISMISSED_KEY = "ministry-os:install:dismissed";
 
 function environment() {
   if (typeof window === "undefined") return { standalone: true, ios: false, android: false, embedded: false };
@@ -20,9 +19,6 @@ function isIosSafari() {
   const nav = navigator;
   const ios = /iPad|iPhone|iPod/i.test(nav.userAgent) || (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
   return ios && /Safari/i.test(nav.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/i.test(nav.userAgent);
-}
-function wasDismissed() {
-  try { return sessionStorage.getItem(DISMISSED_KEY) === "1"; } catch { return false; }
 }
 export default function PwaRegister({ initialEmbedded = false, initialAndroid = false }: { initialEmbedded?: boolean; initialAndroid?: boolean }) {
   const promptRef = useRef<InstallPromptEvent | null>(null);
@@ -42,7 +38,6 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   const embedded = /WhatsApp|Instagram|FBAN|FBAV|Messenger|Line|Twitter|TikTok|Snapchat/i.test(ua) || (android && /; wv/i.test(ua));
     setEmbeddedAndroid((initialEmbedded && initialAndroid) || (env.embedded && env.android));
     setManualInstall(!env.standalone && !embedded && isIosSafari());
-    setDismissed(wasDismissed());
     let registration: ServiceWorkerRegistration | null = null;
     const inspect = () => { if (registration?.waiting && navigator.serviceWorker.controller) setUpdateReady(registration.waiting); };
     const checkUpdates = () => { if (registration && navigator.onLine) void registration.update().then(inspect).catch(() => {}); };
@@ -126,7 +121,6 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   }
   function dismissInstall() {
     setDismissed(true);
-    try { sessionStorage.setItem(DISMISSED_KEY, "1"); } catch {}
     setHelpOpen(false);
     setInstallState("hidden");
   }
