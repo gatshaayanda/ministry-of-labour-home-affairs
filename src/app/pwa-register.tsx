@@ -40,7 +40,7 @@ function installInstructions() {
   return {
     heading: "Install Ministry services.",
     kicker: "DESKTOP · CHROME / EDGE",
-    body: <>In Chrome or Edge, use the browser's <b>Install</b> control in the address bar, or open the browser menu and look for <b>Install page as app</b>. If neither option appears, this browser has not offered installation for this visit.</>,
+    body: <>In Chrome or Edge, use the browser&apos;s <b>Install</b> control in the address bar, or open the browser menu and look for <b>Install page as app</b>. If neither option appears, this browser has not offered installation for this visit.</>,
   };
 }
 
