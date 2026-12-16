@@ -466,3 +466,56 @@ html,body{background:#f4f6fa;color:var(--ministry-ink)}body{font-family:Inter,"S
 @media(max-width:850px){.serviceDemo .sd-ministry-hero-inner,.serviceDemo .sd-ministry-jobs-inner{grid-template-columns:1fr}.serviceDemo .sd-ministry-hero-panel{max-width:none}}
 @media(max-width:640px){.serviceDemo .sd-ministry-browse-grid{grid-template-columns:1fr 1fr}.serviceDemo .sd-ministry-browse-grid button{min-height:110px;padding:13px}.serviceDemo .sd-ministry-job-links{grid-template-columns:1fr}.serviceDemo .sd-ministry-hero-search{min-height:54px}.serviceDemo .sd-ministry-hero-search button{padding:0 12px}}
 @media(max-width:380px){.serviceDemo .sd-ministry-browse-grid{grid-template-columns:1fr}.serviceDemo .sd-ministry-popular-list button{min-height:76px}}
+
+
+/* Public masthead correction — Ministry identity, utility status and citizen navigation. */
+.serviceDemo .sd-topline{min-height:34px;background:#17263d;color:#e7edf6;border-bottom:1px solid #31425c}
+.serviceDemo .sd-utility-bar{min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.serviceDemo .sd-utility-label{color:#d9e3f1;font-size:10px;font-weight:800;letter-spacing:.14em;line-height:1.3}
+.serviceDemo .sd-utility-label span{padding:0 5px;color:#8da5c4}
+.serviceDemo .sd-topline .sd-connect-details{position:relative;display:flex;justify-content:flex-end}
+.serviceDemo .sd-topline .sd-connect{display:inline-flex;align-items:center;gap:8px;min-height:26px;padding:3px 0;color:#e7edf6;font-size:10px;font-weight:750;letter-spacing:.025em}
+.serviceDemo .sd-topline .sd-connect i{width:7px;height:7px;border-radius:50%;background:#67c59a;box-shadow:0 0 0 3px #67c59a22}
+.serviceDemo .sd-topline .sd-connect.is-offline i{background:#e6b45f;box-shadow:0 0 0 3px #e6b45f22}
+.serviceDemo .sd-topline .sd-connect-chevron{font-size:12px;opacity:.72}
+.serviceDemo .sd-connect-popover{z-index:40;right:0;left:auto;max-width:min(340px,calc(100vw - 28px));padding:14px 16px;border:1px solid #d8e1ee;border-radius:10px;background:#fff;color:#26364c;box-shadow:0 14px 34px #0c1b3026}
+.serviceDemo .sd-connect-popover strong{display:block;margin-bottom:6px;color:#172b46;font-size:13px;line-height:1.4}
+.serviceDemo .sd-connect-popover span{display:block;color:#52647b;font-size:12px;line-height:1.55}
+.serviceDemo .sd-header{position:sticky!important;top:0!important;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid #d9e1eb;box-shadow:0 5px 20px #172b460b;backdrop-filter:blur(12px)}
+.serviceDemo .sd-nav{min-height:94px;display:flex;align-items:center;justify-content:space-between;gap:28px;padding-top:12px;padding-bottom:12px}
+.serviceDemo .sd-brand{display:flex;align-items:center;gap:15px;min-width:0;padding:0;border:0;background:transparent;text-align:left;color:#172b46}
+.serviceDemo .sd-logo{display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;border:1px solid #d5deea;border-radius:13px;background:#fff;box-shadow:0 3px 10px #172b4610;overflow:hidden}
+.serviceDemo .sd-logo img{display:block;width:48px;height:48px;object-fit:contain}
+.serviceDemo .sd-brand-copy{display:grid;gap:3px;min-width:0}
+.serviceDemo .sd-brand-copy small{order:0;color:#536987;font-size:9px;font-weight:850;letter-spacing:.17em;line-height:1.3}
+.serviceDemo .sd-brand-copy strong{order:1;display:block;color:#172b46;font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,1.7vw,21px);font-weight:700;line-height:1.12;letter-spacing:-.025em}
+.serviceDemo .sd-brand-break{display:none}
+.serviceDemo .sd-brand-caption{order:2;margin-top:2px;color:#6b7b90;font-size:8px;font-weight:800;letter-spacing:.13em;line-height:1.3}
+.serviceDemo .sd-nav nav{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:nowrap}
+.serviceDemo .sd-nav nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 17px;border:1px solid transparent;border-radius:9px;background:transparent;color:#34465e;font-size:13px;font-weight:750;white-space:nowrap;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.serviceDemo .sd-nav nav button:hover{background:#f1f5fb;color:#12345b}
+.serviceDemo .sd-nav nav button.is-current:not(.sd-account-nav){background:#edf2fa;border-color:#d9e3f0;color:#12345b}
+.serviceDemo .sd-nav nav button.sd-account-nav{min-height:46px;padding:0 18px;background:#155eef;border:1px solid #155eef;color:#fff;box-shadow:0 4px 12px #155eef26}
+.serviceDemo .sd-nav nav button.sd-account-nav:hover{background:#104dcc;border-color:#104dcc}
+.serviceDemo .sd-nav nav button.sd-account-nav.is-current{background:#12345b;border-color:#12345b}
+.serviceDemo .sd-nav .sd-count{display:inline-grid;place-items:center;min-width:20px;height:20px;margin:0;padding:0 5px;border-radius:99px;background:#ffffff2b;color:inherit;font-size:10px;font-weight:850}
+@media(max-width:760px){
+ .serviceDemo .sd-utility-bar{gap:8px}
+ .serviceDemo .sd-utility-label{font-size:8px;letter-spacing:.1em}
+ .serviceDemo .sd-nav{min-height:0;align-items:stretch;flex-direction:column;gap:12px;padding-top:13px;padding-bottom:12px}
+ .serviceDemo .sd-brand{width:100%;gap:12px}
+ .serviceDemo .sd-logo{flex-basis:48px;width:48px;height:48px;border-radius:11px}
+ .serviceDemo .sd-logo img{width:40px;height:40px}
+ .serviceDemo .sd-brand-copy{gap:3px}
+ .serviceDemo .sd-brand-copy strong{font-size:18px}
+ .serviceDemo .sd-brand-caption{font-size:7px}
+ .serviceDemo .sd-nav nav{width:100%;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}
+ .serviceDemo .sd-nav nav button,.serviceDemo .sd-nav nav button.sd-account-nav{width:100%;min-height:46px;padding:0 10px;font-size:12px}
+}
+@media(max-width:390px){
+ .serviceDemo .sd-utility-label{font-size:7px;letter-spacing:.075em}
+ .serviceDemo .sd-topline .sd-connect{font-size:9px}
+ .serviceDemo .sd-brand-copy strong{font-size:16px}
+ .serviceDemo .sd-brand-caption{font-size:6.5px}
+ .serviceDemo .sd-nav nav button,.serviceDemo .sd-nav nav button.sd-account-nav{font-size:11px}
+}
