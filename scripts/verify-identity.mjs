@@ -15,10 +15,11 @@ if (!appManifest.includes('name: "Ministry of Labour and Home Affairs"') || !app
 if (!fs.existsSync(path.join(root, "public/ministry-icon.svg"))) failures.push("Ministry PWA icon asset is missing");
 if (!layout.includes('applicationName:"Ministry Services"') || !layout.includes('title:"Ministry Services"')) failures.push("document metadata must use Ministry identity");
 if (!layout.includes("__ministryInstallPrompt") || !layout.includes('strategy="beforeInteractive"')) failures.push("early native install prompt capture is missing");
-if (!pwa.includes('window.addEventListener("beforeinstallprompt", onPrompt)') || !pwa.includes('prompt.prompt()') || !pwa.includes('setShowInstallCard(!env.standalone && !embedded)')) failures.push("native prompt capture and always-visible browser install invitation are missing");
+if (!pwa.includes('window.addEventListener("beforeinstallprompt", onPrompt)') || !pwa.includes('event.preventDefault()') || !pwa.includes('prompt.prompt()')) failures.push("native browser install prompt capture and direct prompt action are missing");
 if (!pwa.includes('const [dismissed, setDismissed] = useState(false)') || !pwa.includes('setDismissed(true)')) failures.push("in-memory install dismissal state is missing");
-if (!pwa.includes('ministry-install-card') || !pwa.includes('setShowInstallCard(!env.standalone && !embedded)')) failures.push("browser install card must be available outside standalone and embedded browsers");
+if (!pwa.includes('ministry-install-card') || !pwa.includes('(canInstall || canShowManualInstall)') || !pwa.includes('setCanShowManualInstall(!env.standalone && !embedded && isIosSafari())')) failures.push("install invitation must appear only when a native prompt is available or iOS Safari guidance applies");
 if (!pwa.includes('Share</b>, choose <b>Add to Home Screen</b>')) failures.push("iOS Safari install guidance is missing");
+if (!pwa.includes('else if (current.ios && isIosSafari())')) failures.push("manual install guidance must be limited to iOS Safari when no native prompt exists");
 if (!pwa.includes('installState === "embedded"') || !pwa.includes('function openBrowser()')) failures.push("embedded browser handoff is missing");
 if (!pwa.includes('register("/sw.js", { updateViaCache: "none" })') || !pwa.includes("SKIP_WAITING")) failures.push("service worker update lifecycle is missing");
 if (!/ministry-os-shell-v[0-9]+/.test(sw) || !/ministry-os-media-v[0-9]+/.test(sw)) failures.push("isolated Ministry cache namespaces are missing");
