@@ -21,9 +21,17 @@ function environment() {
   return { standalone, ios, android, embedded };
 }
 
+function isIosSafari() {
+  if (typeof window === "undefined") return false;
+  const nav = window.navigator;
+  const ios = /iPad|iPhone|iPod/i.test(nav.userAgent) ||
+    (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
+  return ios && /Safari/i.test(nav.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/i.test(nav.userAgent);
+}
+
 function installInstructions() {
   const env = environment();
-  if (env.ios) {
+  if (env.ios && isIosSafari()) {
     return {
       heading: "Add Ministry services to your Home Screen.",
       kicker: "IPHONE & IPAD · SAFARI",
@@ -52,7 +60,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   const [updateReady, setUpdateReady] = useState<ServiceWorker | null>(null);
   const [embeddedAndroid, setEmbeddedAndroid] = useState(initialEmbedded && initialAndroid);
   const [canInstall, setCanInstall] = useState(false);
-  const [showInstallCard, setShowInstallCard] = useState(false);
+  const [canShowManualInstall, setCanShowManualInstall] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -61,7 +69,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
     const env = environment();
     const embedded = initialEmbedded || env.embedded;
     setEmbeddedAndroid((initialEmbedded && initialAndroid) || (env.embedded && env.android));
-    setShowInstallCard(!env.standalone && !embedded);
+    setCanShowManualInstall(!env.standalone && !embedded && isIosSafari());
 
     let active = true;
     let registration: ServiceWorkerRegistration | null = null;
@@ -76,7 +84,6 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       event.preventDefault();
       promptRef.current = event as InstallPromptEvent;
       setCanInstall(true);
-      setShowInstallCard(true);
       setDismissed(false);
       setCollapsed(false);
     };
@@ -95,9 +102,9 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
         setInstallState("embedded");
         return;
       }
-      if (promptRef.current) void install();
-      else {
-        setShowInstallCard(true);
+      if (promptRef.current) {
+        void install();
+      } else if (current.ios && isIosSafari()) {
         setHelpOpen(true);
         setInstallState("native");
       }
@@ -105,7 +112,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
     const installed = () => {
       promptRef.current = null;
       setCanInstall(false);
-      setShowInstallCard(false);
+      setCanShowManualInstall(false);
       setHelpOpen(false);
       setInstallState("hidden");
     };
@@ -179,9 +186,10 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   function install() {
     const prompt = promptRef.current;
     if (!prompt) {
-      setShowInstallCard(true);
-      setHelpOpen(true);
-      setInstallState("native");
+      if (isIosSafari()) {
+        setHelpOpen(true);
+        setInstallState("native");
+      }
       return;
     }
     promptRef.current = null;
@@ -218,8 +226,8 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
     }, 1800);
   }
 
-  const installVisible = showInstallCard && !environment().standalone &&
-    installState !== "embedded" && !dismissed && !(installState === "native" && helpOpen);
+  const installVisible = !environment().standalone && installState !== "embedded" &&
+    (canInstall || canShowManualInstall) && !dismissed && !(installState === "native" && helpOpen);
   const instructions = installInstructions();
 
   return <>
@@ -230,9 +238,9 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       </div>
       <button className="ministry-install-collapse" type="button" aria-label={collapsed ? "Expand install invitation" : "Collapse install invitation"} aria-expanded={!collapsed} onClick={() => setCollapsed(value => !value)}>{collapsed ? "＋" : "−"}</button>
       <button className="ministry-install-close" type="button" aria-label="Dismiss install invitation" onClick={dismissInstall}>×</button>
-      {!collapsed && <button className="ministry-install-action" type="button" onClick={() => { if (promptRef.current) install(); else { setHelpOpen(true); setInstallState("native"); } }}>{canInstall ? "Install Ministry services" : "How to install"} <span aria-hidden="true">↗</span></button>}
+      {!collapsed && <button className="ministry-install-action" type="button" onClick={install}>Install Ministry services <span aria-hidden="true">↗</span></button>}
     </aside>}
-    {installState === "native" && helpOpen && <div className="ministry-install-guide" role="presentation">
+    {installState === "native" && helpOpen && isIosSafari() && <div className="ministry-install-guide" role="presentation">
       <section role="dialog" aria-modal="false" aria-labelledby="ministry-install-title" aria-describedby="ministry-install-message">
         <button type="button" aria-label="Close install guidance" onClick={dismissInstall}>×</button>
         <span>{instructions.kicker}</span>
