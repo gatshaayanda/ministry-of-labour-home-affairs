@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait-primary", lang: "en", categories: ["government", "utilities"], prefer_related_applications: false,
     icons: [
       { src: "/ministry-icon.svg", sizes: "192x192", type: "image/svg+xml", purpose: "any" },
-      { src: "/ministry-icon.svg", sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+      { src: "/ministry-icon.svg", sizes: "512x512", type: "image/svg+xml", purpose: "maskable" }
     ],
     shortcuts: [
       { name: "Browse services", short_name: "Services", description: "Explore Ministry services and public guidance", url: "/" },
