@@ -160,6 +160,66 @@ const ministryServices = [
     "active": true
   },
   {
+    "id": "labour-compensation",
+    "name": "Workers’ Compensation",
+    "industry": "Labour & Workplace",
+    "price": 0,
+    "description": "Guidance on workers’ compensation matters, workplace injury enquiries and the appropriate assistance pathway. This is guidance and enquiry support only; it is not an official government fee or confirmation of a claim outcome.",
+    "media": "",
+    "mediaType": "image",
+    "active": true
+  },
+  {
+    "id": "labour-organisations",
+    "name": "Trade Unions & Employers’ Organisations",
+    "industry": "Labour & Workplace",
+    "price": 0,
+    "description": "Information and referral guidance for trade unions, employers’ organisations and related labour administration matters. This is guidance and enquiry support only; it is not an official government fee or confirmation of an outcome.",
+    "media": "",
+    "mediaType": "image",
+    "active": true
+  },
+  {
+    "id": "societies-registration",
+    "name": "Society & Association Registration",
+    "industry": "Societies & Organisations",
+    "price": 0,
+    "description": "Guidance for registering a society or association and understanding related compliance responsibilities. This is guidance and enquiry support only; it is not an official government fee or confirmation of registration.",
+    "media": "",
+    "mediaType": "image",
+    "active": true
+  },
+  {
+    "id": "societies-compliance",
+    "name": "Society Compliance & Records",
+    "industry": "Societies & Organisations",
+    "price": 0,
+    "description": "Guidance for registered societies and community organisations seeking information about records, updates and compliance. This is guidance and enquiry support only; it is not an official government fee or confirmation of an outcome.",
+    "media": "",
+    "mediaType": "image",
+    "active": true
+  },
+  {
+    "id": "libraries",
+    "name": "Public Library Services",
+    "industry": "Libraries & Archives",
+    "price": 0,
+    "description": "Information about public library services, access to resources and where to find library assistance. This is public information and enquiry guidance, not a digital library membership or account.",
+    "media": "",
+    "mediaType": "image",
+    "active": true
+  },
+  {
+    "id": "archives",
+    "name": "National Archives & Records",
+    "industry": "Libraries & Archives",
+    "price": 0,
+    "description": "Guidance on accessing archival collections, historical records and national documentary information. Access and reproduction remain subject to the responsible archives service.",
+    "media": "",
+    "mediaType": "image",
+    "active": true
+  },
+  {
     "id": "public-assistance",
     "name": "General Ministry Assistance",
     "industry": "Public Information & Assistance",
