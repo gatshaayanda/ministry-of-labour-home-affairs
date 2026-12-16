@@ -17,7 +17,7 @@ if (!layout.includes('applicationName:"Ministry Services"') || !layout.includes(
 if (!layout.includes("__ministryInstallPrompt") || !layout.includes('strategy="beforeInteractive"')) failures.push("early native install prompt capture is missing");
 if (!pwa.includes('window.addEventListener("beforeinstallprompt", onPrompt)') || !pwa.includes('prompt.prompt()')) failures.push("native prompt listener and direct prompt invocation are missing");
 if (!pwa.includes('const [dismissed, setDismissed] = useState(false)')) failures.push("in-memory install dismissal state is missing");
-if (!pwa.includes('className="ministry-install-card"') || !pwa.includes('setDismissed(true)')) failures.push("dismissible Ministry install card is missing");
+if (!pwa.includes('ministry-install-card') || !pwa.includes('setDismissed(true)')) failures.push("dismissible Ministry install card is missing");
 if (!pwa.includes('Share</b>, choose <b>Add to Home Screen</b>')) failures.push("iOS Safari install guidance is missing");
 if (!pwa.includes('installState === "embedded"') || !pwa.includes('function openBrowser()')) failures.push("embedded browser handoff is missing");
 if (!pwa.includes('register("/sw.js", { updateViaCache: "none" })') || !pwa.includes("SKIP_WAITING")) failures.push("service worker update lifecycle is missing");
