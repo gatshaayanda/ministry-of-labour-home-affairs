@@ -5,3 +5,11 @@
 .ministry-install-guide,.ministry-embedded-gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,24,43,.82);overscroll-behavior:contain}.ministry-install-guide section,.ministry-embedded-gate section{position:relative;width:100%;max-width:480px;padding:26px;border-radius:18px;background:#fff;color:#14233b;box-shadow:0 20px 60px rgba(0,0,0,.25)}.ministry-install-guide section>button:first-child{float:right}.ministry-install-guide section>span{display:block;margin:18px 0 8px;color:#315b88;font-size:.75rem;font-weight:800;letter-spacing:.08em}.ministry-install-guide h2,.ministry-embedded-gate h2{font-size:1.5rem;line-height:1.15}.ministry-install-guide p,.ministry-embedded-gate p{line-height:1.6}.ministry-install-primary,.ministry-embedded-gate section>button{min-height:44px;padding:10px 15px;border:0;border-radius:9px;background:#155eef;color:#fff;font-weight:800}.ministry-embedded-gate section>span{font-size:2rem}
 @media(min-width:700px){.ministry-install-card{left:auto;right:18px;bottom:18px;width:350px;margin:0}}
 @media(prefers-reduced-motion:reduce){.ministry-install-card *{scroll-behavior:auto;transition:none!important}}
+
+.ministry-install-mark img{display:block;width:31px;height:31px;object-fit:contain}
+.ministry-install-guide section{color:#14233b}
+.ministry-install-guide section>button:first-child{width:32px;height:32px;border:0;border-radius:50%;background:#edf2f8;color:#14233b;font-size:1.2rem;cursor:pointer}
+.ministry-install-guide section>span{display:block;margin:12px 0 8px;color:#315b88;font-size:.72rem;font-weight:850;letter-spacing:.09em}
+.ministry-install-guide h2{margin:0 0 12px;font-size:clamp(1.35rem,4vw,1.8rem);line-height:1.15;color:#14233b}
+.ministry-install-guide p{color:#40536d;font-size:.96rem;line-height:1.65}
+.ministry-install-primary{min-height:44px;padding:10px 15px;border:0;border-radius:9px;background:#155eef;color:#fff;font-weight:800;cursor:pointer}
