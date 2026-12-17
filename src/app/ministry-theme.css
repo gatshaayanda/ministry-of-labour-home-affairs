@@ -519,3 +519,106 @@ html,body{background:#f4f6fa;color:var(--ministry-ink)}body{font-family:Inter,"S
  .serviceDemo .sd-brand-caption{font-size:6.5px}
  .serviceDemo .sd-nav nav button,.serviceDemo .sd-nav nav button.sd-account-nav{font-size:11px}
 }
+
+
+/* Ministry public experience — Quiet civic editorial, task-first and service-led. */
+:root{
+  --ministry-paper:#f5f3ed;
+  --ministry-surface:#ffffff;
+  --ministry-ink:#17263d;
+  --ministry-muted:#4b5b70;
+  --ministry-blue:#2458e8;
+  --ministry-line:#d8dee8;
+}
+.serviceDemo .sd-ministry-hero{padding:clamp(34px,5vw,64px) 0;background:var(--ministry-paper);border-bottom:1px solid var(--ministry-line);color:var(--ministry-ink);overflow:hidden}
+.serviceDemo .sd-ministry-hero:after{display:none}
+.serviceDemo .sd-ministry-hero-inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);align-items:start;gap:clamp(28px,4.5vw,64px);padding-top:0;padding-bottom:0}
+.serviceDemo .sd-ministry-hero-copy{max-width:680px;padding-top:10px}
+.serviceDemo .sd-ministry-hero-copy>.sd-kicker{color:#315b88;font-size:11px;letter-spacing:.13em}
+.serviceDemo .sd-ministry-hero-copy h1{max-width:12ch;margin:16px 0 18px;color:var(--ministry-ink);font:700 clamp(2.65rem,5.4vw,4.7rem)/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.045em}
+.serviceDemo .sd-ministry-hero-copy h1 em{color:var(--ministry-blue);font-style:normal}
+.serviceDemo .sd-ministry-hero-copy>p{max-width:56ch;color:#40516a;font-size:16px;line-height:1.65}
+.serviceDemo .sd-ministry-hero-search{display:flex;align-items:center;gap:11px;max-width:660px;min-height:60px;margin-top:25px;padding:5px 6px 5px 16px;border:1px solid #aebaca;border-radius:11px;background:#fff;box-shadow:0 5px 16px #17263d0a}
+.serviceDemo .sd-ministry-hero-search>svg{flex:none;color:#536987}
+.serviceDemo .sd-ministry-hero-search input{flex:1;min-width:0;min-height:46px;border:0;outline:0;background:transparent;color:var(--ministry-ink);font-size:16px}
+.serviceDemo .sd-ministry-hero-search input::placeholder{color:#5b6b80;opacity:1}
+.serviceDemo .sd-ministry-hero-search button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border:0;border-radius:8px;background:var(--ministry-blue);color:#fff;font-size:14px;font-weight:800;white-space:nowrap}
+.serviceDemo .sd-ministry-hero-search button:hover{background:#1948c9}
+.serviceDemo .sd-ministry-search-feedback{margin:10px 0 0;color:#53647a;font-size:13px;line-height:1.45}
+.serviceDemo .sd-ministry-hero-note{margin-top:18px;color:#40516a;font-size:14px;line-height:1.55}
+.serviceDemo .sd-ministry-hero-note a{color:#174bbd;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.serviceDemo .sd-ministry-hero-panel{padding:clamp(20px,2.7vw,28px);border:1px solid #273b58;border-radius:15px;background:#17263d;color:#fff;box-shadow:0 12px 28px #17263d12}
+.serviceDemo .sd-ministry-panel-heading{margin-bottom:8px}
+.serviceDemo .sd-ministry-panel-kicker{display:block;margin-bottom:10px;color:#b8c9e1;font-size:11px;font-weight:850;letter-spacing:.13em}
+.serviceDemo .sd-ministry-panel-heading h2{margin:0;color:#fff;font:700 clamp(1.35rem,2vw,1.7rem)/1.2 Georgia,"Times New Roman",serif;letter-spacing:-.02em}
+.serviceDemo .sd-ministry-popular-list{display:grid;margin-top:12px}
+.serviceDemo .sd-ministry-popular-list button{display:grid;grid-template-columns:40px minmax(0,1fr) 20px;align-items:center;gap:12px;min-height:70px;padding:12px 2px;border:0;border-bottom:1px solid #ffffff25;border-radius:0;background:transparent;color:#fff;text-align:left;cursor:pointer}
+.serviceDemo .sd-ministry-popular-list button:hover{background:#ffffff0a}
+.serviceDemo .sd-ministry-popular-list button:focus-visible{outline:3px solid #a9c5ff;outline-offset:2px}
+.serviceDemo .sd-ministry-task-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid #6d8bb7;border-radius:10px;background:#263e60;color:#dce9ff}
+.serviceDemo .sd-ministry-task-copy{display:grid;gap:4px;min-width:0}
+.serviceDemo .sd-ministry-task-copy strong{color:#fff;font-size:15px;line-height:1.35}
+.serviceDemo .sd-ministry-task-copy small{color:#d0dbea;font-size:13px;line-height:1.4}
+.serviceDemo .sd-ministry-popular-list button>svg{color:#a9c5ff}
+.serviceDemo .sd-ministry-employment-feature{margin-top:18px;padding:16px;border:1px solid #d7e0eb;border-radius:11px;background:#fff;color:var(--ministry-ink)}
+.serviceDemo .sd-ministry-employment-heading{display:flex;align-items:center;gap:10px}
+.serviceDemo .sd-ministry-employment-heading>svg{flex:none;color:var(--ministry-blue)}
+.serviceDemo .sd-ministry-employment-heading>div{display:grid;gap:3px}
+.serviceDemo .sd-ministry-employment-heading span{color:#53647a;font-size:10px;font-weight:850;letter-spacing:.12em}
+.serviceDemo .sd-ministry-employment-heading strong{color:var(--ministry-ink);font-size:15px}
+.serviceDemo .sd-ministry-employment-feature>p{margin:9px 0 12px;color:#4b5b70;font-size:13px;line-height:1.5}
+.serviceDemo .sd-ministry-job-links{display:flex;flex-wrap:wrap;gap:7px}
+.serviceDemo .sd-ministry-job-links a,.serviceDemo .sd-ministry-job-links button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:39px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8faff;color:#203b66;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer}
+.serviceDemo .sd-ministry-job-links a:hover,.serviceDemo .sd-ministry-job-links button:hover{border-color:var(--ministry-blue);background:#eef3ff;color:#1748b4}
+.serviceDemo .sd-ministry-directory{padding:clamp(30px,4vw,48px) 0 64px}
+.serviceDemo .sd-ministry-directory-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:20px}
+.serviceDemo .sd-ministry-directory-heading .sd-kicker{color:#315b88;font-size:11px;letter-spacing:.13em}
+.serviceDemo .sd-ministry-directory-heading h2{margin:8px 0 7px;color:var(--ministry-ink);font:700 clamp(1.9rem,3.5vw,2.7rem)/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.035em}
+.serviceDemo .sd-ministry-directory-heading p{max-width:64ch;margin:0;color:#4b5b70;font-size:15px;line-height:1.55}
+.serviceDemo .sd-ministry-service-count{flex:none;padding:7px 10px;border:1px solid #d4dce6;border-radius:999px;background:#fff;color:#34465e;font-size:12px;font-weight:800}
+.serviceDemo .sd-ministry-directory-tools{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin:0 0 14px;padding:0;border:0;background:transparent}
+.serviceDemo .sd-ministry-directory-tools label{color:#34465e;font-size:13px;font-weight:750}
+.serviceDemo .sd-ministry-directory-tools select{min-width:min(310px,100%);min-height:44px;padding:0 38px 0 12px;border:1px solid #aebaca;border-radius:9px;background:#fff;color:var(--ministry-ink);font-size:14px}
+.serviceDemo .sd-ministry-boundary-note{margin:0 0 18px;padding:12px 14px;border-left:3px solid var(--ministry-blue);border-radius:0 8px 8px 0;background:#edf1f7;color:#3e5068;font-size:13px;line-height:1.55}
+.serviceDemo .sd-ministry-service-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.serviceDemo .sd-ministry-service-card{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:start;gap:12px;min-width:0;padding:17px;border:1px solid #d6dee8;border-radius:11px;background:#fff;box-shadow:0 3px 12px #17263d08}
+.serviceDemo .sd-ministry-service-mark{display:grid;place-items:center;width:38px;height:38px;border:1px solid #d8e2f1;border-radius:9px;background:#f0f4fb;color:#244f9e}
+.serviceDemo .sd-ministry-service-copy{min-width:0}
+.serviceDemo .sd-ministry-service-category{display:block;margin:1px 0 5px;color:#536987;font-size:11px;font-weight:800;line-height:1.35}
+.serviceDemo .sd-ministry-service-copy h3{margin:0 0 7px;color:var(--ministry-ink);font-size:16px;font-weight:800;line-height:1.35;letter-spacing:-.01em}
+.serviceDemo .sd-ministry-service-copy p{margin:0;color:#4b5b70;font-size:14px;line-height:1.55}
+.serviceDemo .sd-ministry-service-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;align-self:center;padding:8px 10px;border:1px solid #cbd7e8;border-radius:8px;background:#f6f8fc;color:#1d467f;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+.serviceDemo .sd-ministry-service-action:hover{border-color:var(--ministry-blue);background:#edf3ff;color:#1748b4}
+.serviceDemo .sd-ministry-no-results{grid-column:1/-1;padding:24px;border:1px dashed #aebaca;border-radius:11px;background:#fff;color:var(--ministry-ink)}
+.serviceDemo .sd-ministry-no-results p{margin:7px 0 13px;color:#4b5b70;font-size:14px;line-height:1.5}
+.serviceDemo .sd-ministry-no-results button{min-height:42px;padding:8px 12px;border:1px solid #2458e8;border-radius:8px;background:#fff;color:#1748b4;font-size:13px;font-weight:800}
+.serviceDemo :is(button,a,input,select,textarea):focus-visible{outline:3px solid #2458e8;outline-offset:3px}
+@media(max-width:960px){
+  .serviceDemo .sd-ministry-hero-inner{grid-template-columns:minmax(0,1fr);gap:26px}
+  .serviceDemo .sd-ministry-hero-copy{max-width:760px}
+  .serviceDemo .sd-ministry-hero-panel{max-width:760px}
+}
+@media(max-width:760px){
+  .serviceDemo .sd-ministry-hero{padding:30px 0 34px}
+  .serviceDemo .sd-ministry-hero-inner{gap:22px}
+  .serviceDemo .sd-ministry-hero-copy{padding-top:0}
+  .serviceDemo .sd-ministry-hero-copy h1{font-size:clamp(2.45rem,10vw,3.6rem)}
+  .serviceDemo .sd-ministry-hero-search{gap:8px;margin-top:19px;padding-left:12px}
+  .serviceDemo .sd-ministry-hero-search button{padding:0 11px;font-size:12px}
+  .serviceDemo .sd-ministry-hero-panel{padding:19px}
+  .serviceDemo .sd-ministry-directory{padding-top:30px}
+  .serviceDemo .sd-ministry-directory-heading{align-items:flex-start;flex-direction:column;gap:10px}
+  .serviceDemo .sd-ministry-directory-tools{align-items:flex-start;flex-direction:column;gap:7px}
+  .serviceDemo .sd-ministry-directory-tools select{width:100%;min-width:0}
+  .serviceDemo .sd-ministry-service-list{grid-template-columns:1fr}
+  .serviceDemo .sd-ministry-service-card{grid-template-columns:38px minmax(0,1fr);gap:10px 11px;padding:15px}
+  .serviceDemo .sd-ministry-service-action{grid-column:2;justify-self:start}
+}
+@media(max-width:420px){
+  .serviceDemo .sd-ministry-hero-search{flex-wrap:wrap;padding:9px}
+  .serviceDemo .sd-ministry-hero-search input{flex-basis:calc(100% - 34px)}
+  .serviceDemo .sd-ministry-hero-search button{width:100%}
+  .serviceDemo .sd-ministry-job-links{display:grid;grid-template-columns:1fr}
+  .serviceDemo .sd-ministry-job-links a,.serviceDemo .sd-ministry-job-links button{justify-content:space-between;width:100%}
+}
+@media(prefers-reduced-motion:reduce){.serviceDemo .sd-ministry-hero *,.serviceDemo .sd-ministry-directory *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

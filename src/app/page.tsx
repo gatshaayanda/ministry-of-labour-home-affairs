@@ -11,6 +11,7 @@ import AdminMoneyInsights from "@/app/AdminMoneyInsights";
 import MINISTRY_PRESET from "@/lib/ministry-preset";
 import { loadMyMinistryRequests, queueMinistryCitizenRequest, syncMinistryCitizenOutbox, type MinistryRequestInput } from "@/lib/ministry-citizen-cloud";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, BriefcaseBusiness, FileText, Globe, IdCard, Scale, Search } from "lucide-react";
 
 type Service = { id: string; name: string; industry?: string; price: number; description: string; media: string; mediaType: "image" | "video"; active: boolean; custom?: boolean };
 type DemoOrder = { id: string; serviceId: string; serviceName: string; serviceItems?: { id: string; name: string; price: number }[]; price: number; dueDate: string; customerName: string; email: string; whatsapp?: string; notificationOptIn?: boolean; brief: string; status: string; createdAt: string; statusUpdatedAt?: string; messages?: AccountMessage[]; paymentStatus?: "Unpaid" | "Partially paid (demo)" | "Paid (demo)"; originalPrice?: number; quotedPrice?: number; discountAmount?: number; discountCode?: string; paidAmount?: number; paidAt?: string; receiptNo?: string; isTest?: boolean; completedAt?: string };
@@ -734,13 +735,13 @@ export default function Home() {
     "Labour & workplace support": ["Labour & Workplace"],
     "Societies & organisations": ["Societies & Organisations"],
     "Libraries & archives": ["Libraries & Archives"],
+    "General assistance & public information": ["Public Information & Assistance"],
   };
   const ministryCategories = Object.keys(ministryCategoryGroups);
   const ministryPopularServices = [
-    { id: "identity-omang", title: "Get an Omang", detail: "Identity cards, renewals and collection guidance" },
-    { id: "employment-jobseekers", title: "Find work", detail: "Jobseeker registration and employment support" },
-    { id: "imm-passport", title: "Passport", detail: "Applications, renewals and collection guidance" },
-    { id: "labour-disputes", title: "Workplace help", detail: "Rights, disputes and workplace concerns" },
+    { id: "identity-omang", title: "Omang and civil records", detail: "Applications, renewals, replacements and record enquiries", category: "Identity & life events" },
+    { id: "imm-passport", title: "Passport or permit", detail: "Travel documents and immigration guidance", category: "Immigration & citizenship" },
+    { id: "labour-disputes", title: "A workplace concern", detail: "Workers’ rights, disputes and workplace support", category: "Labour & workplace support" },
   ];
   const ministryVisibleServices = activeServices.filter(service => {
     const matchesCategory = ministryCategory === "All services" || (ministryCategoryGroups[ministryCategory] || []).includes(service.industry || "");
@@ -1425,7 +1426,7 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
     <header className="sd-header"><div className="sd-wrap sd-nav"><button className="sd-brand" onClick={() => { setView("shop"); setNotice(""); window.scrollTo({top:0,behavior:"smooth"}); }} aria-label="Ministry of Labour and Home Affairs home"><span className="sd-logo"><img src="/ministry-icon.svg" alt="" /></span><span className="sd-brand-copy"><small>REPUBLIC OF BOTSWANA</small><strong>Ministry of Labour<br className="sd-brand-break" /> and Home Affairs</strong><span className="sd-brand-caption">OFFICIAL MINISTRY INFORMATION</span></span></button><nav aria-label="Main navigation"><button className={view === "shop" ? "is-current" : ""} aria-current={view === "shop" ? "page" : undefined} onClick={() => { setView("shop"); setNotice(""); }}>Services</button><button className={"sd-account-nav" + (view === "account" ? " is-current" : "")} aria-current={view === "account" ? "page" : undefined} onClick={() => { recordDemoJourney("Citizen account opened"); recordActivity("account", "Citizen account opened"); setView("account"); setNotice(""); }}>Citizen account <span className="sd-count">{data.orders.length}</span></button></nav>
 </div></header>
 
-    {view !== "login" && <ServiceGuide
+    {!isMinistryExperience && view !== "login" && <ServiceGuide
       view={view === "admin" ? "admin" : view === "account" ? "account" : "shop"}
       screen={view === "admin" ? `briefcase-${adminTab}` : view === "account" ? (orderFormOpen ? "request-form" : "customer-account") : "store"}
       onTrack={(event, details) => recordJourneyEvent(event, { ...details, source: "guide" })}
@@ -1439,39 +1440,87 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
 
 
     {view === "shop" && <>
-      {isMinistryExperience && <><section className="sd-ministry-hero">
+      {isMinistryExperience && <section className="sd-ministry-hero">
         <div className="sd-wrap sd-ministry-hero-inner">
           <div className="sd-ministry-hero-copy">
-            <span className="sd-kicker">REPUBLIC OF BOTSWANA · MINISTRY OF LABOUR & HOME AFFAIRS</span>
+            <span className="sd-kicker">MINISTRY SERVICES · BOTSWANA</span>
             <h1>What do you need <em>help with?</em></h1>
-            <p>Find the Ministry service that matches your situation. Get clear information and understand where to take your next step.</p>
-            <label className="sd-ministry-hero-search"><span aria-hidden="true">⌕</span><input type="search" value={ministrySearch} onChange={event => setMinistrySearch(event.target.value)} onKeyDown={event => { if (event.key === "Enter") document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }} placeholder="Search for a service, document or need…" aria-label="Search Ministry services" /><button type="button" onClick={() => document.getElementById("services")?.scrollIntoView({behavior:"smooth"})}>Search</button></label>
-            <div className="sd-ministry-hero-actions"><button type="button" className="sd-ministry-primary" onClick={() => document.getElementById("services")?.scrollIntoView({ behavior: "smooth" })}>Explore all services <span aria-hidden="true">↓</span></button><button type="button" className="sd-ministry-secondary" onClick={() => { setView("account"); setNotice(""); }}>Open citizen account <span aria-hidden="true">↗</span></button></div>
-            <div className="sd-ministry-hero-note"><span aria-hidden="true">✓</span> Browse public information without signing in</div>
+            <p>Start with your situation. Find the right Ministry information, understand what to prepare and see where to take your next step.</p>
+            <label className="sd-ministry-hero-search">
+              <Search size={20} aria-hidden="true" />
+              <input type="search" value={ministrySearch} onChange={event => setMinistrySearch(event.target.value)} onKeyDown={event => { if (event.key === "Enter") document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }} placeholder="Search by document, issue or service…" aria-label="Search all Ministry services" />
+              <button type="button" onClick={() => document.getElementById("services")?.scrollIntoView({behavior:"smooth"})}>Find services <ArrowRight size={16} aria-hidden="true" /></button>
+            </label>
+            <p className="sd-ministry-search-feedback" aria-live="polite">{ministrySearch.trim() ? ministryVisibleServices.length + " matching service" + (ministryVisibleServices.length === 1 ? "" : "s") : activeServices.length + " Ministry services available to browse"}</p>
+            <p className="sd-ministry-hero-note">Browse public information without signing in. <a href="#services">Browse all services</a></p>
           </div>
-          <div className="sd-ministry-hero-panel"><span className="sd-ministry-panel-kicker">START WITH A COMMON TASK</span><div className="sd-ministry-popular-list">{ministryPopularServices.map(item => { const service = activeServices.find(entry => entry.id === item.id); return service ? <button type="button" key={item.id} onClick={() => beginOrder(service)}><span><strong>{item.title}</strong><small>{item.detail}</small></span><b aria-hidden="true">↗</b></button> : null; })}</div><span className="sd-ministry-panel-footnote">Information and enquiry guidance · Official decisions remain with the responsible authorities</span></div>
-        </div>
-      </section>
-      <section className="sd-ministry-browse sd-wrap" aria-labelledby="sd-ministry-browse-title"><div className="sd-ministry-section-heading"><span className="sd-kicker">BROWSE BY WHAT YOU NEED</span><h2 id="sd-ministry-browse-title">Explore Ministry services</h2><p>You do not need to know which department handles your request.</p></div><div className="sd-ministry-browse-grid">{ministryCategories.map((category,index)=><button type="button" key={category} onClick={() => { setMinistryCategory(category); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}><span className="sd-ministry-browse-number">0{index+1}</span><strong>{category}</strong><span aria-hidden="true">↗</span></button>)}</div></section>
-      <section className="sd-ministry-jobs"><div className="sd-wrap sd-ministry-jobs-inner"><div><span className="sd-kicker">JOBS & OPPORTUNITIES</span><h2>Looking for work?</h2><p>Register as a jobseeker through the Government’s Labour Market Observatory, check official government vacancies, or explore employment and internship programmes.</p></div><div className="sd-ministry-job-links"><a href="https://gov.bw/employment-apprentice/job-seekers-data-base" target="_blank" rel="noreferrer">Register as a jobseeker <span aria-hidden="true">↗</span></a><a href="https://gov.bw/careers" target="_blank" rel="noreferrer">Find government vacancies <span aria-hidden="true">↗</span></a><button type="button" onClick={() => { setMinistrySearch("internship"); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Internships & employment programmes <span aria-hidden="true">↓</span></button></div></div></section></>}
-      <section className="sd-services sd-wrap sd-digital-store sd-store-collection" id="services">
-        <div className="sd-storefront-bar">
-          <div className="sd-storefront-title"><div><span className="sd-kicker">{sharedExample?.id === "ministry-labour-home-affairs-bw" ? "PUBLIC MINISTRY SERVICES" : "THE STORE"}</span><StoreAnnouncementSlot active={announcementIsActive && Boolean(data.announcement.trim() || data.announcementImage)} message={data.announcement} image={data.announcementImage} label={isMinistryExperience ? "MINISTRY NOTICE" : "BUSINESS UPDATE"} /></div></div>
-          <div className="sd-storefront-signals">{isMinistryExperience ? <span className="sd-ministry-public-access">Public service information · Browse without signing in</span> : <span className={"sd-store-availability is-"+(data.availability || "available")}><i aria-hidden="true"/>{data.availability === "limited" ? "Limited availability" : data.availability === "unavailable" ? "Currently unavailable" : "Available now"}</span>}</div>
-        </div>
-        {isMinistryExperience && <div className="sd-ministry-directory-tools"><div className="sd-ministry-directory-heading"><div><span className="sd-kicker">ALL MINISTRY SERVICES</span><h2>Find the right service</h2><p>Search by the document, issue or support you need.</p></div><span className="sd-ministry-service-count">{activeServices.length} services</span></div><label className="sd-ministry-search"><span aria-hidden="true">⌕</span><input type="search" value={ministrySearch} onChange={event => setMinistrySearch(event.target.value)} placeholder="Try Omang, birth certificate, permit, compensation…" aria-label="Search Ministry services" /></label><div className="sd-ministry-category-list" aria-label="Filter services by what you need"><button type="button" className={ministryCategory === "All services" ? "is-active" : ""} aria-pressed={ministryCategory === "All services"} onClick={() => setMinistryCategory("All services")}>All services</button>{ministryCategories.map(category => <button type="button" key={category} className={ministryCategory === category ? "is-active" : ""} aria-pressed={ministryCategory === category} onClick={() => setMinistryCategory(category)}>{category}</button>)}</div><p className="sd-ministry-boundary-note">This directory provides public information and enquiry guidance. Official applications, identity checks, fees and decisions remain with the responsible government authorities.</p></div>}
-        <div className={"sd-service-grid sd-store-grid "+(catalogueServices.length === 1 ? "has-featured-item" : catalogueServices.length > 4 ? "has-catalogue" : "has-small-catalogue")+(isMinistryExperience ? " is-ministry-directory" : "")}>
-          {catalogueServices.length ? catalogueServices.map((service,index)=><article className="sd-service-card sd-store-card" key={service.id}>
-            <div className={"sd-service-media sd-media-"+(index%4)+(service.mediaType==="video"?" is-video":"")}>
-              
-              <div className="sd-media-placeholder" hidden={Boolean(service.media)} aria-hidden="true"><span>{businessName || "THE STORE"}</span><strong>{service.name}</strong><i/></div>
-              {service.media&&service.mediaType==="video"?<StoreVideoPreview src={service.media} />:service.media?<StoreMediaImage src={service.media} alt={service.name+" preview"} />:null}
-              {service.media&&service.mediaType==="video"&&<span className="sd-service-media-badge">VIDEO PREVIEW</span>}
+          <aside className="sd-ministry-hero-panel" aria-labelledby="sd-ministry-task-title">
+            <div className="sd-ministry-panel-heading">
+              <span className="sd-ministry-panel-kicker">START WITH A COMMON TASK</span>
+              <h2 id="sd-ministry-task-title">Choose what sounds closest to your situation.</h2>
             </div>
-            <div className="sd-service-info">{service.industry && <div className="sd-service-meta"><span>{service.industry}</span></div>}<div className="sd-service-title"><h3>{service.name}</h3>{!isMinistryExperience && <strong>{money(service.price)}</strong>}</div><p>{isMinistryExperience ? service.description.replace(/\s*This is guidance and enquiry support only;.*$/i, "").trim() : service.description}</p><button className="sd-order-button" onClick={()=>beginOrder(service)}>{isMinistryExperience ? "Get service guidance" : "Select service"} <span aria-hidden="true">↗</span></button></div>
-          </article>) : <div className="sd-store-empty"><span aria-hidden="true">🛍️</span><strong>Something is being prepared.</strong><p>Products and services will appear here when the business publishes its catalogue.</p></div>}
+            <div className="sd-ministry-popular-list">
+              {ministryPopularServices.map(item => <button type="button" key={item.id} onClick={() => { setMinistryCategory(item.category); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>
+                <span className="sd-ministry-task-icon" aria-hidden="true">{item.id === "identity-omang" ? <IdCard size={20} /> : item.id === "imm-passport" ? <Globe size={20} /> : <Scale size={20} />}</span>
+                <span className="sd-ministry-task-copy"><strong>{item.title}</strong><small>{item.detail}</small></span>
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>)}
+            </div>
+            <div className="sd-ministry-employment-feature">
+              <div className="sd-ministry-employment-heading"><BriefcaseBusiness size={19} aria-hidden="true" /><div><span>LOOKING FOR WORK?</span><strong>Use the official job channels.</strong></div></div>
+              <p>Jobseeker registration and government vacancies are handled through the Government’s published channels.</p>
+              <div className="sd-ministry-job-links">
+                <a href="https://gov.bw/employment-apprentice/job-seekers-data-base" target="_blank" rel="noreferrer">Register as a jobseeker <ArrowUpRight size={14} aria-hidden="true" /></a>
+                <a href="https://gov.bw/careers" target="_blank" rel="noreferrer">Government vacancies <ArrowUpRight size={14} aria-hidden="true" /></a>
+                <button type="button" onClick={() => { setMinistryCategory("Jobs & employment"); setMinistrySearch("internship"); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Internships and programmes <ArrowRight size={14} aria-hidden="true" /></button>
+              </div>
+            </div>
+          </aside>
         </div>
-        {isMinistryExperience && catalogueServices.length === 0 && <div className="sd-ministry-no-results"><strong>No matching services found.</strong><p>Try another search term or choose All services.</p><button type="button" onClick={() => { setMinistrySearch(""); setMinistryCategory("All services"); }}>Clear search</button></div>}
+      </section>}
+      <section className="sd-services sd-wrap sd-digital-store sd-store-collection" id="services">
+        {isMinistryExperience ? <>
+          <div className="sd-ministry-directory">
+            <div className="sd-ministry-directory-heading">
+              <div><span className="sd-kicker">ALL MINISTRY SERVICES</span><h2>Browse the service directory</h2><p>Search above or choose a service area. You do not need to know which department handles your request.</p></div>
+              <span className="sd-ministry-service-count">{catalogueServices.length} {catalogueServices.length === 1 ? "service" : "services"}</span>
+            </div>
+            <div className="sd-ministry-directory-tools">
+              <label htmlFor="ministry-category-filter">Filter by service area</label>
+              <select id="ministry-category-filter" value={ministryCategory} onChange={event => setMinistryCategory(event.target.value)} aria-label="Filter Ministry services by service area">
+                <option>All services</option>
+                {ministryCategories.map(category => <option key={category} value={category}>{category}</option>)}
+              </select>
+            </div>
+            <p className="sd-ministry-boundary-note">This directory provides public information and enquiry guidance. Official applications, identity checks, fees and decisions remain with the responsible government authorities.</p>
+            <div className="sd-ministry-service-list">
+              {catalogueServices.length ? catalogueServices.map(service => <article className="sd-ministry-service-card" key={service.id}>
+                <span className="sd-ministry-service-mark" aria-hidden="true"><FileText size={19} /></span>
+                <div className="sd-ministry-service-copy">
+                  <span className="sd-ministry-service-category">{service.industry || "Ministry service"}</span>
+                  <h3>{service.name}</h3>
+                  <p>{service.description.replace(/\s*This is guidance and enquiry support only;.*$/i, "").trim()}</p>
+                </div>
+                <button type="button" className="sd-ministry-service-action" onClick={() => beginOrder(service)} aria-label={"Make an enquiry about " + service.name}>Make an enquiry <ArrowRight size={15} aria-hidden="true" /></button>
+              </article>) : <div className="sd-ministry-no-results" role="status"><strong>No matching services found.</strong><p>Try a different search or choose another service area.</p><button type="button" onClick={() => { setMinistrySearch(""); setMinistryCategory("All services"); }}>Clear search and filters</button></div>}
+            </div>
+          </div>
+        </> : <>
+          <div className="sd-storefront-bar">
+            <div className="sd-storefront-title"><div><span className="sd-kicker">THE STORE</span><StoreAnnouncementSlot active={announcementIsActive && Boolean(data.announcement.trim() || data.announcementImage)} message={data.announcement} image={data.announcementImage} label="BUSINESS UPDATE" /></div></div>
+            <div className="sd-storefront-signals"><span className={"sd-store-availability is-"+(data.availability || "available")}><i aria-hidden="true"/>{data.availability === "limited" ? "Limited availability" : data.availability === "unavailable" ? "Currently unavailable" : "Available now"}</span></div>
+          </div>
+          <div className={"sd-service-grid sd-store-grid "+(catalogueServices.length === 1 ? "has-featured-item" : catalogueServices.length > 4 ? "has-catalogue" : "has-small-catalogue")}>
+            {catalogueServices.length ? catalogueServices.map((service,index)=><article className="sd-service-card sd-store-card" key={service.id}>
+              <div className={"sd-service-media sd-media-"+(index%4)+(service.mediaType==="video"?" is-video":"")}>
+                <div className="sd-media-placeholder" hidden={Boolean(service.media)} aria-hidden="true"><span>{businessName || "THE STORE"}</span><strong>{service.name}</strong><i/></div>
+                {service.media&&service.mediaType==="video"?<StoreVideoPreview src={service.media} />:service.media?<StoreMediaImage src={service.media} alt={service.name+" preview"} />:null}
+                {service.media&&service.mediaType==="video"&&<span className="sd-service-media-badge">VIDEO PREVIEW</span>}
+              </div>
+              <div className="sd-service-info">{service.industry && <div className="sd-service-meta"><span>{service.industry}</span></div>}<div className="sd-service-title"><h3>{service.name}</h3><strong>{money(service.price)}</strong></div><p>{service.description}</p><button className="sd-order-button" onClick={()=>beginOrder(service)}>Select service <span aria-hidden="true">↗</span></button></div>
+            </article>) : <div className="sd-store-empty"><span aria-hidden="true">🛍️</span><strong>Something is being prepared.</strong><p>Products and services will appear here when the business publishes its catalogue.</p></div>}
+          </div>
+        </>}
       </section>
 
     </>}
