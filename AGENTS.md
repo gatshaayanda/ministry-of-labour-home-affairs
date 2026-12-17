@@ -597,3 +597,31 @@ The product owner has approved a top-down, screen-by-screen redesign of the Iter
 - PWA installation identity remains protected under the Iteration 13 install contract. Ministry visible web metadata may be Ministry-specific, but do not change app name, icon assets or install title until the complete identity migration is deliberately implemented and verified as one change.
 - This visual layer changes presentation only. It does not upgrade the owner demo gate to staff authentication, make browser-local Briefcase records cloud-persistent, verify official service content, or create integrations with 1Gov or government systems.
 - QA visual journeys at mobile and desktop widths: Public Ministry service discovery → enquiry start; Citizen Account current request/history; Briefcase navigation, queue/work panels and forms. Verify no overflow, clipped text, low contrast or loss of existing interactions.
+
+
+## Public landing visual upgrade — Botswana Civic Editorial (17 December 2026)
+
+### Approved direction
+- Public Ministry uses Quiet as its dominant visual genre and restrained Atmosphere in the hero. Citizen Account remains calm and task-focused; Ministry Briefcase remains Data-oriented. These are expressions of one Botswana Civic Modernism system, not separate brands.
+- The landing page's purpose is immediate public-service orientation: help people identify their need, find Ministry information, understand what to prepare and identify the next step. Public browsing and search never require sign-in.
+- Use an editorial masthead, confident serif display typography, readable sans-serif interface text, warm paper, institutional ink, accessible Ministry blue, precise borders and restrained depth. Maintain strong contrast, 14px+ body/control text and 12px+ supporting metadata.
+- The hero must establish a distinctive Ministry identity without becoming a decorative billboard. Keep the question-led headline and service search as the primary action. At common mobile widths, search must remain immediately discoverable and must not be pushed below a tall visual.
+- Use approved, authentic Botswana civic photography only when rights and context are clear. Until approved photography exists, use deliberate abstract civic geometry/illustration. Never fabricate Ministry buildings, staff, ceremonies, government seals, coat of arms, flags, endorsements or documentary-looking scenes. Abstract art must not imply it is a photograph or official emblem.
+- Common tasks are a secondary navigation layer below the hero, presented as a consistent, scannable task group. Each shortcut must filter the real Ministry directory and preserve the existing service journey.
+- Employment information is a distinct supporting band, not nested inside the hero or competing with service search. External job links must remain clearly identified and open safely.
+- Preserve the page sequence: Ministry masthead → question-led editorial hero and service search → common task shortcuts → employment information → searchable/filterable service directory → institutional footer. Do not add duplicate navigation, invented metrics or a second hero.
+- The service directory remains the content destination and source for enquiries. Do not replace it with static mock cards or duplicate the catalogue. Preserve category filtering, live search result feedback, no-results recovery and enquiry-start behavior.
+
+### Interaction and motion
+- Micro-interactions communicate affordance and feedback: restrained hover/focus/pressed states on controls, clear selected states for real filters, and short transitions on interactive surfaces. Target roughly 150–220ms for small UI transitions; never delay task completion.
+- No autoplay video/audio, animated intro, animated headline/logo, continuous floating elements, scroll-jacking or decorative parallax on the public landing page.
+- Respect prefers-reduced-motion; tasks and service discovery must remain usable with motion disabled, keyboard-only input and touch.
+- Focus indicators must be visible and not clipped. Never rely on hover or colour alone to communicate an action or selected state.
+- Decorative geometry must be hidden from assistive technology; meaningful labels, controls and result counts remain semantic and announced appropriately.
+
+### Research and acceptance discipline
+- Use W3C WCAG 2.2 and reduced-motion guidance, GOV.UK Design System and USWDS accessibility/design principles, Digital.gov visual design guidance, and Nielsen Norman Group homepage/visual design guidance as practical references. Industry trend reports may inspire experiments but do not outrank accessibility, user evidence, performance or service clarity.
+- Treat cognitive load, recognition over recall, visual hierarchy, Fitts's law, Gestalt grouping and aesthetic-usability as design lenses/hypotheses—not proof of improved outcomes. Validate the complete task, not just a screenshot.
+- Review at narrow mobile (320–390px), common mobile (390–430px), tablet and desktop widths. Check wrapping, search visibility, touch targets, focus, contrast, reduced motion, directory filtering, no-results recovery and enquiry start.
+- Verify real browser rendering and interactions against the exact commit. Source review and a successful build are not visual QA. Record untested viewport/device/browser honestly.
+- Keep this scope to the public landing page and Ministry-scoped stylesheet unless separately approved. Do not modify Citizen Account, Ministry Briefcase, Firebase, security rules, service-worker/PWA installation behavior or business-demo foundations for a landing-page art-direction change.
