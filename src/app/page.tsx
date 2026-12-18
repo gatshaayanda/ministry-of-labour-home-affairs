@@ -1499,7 +1499,7 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
                   <div className="sd-ministry-service-copy">
                     <span className="sd-ministry-service-category">{service.industry || "Ministry service"}</span>
                     <h3>{service.name}</h3>
-                    <p>{service.description.replace(/\\s*This is guidance and enquiry support only;.*$/i, "").trim()}</p>
+                    <p>{service.description.replace(/\s*This is guidance and enquiry support only;.*$/i, "").trim()}</p>
                   </div>
                   <button type="button" className="sd-ministry-service-action" onClick={() => beginOrder(service)} aria-label={"Make an enquiry about " + service.name}>Make an enquiry <ArrowRight size={15} aria-hidden="true" /></button>
                 </article>) : <div className="sd-ministry-no-results" role="status"><strong>No matching services found.</strong><p>Try a different search or browse the service topics.</p><button type="button" onClick={() => { setMinistrySearch(""); setMinistryCategory("All services"); }}>Clear search</button></div>}
