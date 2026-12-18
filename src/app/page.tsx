@@ -1464,6 +1464,11 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
         </section>
       <section className="sd-services sd-wrap sd-digital-store sd-store-collection" id="services">
         {isMinistryExperience ? <>
+            <div className="sd-ministry-directory">
+            <div className="sd-ministry-directory-heading">
+              <div><span className="sd-kicker">SERVICE DIRECTORY</span><h2>Browse by topic</h2><p>Choose the topic that best matches what you need.</p></div>
+              <span className="sd-ministry-service-count">{activeServices.length} {activeServices.length === 1 ? "service" : "services"}</span>
+            </div>
             <p className="sd-ministry-boundary-note">Information and enquiry guidance only. Official applications and decisions remain with the responsible authorities.</p>
             {ministryCategory === "All services" && !ministrySearch.trim() ? <div className="sd-ministry-topic-grid" aria-label="Ministry service topics">
               {ministryCategories.map(category => {
