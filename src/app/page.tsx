@@ -1441,83 +1441,65 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
 
     {view === "shop" && <>
       {isMinistryExperience && <>
-        <section className="sd-ministry-hero">
+        <section className="sd-ministry-hero" aria-labelledby="ministry-home-title">
           <div className="sd-wrap sd-ministry-hero-inner">
             <div className="sd-ministry-hero-copy">
-              <span className="sd-kicker">BOTSWANA · MINISTRY PUBLIC SERVICES</span>
-              <h1>What do you need <em>help with?</em></h1>
-              <p>Find the right Ministry information, understand what to prepare and know where to take your next step.</p>
+              <span className="sd-kicker">MINISTRY SERVICES · BOTSWANA</span>
+              <h1 id="ministry-home-title">What do you need <em>help with?</em></h1>
+              <p>Search for a service, document or issue. We’ll show you where to start.</p>
               <label className="sd-ministry-hero-search">
                 <Search size={21} aria-hidden="true" />
-                <input type="search" value={ministrySearch} onChange={event => setMinistrySearch(event.target.value)} onKeyDown={event => { if (event.key === "Enter") document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }} placeholder="Search by document, issue or service…" aria-label="Search all Ministry services" />
-                <button type="button" onClick={() => document.getElementById("services")?.scrollIntoView({behavior:"smooth"})}>Find services <ArrowRight size={17} aria-hidden="true" /></button>
+                <input type="search" value={ministrySearch} onChange={event => setMinistrySearch(event.target.value)} onKeyDown={event => { if (event.key === "Enter") document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }} placeholder="e.g. Omang, passport, work dispute" aria-label="Search Ministry services" />
+                <button type="button" onClick={() => document.getElementById("services")?.scrollIntoView({behavior:"smooth"})}>Search <ArrowRight size={17} aria-hidden="true" /></button>
               </label>
-              <p className="sd-ministry-search-feedback" aria-live="polite">{ministrySearch.trim() ? ministryVisibleServices.length + " matching service" + (ministryVisibleServices.length === 1 ? "" : "s") : ministryCategory === "All services" ? activeServices.length + " Ministry services available to browse" : ministryVisibleServices.length + " services in " + ministryCategory}</p>
-              <p className="sd-ministry-hero-note">Public information is open to everyone. <a href="#services">Browse all services</a></p>
-            </div>
-            <div className="sd-ministry-hero-art" aria-hidden="true">
-              <div className="sd-ministry-art-grid"></div>
-              <div className="sd-ministry-art-orbit sd-ministry-art-orbit-one"></div>
-              <div className="sd-ministry-art-orbit sd-ministry-art-orbit-two"></div>
-              <div className="sd-ministry-art-column sd-ministry-art-column-one"></div>
-              <div className="sd-ministry-art-column sd-ministry-art-column-two"></div>
-              <div className="sd-ministry-art-column sd-ministry-art-column-three"></div>
-              <div className="sd-ministry-art-caption"><span>PUBLIC SERVICE</span><strong>Information.<br/>Guidance.<br/>Next steps.</strong><small>MINISTRY OF LABOUR AND HOME AFFAIRS</small></div>
-              <span className="sd-ministry-art-coordinate">BOTSWANA / 24°39′S 25°55′E</span>
+              <p className="sd-ministry-search-feedback" aria-live="polite">{ministrySearch.trim() ? ministryVisibleServices.length + " matching " + (ministryVisibleServices.length === 1 ? "service" : "services") : "Public information is open to everyone."}</p>
+              <div className="sd-ministry-common-links" aria-label="Common service topics">
+                <span>Common topics</span>
+                <button type="button" onClick={() => { setMinistryCategory("Identity & life events"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Omang & civil records</button>
+                <button type="button" onClick={() => { setMinistryCategory("Immigration & citizenship"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Passport & permits</button>
+                <button type="button" onClick={() => { setMinistryCategory("Labour & workplace support"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Workplace help</button>
+              </div>
             </div>
           </div>
         </section>
-        <section className="sd-ministry-quick-tasks" aria-labelledby="sd-ministry-task-title">
-          <div className="sd-wrap">
-            <div className="sd-ministry-quick-heading"><div><span className="sd-kicker">START WITH A COMMON TASK</span><h2 id="sd-ministry-task-title">Where would you like to start?</h2></div><span>Choose the option closest to your situation.</span></div>
-            <div className="sd-ministry-popular-list">
-              {ministryPopularServices.map((item, index) => <button type="button" key={item.id} onClick={() => { setMinistryCategory(item.category); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>
-                <span className="sd-ministry-task-index">0{index + 1}</span>
-                <span className="sd-ministry-task-icon" aria-hidden="true">{item.id === "identity-omang" ? <IdCard size={21} /> : item.id === "imm-passport" ? <Globe size={21} /> : <Scale size={21} />}</span>
-                <span className="sd-ministry-task-copy"><strong>{item.title}</strong><small>{item.detail}</small></span>
-                <ArrowRight size={19} aria-hidden="true" />
-              </button>)}
-            </div>
-          </div>
-        </section>
-        <section className="sd-ministry-employment-band">
-          <div className="sd-wrap sd-ministry-employment-inner">
-            <div className="sd-ministry-employment-heading"><span className="sd-ministry-employment-icon"><BriefcaseBusiness size={22} aria-hidden="true" /></span><div><span>EMPLOYMENT INFORMATION</span><strong>Looking for work?</strong></div></div>
-            <p>Use the official jobseeker and vacancy channels. Find internship and programme guidance in the Ministry directory.</p>
-            <div className="sd-ministry-job-links">
-              <a href="https://gov.bw/employment-apprentice/job-seekers-data-base" target="_blank" rel="noreferrer">Register as a jobseeker <ArrowUpRight size={15} aria-hidden="true" /></a>
-              <a href="https://gov.bw/careers" target="_blank" rel="noreferrer">Government vacancies <ArrowUpRight size={15} aria-hidden="true" /></a>
-              <button type="button" onClick={() => { setMinistryCategory("Jobs & employment"); setMinistrySearch("internship"); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Internships and programmes <ArrowRight size={15} aria-hidden="true" /></button>
-            </div>
-          </div>
-        </section>
-      </>}
       <section className="sd-services sd-wrap sd-digital-store sd-store-collection" id="services">
         {isMinistryExperience ? <>
-          <div className="sd-ministry-directory">
-            <div className="sd-ministry-directory-heading">
-              <div><span className="sd-kicker">ALL MINISTRY SERVICES</span><h2>Browse the service directory</h2><p>Search above or choose a service area. You do not need to know which department handles your request.</p></div>
-              <span className="sd-ministry-service-count">{catalogueServices.length} {catalogueServices.length === 1 ? "service" : "services"}</span>
-            </div>
-            <div className="sd-ministry-directory-tools">
-              <label htmlFor="ministry-category-filter">Filter by service area</label>
-              <select id="ministry-category-filter" value={ministryCategory} onChange={event => setMinistryCategory(event.target.value)} aria-label="Filter Ministry services by service area">
-                <option>All services</option>
-                {ministryCategories.map(category => <option key={category} value={category}>{category}</option>)}
-              </select>
-            </div>
-            <p className="sd-ministry-boundary-note">This directory provides public information and enquiry guidance. Official applications, identity checks, fees and decisions remain with the responsible government authorities.</p>
-            <div className="sd-ministry-service-list">
-              {catalogueServices.length ? catalogueServices.map(service => <article className="sd-ministry-service-card" key={service.id}>
-                <span className="sd-ministry-service-mark" aria-hidden="true"><FileText size={19} /></span>
-                <div className="sd-ministry-service-copy">
-                  <span className="sd-ministry-service-category">{service.industry || "Ministry service"}</span>
-                  <h3>{service.name}</h3>
-                  <p>{service.description.replace(/\s*This is guidance and enquiry support only;.*$/i, "").trim()}</p>
-                </div>
-                <button type="button" className="sd-ministry-service-action" onClick={() => beginOrder(service)} aria-label={"Make an enquiry about " + service.name}>Make an enquiry <ArrowRight size={15} aria-hidden="true" /></button>
-              </article>) : <div className="sd-ministry-no-results" role="status"><strong>No matching services found.</strong><p>Try a different search or choose another service area.</p><button type="button" onClick={() => { setMinistrySearch(""); setMinistryCategory("All services"); }}>Clear search and filters</button></div>}
-            </div>
+            <p className="sd-ministry-boundary-note">Information and enquiry guidance only. Official applications and decisions remain with the responsible authorities.</p>
+            {ministryCategory === "All services" && !ministrySearch.trim() ? <div className="sd-ministry-topic-grid" aria-label="Ministry service topics">
+              {ministryCategories.map(category => {
+                const categoryCount = activeServices.filter(service => (ministryCategoryGroups[category] || []).includes(service.industry || "")).length;
+                const topicDescriptions: Record<string, string> = {
+                  "Identity & life events": "Omang, birth, marriage and death records",
+                  "Immigration & citizenship": "Passports, permits and citizenship",
+                  "Jobs & employment": "Jobseekers, vacancies and employment programmes",
+                  "Labour & workplace support": "Workers’ rights, disputes and workplace safety",
+                  "Societies & organisations": "Registration and guidance for societies",
+                  "Libraries & archives": "Library services, records and archives",
+                  "General assistance & public information": "Ministry help, notices and service referrals",
+                };
+                return <button type="button" className="sd-ministry-topic" key={category} onClick={() => { setMinistryCategory(category); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>
+                  <span className="sd-ministry-topic-copy"><strong>{category}</strong><small>{topicDescriptions[category] || "Service information and assistance"}</small></span>
+                  <span className="sd-ministry-topic-count">{categoryCount} {categoryCount === 1 ? "service" : "services"}</span>
+                  <ArrowRight size={18} aria-hidden="true" />
+                </button>;
+              })}
+            </div> : <>
+              <div className="sd-ministry-results-heading">
+                <strong>{ministrySearch.trim() ? "Search results" : ministryCategory}</strong>
+                <button type="button" onClick={() => { setMinistrySearch(""); setMinistryCategory("All services"); }}>Browse all topics</button>
+              </div>
+              <div className="sd-ministry-service-list">
+                {catalogueServices.length ? catalogueServices.map(service => <article className="sd-ministry-service-card" key={service.id}>
+                  <span className="sd-ministry-service-mark" aria-hidden="true"><FileText size={19} /></span>
+                  <div className="sd-ministry-service-copy">
+                    <span className="sd-ministry-service-category">{service.industry || "Ministry service"}</span>
+                    <h3>{service.name}</h3>
+                    <p>{service.description.replace(/\\s*This is guidance and enquiry support only;.*$/i, "").trim()}</p>
+                  </div>
+                  <button type="button" className="sd-ministry-service-action" onClick={() => beginOrder(service)} aria-label={"Make an enquiry about " + service.name}>Make an enquiry <ArrowRight size={15} aria-hidden="true" /></button>
+                </article>) : <div className="sd-ministry-no-results" role="status"><strong>No matching services found.</strong><p>Try a different search or browse the service topics.</p><button type="button" onClick={() => { setMinistrySearch(""); setMinistryCategory("All services"); }}>Clear search</button></div>}
+              </div>
+            </>}
           </div>
         </> : <>
           <div className="sd-storefront-bar">
