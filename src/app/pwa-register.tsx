@@ -18,7 +18,8 @@ function environment() {
   const android = /Android/i.test(ua);
   const embedded = /WhatsApp|Instagram|FBAN|FBAV|Messenger|Line\/|Twitter|TikTok|Snapchat/i.test(ua) ||
     (android && /; wv\)/i.test(ua));
-  return { standalone, ios, android, embedded };
+  const chrome = /Chrome\/|CriOS\//i.test(ua) && !/Edg\/|OPR\//i.test(ua);
+  return { standalone, ios, android, embedded, chrome };
 }
 
 function isIosSafari() {
@@ -60,6 +61,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   const [updateReady, setUpdateReady] = useState<ServiceWorker | null>(null);
   const [embeddedAndroid, setEmbeddedAndroid] = useState(initialEmbedded && initialAndroid);
   const [canInstall, setCanInstall] = useState(false);
+  const [showChromeInstallFallback, setShowChromeInstallFallback] = useState(false);
   const [canShowManualInstall, setCanShowManualInstall] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -70,6 +72,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
     const embedded = initialEmbedded || env.embedded;
     setEmbeddedAndroid((initialEmbedded && initialAndroid) || (env.embedded && env.android));
     setCanShowManualInstall(!env.standalone && !embedded && isIosSafari());
+    setShowChromeInstallFallback(!env.standalone && !embedded && env.chrome);
 
     let active = true;
     let registration: ServiceWorkerRegistration | null = null;
@@ -104,7 +107,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       }
       if (promptRef.current) {
         void install();
-      } else if (current.ios && isIosSafari()) {
+      } else if (!current.embedded) {
         setHelpOpen(true);
         setInstallState("native");
       }
@@ -186,7 +189,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   function install() {
     const prompt = promptRef.current;
     if (!prompt) {
-      if (isIosSafari()) {
+      if (!environment().standalone && !environment().embedded) {
         setHelpOpen(true);
         setInstallState("native");
       }
@@ -227,7 +230,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   }
 
   const installVisible = !environment().standalone && installState !== "embedded" &&
-    (canInstall || canShowManualInstall) && !dismissed && !(installState === "native" && helpOpen);
+    (canInstall || canShowManualInstall || showChromeInstallFallback) && !dismissed && !(installState === "native" && helpOpen);
   const instructions = installInstructions();
 
   return <>
@@ -240,7 +243,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       <button className="ministry-install-close" type="button" aria-label="Dismiss install invitation" onClick={dismissInstall}>×</button>
       {!collapsed && <button className="ministry-install-action" type="button" onClick={install}>Install Ministry services <span aria-hidden="true">↗</span></button>}
     </aside>}
-    {installState === "native" && helpOpen && isIosSafari() && <div className="ministry-install-guide" role="presentation">
+    {installState === "native" && helpOpen && !environment().embedded && <div className="ministry-install-guide" role="presentation">
       <section role="dialog" aria-modal="false" aria-labelledby="ministry-install-title" aria-describedby="ministry-install-message">
         <button type="button" aria-label="Close install guidance" onClick={dismissInstall}>×</button>
         <span>{instructions.kicker}</span>
