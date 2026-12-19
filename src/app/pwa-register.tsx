@@ -70,7 +70,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   useEffect(() => {
     const env = environment();
     const embedded = initialEmbedded || env.embedded;
-    setEmbeddedAndroid((initialEmbedded && initialAndroid) || (env.embedded && env.android));
+    setEmbeddedAndroid(Boolean(initialEmbedded && initialAndroid) || (env.embedded && env.android));
     setCanShowManualInstall(!env.standalone && !embedded && isIosSafari());
     setShowChromeInstallFallback(!env.standalone && !embedded && env.chrome);
 
