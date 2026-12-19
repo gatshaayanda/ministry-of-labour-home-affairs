@@ -826,3 +826,29 @@ html,body{background:#f4f6fa;color:var(--ministry-ink)}body{font-family:Inter,"S
 @media(prefers-reduced-motion:reduce){
  .serviceDemo .sd-ministry-topic,.serviceDemo .sd-ministry-common-links button{transition:none!important}
 }
+
+/* Citizen navigation: compact, stable, and high-clarity on scroll. */
+.serviceDemo .sd-header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.97);border-bottom:1px solid #d5deea;box-shadow:0 4px 14px rgba(23,38,61,.06);backdrop-filter:blur(12px)}
+.serviceDemo .sd-nav{min-height:66px;gap:16px}
+.serviceDemo .sd-brand{gap:10px;min-width:0}
+.serviceDemo .sd-logo{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:0;border-radius:11px;background:#17263d;box-shadow:none;overflow:hidden}
+.serviceDemo .sd-logo img{display:block;width:34px;height:34px;object-fit:contain}
+.serviceDemo .sd-brand-copy{display:grid;gap:3px;min-width:0}
+.serviceDemo .sd-brand-copy small{font-size:9px;line-height:1.1;letter-spacing:.12em;color:#52647b;font-weight:800}
+.serviceDemo .sd-brand-copy strong{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.2;letter-spacing:-.015em;font-weight:800;color:#17263d}
+.serviceDemo .sd-brand-break{display:none}
+.serviceDemo .sd-header nav{display:flex;align-items:center;gap:6px}
+.serviceDemo .sd-header nav button{min-height:40px;padding:8px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#35465e;font-size:13px;font-weight:750;white-space:nowrap}
+.serviceDemo .sd-header nav button:hover{background:#f1f5fb;color:#1748b4}
+.serviceDemo .sd-header nav button.is-current{background:#eaf0ff;border-color:#d3e0ff;color:#1748b4}
+.serviceDemo .sd-header .sd-count{display:inline-grid;place-items:center;min-width:21px;height:21px;margin-left:5px;padding:0 5px;border-radius:999px;background:#2458e8;color:#fff;font-size:10px;font-weight:850}
+@media(max-width:560px){
+ .serviceDemo .sd-nav{min-height:60px;padding-inline:0;gap:7px}
+ .serviceDemo .sd-logo{width:36px;height:36px;flex-basis:36px;border-radius:9px}
+ .serviceDemo .sd-logo img{width:29px;height:29px}
+ .serviceDemo .sd-brand-copy small{font-size:8px;letter-spacing:.08em}
+ .serviceDemo .sd-brand-copy strong{font-size:12px;max-width:145px}
+ .serviceDemo .sd-header nav{gap:3px}
+ .serviceDemo .sd-header nav button{min-height:36px;padding:7px 8px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.serviceDemo .sd-header{backdrop-filter:none}}
