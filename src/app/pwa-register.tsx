@@ -72,7 +72,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
     const embedded = initialEmbedded || env.embedded;
     setEmbeddedAndroid(Boolean(initialEmbedded && initialAndroid) || (env.embedded && env.android));
     setCanShowManualInstall(!env.standalone && !embedded && isIosSafari());
-    setShowChromeInstallFallback(!env.standalone && !embedded && env.chrome);
+    setShowChromeInstallFallback(Boolean(!env.standalone && !embedded && env.chrome));
 
     let active = true;
     let registration: ServiceWorkerRegistration | null = null;
