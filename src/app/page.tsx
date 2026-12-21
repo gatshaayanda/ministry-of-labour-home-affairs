@@ -799,9 +799,7 @@ export default function Home() {
     recordDemoJourney("Citizen account opened from " + category);
     recordActivity("account", "Citizen account opened · " + category);
     recordJourneyEvent("citizen_account_opened", { screen: "citizen-account" });
-    setView("account");
-    setNotice("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.location.assign("/account?topic=" + encodeURIComponent(category));
   }
   const announcementIsActive = data.announcementActive ?? Boolean(data.announcement.trim() || data.announcementImage);
   const currentHour = new Date().getHours();
