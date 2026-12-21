@@ -6,7 +6,7 @@ type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 };
-type InstallState = "hidden" | "native" | "embedded";
+type InstallState = "hidden" | "embedded";
 
 function environment() {
   if (typeof window === "undefined") return { standalone: true, ios: false, android: false, embedded: false };
@@ -39,17 +39,10 @@ function installInstructions() {
       body: <>In Safari, tap <b>Share</b>, choose <b>Add to Home Screen</b>, then tap <b>Add</b>. Open the new icon to launch Ministry services.</>,
     };
   }
-  if (env.android) {
-    return {
-      heading: "Install Ministry services.",
-      kicker: "ANDROID · CHROME",
-      body: <>In Chrome, open the <b>⋮ menu</b> and choose <b>Install app</b> or <b>Add to Home screen</b> if that option is available. If Chrome does not offer it, the browser has not made this site installable on this device yet.</>,
-    };
-  }
   return {
-    heading: "Install Ministry services.",
-    kicker: "DESKTOP · CHROME / EDGE",
-    body: <>In Chrome or Edge, use the browser&apos;s <b>Install</b> control in the address bar, or open the browser menu and look for <b>Install page as app</b>. If neither option appears, this browser has not offered installation for this visit.</>,
+    heading: "Add Ministry services to your Home Screen.",
+    kicker: "IPHONE & IPAD · SAFARI",
+    body: <>In Safari, tap <b>Share</b>, choose <b>Add to Home Screen</b>, then tap <b>Add</b>. Open the new icon to launch Ministry services.</>,
   };
 }
 
@@ -61,9 +54,9 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   const [updateReady, setUpdateReady] = useState<ServiceWorker | null>(null);
   const [embeddedAndroid, setEmbeddedAndroid] = useState(initialEmbedded && initialAndroid);
   const [canInstall, setCanInstall] = useState(false);
-  const [showChromeInstallFallback, setShowChromeInstallFallback] = useState(false);
+
   const [canShowManualInstall, setCanShowManualInstall] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
+
   const [dismissed, setDismissed] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
@@ -72,7 +65,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
     const embedded = initialEmbedded || env.embedded;
     setEmbeddedAndroid(Boolean(initialEmbedded && initialAndroid) || (env.embedded && env.android));
     setCanShowManualInstall(!env.standalone && !embedded && isIosSafari());
-    setShowChromeInstallFallback(Boolean(!env.standalone && !embedded && env.chrome));
+
 
     let active = true;
     let registration: ServiceWorkerRegistration | null = null;
@@ -107,16 +100,13 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       }
       if (promptRef.current) {
         void install();
-      } else if (!current.embedded) {
-        setHelpOpen(true);
-        setInstallState("native");
       }
     };
     const installed = () => {
       promptRef.current = null;
       setCanInstall(false);
       setCanShowManualInstall(false);
-      setHelpOpen(false);
+
       setInstallState("hidden");
     };
     const onOnline = () => checkUpdates();
@@ -184,15 +174,11 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       if (gate) document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown, true);
     };
-  }, [installState, helpOpen]);
+  }, [installState]);
 
   function install() {
     const prompt = promptRef.current;
     if (!prompt) {
-      if (!environment().standalone && !environment().embedded) {
-        setHelpOpen(true);
-        setInstallState("native");
-      }
       return;
     }
     promptRef.current = null;
@@ -201,14 +187,13 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       .catch(() => {})
       .finally(() => {
         setCanInstall(false);
-        setHelpOpen(false);
         setInstallState("hidden");
       });
   }
 
   function dismissInstall() {
     setDismissed(true);
-    setHelpOpen(false);
+
     setInstallState("hidden");
   }
 
@@ -230,7 +215,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   }
 
   const installVisible = !environment().standalone && installState !== "embedded" &&
-    (canInstall || canShowManualInstall || showChromeInstallFallback) && !dismissed && !(installState === "native" && helpOpen);
+    (canInstall || canShowManualInstall) && !dismissed;
   const instructions = installInstructions();
 
   return <>
@@ -243,7 +228,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       <button className="ministry-install-close" type="button" aria-label="Dismiss install invitation" onClick={dismissInstall}>×</button>
       {!collapsed && <button className="ministry-install-action" type="button" onClick={install}>Install Ministry services <span aria-hidden="true">↗</span></button>}
     </aside>}
-    {installState === "native" && helpOpen && !environment().embedded && <div className="ministry-install-guide" role="presentation">
+    {canShowManualInstall && !canInstall && installVisible && <div className="ministry-install-guide" role="presentation">
       <section role="dialog" aria-modal="false" aria-labelledby="ministry-install-title" aria-describedby="ministry-install-message">
         <button type="button" aria-label="Close install guidance" onClick={dismissInstall}>×</button>
         <span>{instructions.kicker}</span>
