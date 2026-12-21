@@ -3,7 +3,7 @@ import Link from "next/link";
 import {useEffect,useMemo,useState} from "react";
 import {collection,getDocs,query,where} from "firebase/firestore";
 import {db} from "@/lib/firebase/client";
-import {ArrowLeft,ArrowRight} from "lucide-react";
+import {ArrowRight} from "lucide-react";
 type Article={id:string;slug:string;title:string;summary:string;category:string;imageUrl:string;imageAlt:string;publishedAt?:{toDate?:()=>Date};status:string};
 function dateLabel(value:Article["publishedAt"]){const date=value?.toDate?.();return date&&!Number.isNaN(date.getTime())?new Intl.DateTimeFormat("en-BW",{day:"numeric",month:"short",year:"numeric"}).format(date):"Recently published"}
 export default function NewsArchive(){const[items,setItems]=useState<Article[]>([]);const[category,setCategory]=useState("All topics");const[loading,setLoading]=useState(true);
