@@ -1207,3 +1207,13 @@ html,body{background:#f4f6fa;color:var(--ministry-ink)}body{font-family:Inter,"S
 }
 @media(max-width:360px){.sd-ministry-doors{grid-template-columns:1fr}.sd-ministry-door{grid-template-columns:42px minmax(0,1fr);align-items:center;min-height:0}}
 @media(prefers-reduced-motion:reduce){.sd-ministry-news-card,.sd-ministry-news-feature{transition:none}.sd-ministry-news-card:hover,.sd-ministry-news-feature:hover{transform:none}}
+
+
+/* Ministry citizen account: compact icon-only header action */
+.serviceDemo .sd-nav nav{display:flex;align-items:center;justify-content:flex-end;gap:0;flex-wrap:nowrap}
+.serviceDemo .sd-nav nav button.sd-account-nav{width:46px;min-width:46px;height:46px;min-height:46px;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:50%;background:#155eef;border:1px solid #155eef;color:#fff;box-shadow:0 3px 10px rgba(21,94,239,.16)}
+.serviceDemo .sd-nav nav button.sd-account-nav:hover{background:#104dcc;border-color:#104dcc}
+.serviceDemo .sd-nav nav button.sd-account-nav.is-current{background:#12345b;border-color:#12345b}
+.serviceDemo .sd-nav nav button.sd-account-nav .sd-count{position:absolute;transform:translate(16px,-16px);min-width:18px;height:18px;padding:0 4px;margin:0;border:2px solid #fff;border-radius:99px;background:#e6a23c;color:#17243a;font-size:9px;font-weight:850}
+@media(max-width:760px){.serviceDemo .sd-nav{align-items:center;flex-direction:row;gap:12px}.serviceDemo .sd-brand{width:auto;min-width:0;flex:1}.serviceDemo .sd-nav nav{width:auto;display:flex;flex:0 0 auto}.serviceDemo .sd-nav nav button.sd-account-nav{width:44px;min-width:44px;height:44px;min-height:44px}}
+@media(max-width:390px){.serviceDemo .sd-brand-copy strong{font-size:.83rem}.serviceDemo .sd-brand-copy small{font-size:.61rem}}
