@@ -1556,7 +1556,7 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
             <p className="sd-ministry-boundary-note">Service information and enquiry guidance only. Official applications and decisions remain with the responsible authorities.</p>
             {ministryCategory === "All services" && !ministrySearch.trim() ? <div className="sd-ministry-topic-grid" aria-label="Ministry service topics">
               {ministryCategories.map(category => {
-                const categoryCount = activeServices.filter(service => (ministryCategoryGroups[category] || []).includes(service.industry || "")).length;
+                const categoryCount = activeServices.filter(service => category === "Citizenship" ? service.id === "imm-citizenship" : category === "Immigration & permits" ? (ministryCategoryGroups[category] || []).includes(service.industry || "") && service.id !== "imm-citizenship" : (ministryCategoryGroups[category] || []).includes(service.industry || "")).length;
                 const topicDescriptions: Record<string, string> = {
                   "Identity & life events": "Omang, birth, marriage and death records",
                   "Immigration & citizenship": "Passports, work and residence permits",
