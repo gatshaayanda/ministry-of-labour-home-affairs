@@ -31,8 +31,7 @@ function isIosSafari() {
 }
 
 function installInstructions() {
-  const env = environment();
-  if (env.ios && isIosSafari()) {
+  if (isIosSafari()) {
     return {
       heading: "Add Ministry services to your Home Screen.",
       kicker: "IPHONE & IPAD · SAFARI",
@@ -56,6 +55,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   const [canInstall, setCanInstall] = useState(false);
 
   const [canShowManualInstall, setCanShowManualInstall] = useState(false);
+  const [iosHelpOpen, setIosHelpOpen] = useState(false);
 
   const [dismissed, setDismissed] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -151,20 +151,17 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   }, [initialEmbedded, initialAndroid]);
 
   useEffect(() => {
-    if (installState !== "embedded" && installState !== "native") return;
-    const gate = installState === "embedded";
+    if (installState !== "embedded") return;
+    const gate = true;
     const previousOverflow = document.body.style.overflow;
     if (gate) document.body.style.overflow = "hidden";
-    if (gate) embeddedActionRef.current?.focus();
-    else document.querySelector<HTMLButtonElement>(".ministry-install-primary")?.focus();
+    embeddedActionRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && gate) {
         event.preventDefault();
         event.stopPropagation();
-      } else if (event.key === "Escape" && !gate) {
-        dismissInstall();
       }
-      if (event.key === "Tab" && gate) {
+      if (event.key === "Tab") {
         event.preventDefault();
         embeddedActionRef.current?.focus();
       }
@@ -179,6 +176,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   function install() {
     const prompt = promptRef.current;
     if (!prompt) {
+      if (isIosSafari()) setIosHelpOpen(true);
       return;
     }
     promptRef.current = null;
@@ -193,7 +191,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
 
   function dismissInstall() {
     setDismissed(true);
-
+    setIosHelpOpen(false);
     setInstallState("hidden");
   }
 
@@ -228,7 +226,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       <button className="ministry-install-close" type="button" aria-label="Dismiss install invitation" onClick={dismissInstall}>×</button>
       {!collapsed && <button className="ministry-install-action" type="button" onClick={install}>Install Ministry services <span aria-hidden="true">↗</span></button>}
     </aside>}
-    {canShowManualInstall && !canInstall && installVisible && <div className="ministry-install-guide" role="presentation">
+    {iosHelpOpen && canShowManualInstall && <div className="ministry-install-guide" role="presentation">
       <section role="dialog" aria-modal="false" aria-labelledby="ministry-install-title" aria-describedby="ministry-install-message">
         <button type="button" aria-label="Close install guidance" onClick={dismissInstall}>×</button>
         <span>{instructions.kicker}</span>
