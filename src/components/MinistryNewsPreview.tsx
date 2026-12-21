@@ -8,11 +8,12 @@ import { db } from "@/lib/firebase/client";
 
 type Article = { id:string; slug:string; title:string; summary:string; category:string; imageUrl:string; imageAlt:string; publishedAt?:{toDate?:()=>Date}|string; status:string };
 const sample:Article={id:"sample",slug:"sample-update",title:"A new Ministry update will appear here",summary:"This is sample content showing how Ministry announcements and public information will be presented. Replace it with an approved article before launch.",category:"MINISTRY UPDATE",imageUrl:"",imageAlt:"",status:"published"};
+function dateValue(value:Article["publishedAt"]){if(!value)return 0;const date=typeof value==="string"?new Date(value):value.toDate?.();return date&&!Number.isNaN(date.getTime())?date.getTime():0}
 function dateLabel(value:Article["publishedAt"]){if(!value)return "Sample";const date=typeof value==="string"?new Date(value):value.toDate?.();return date&&!Number.isNaN(date.getTime())?new Intl.DateTimeFormat("en-BW",{day:"numeric",month:"short",year:"numeric"}).format(date):"Recently published";}
 function imageStyle(url:string){return url?{backgroundImage:`url("${url}")`,backgroundSize:"cover",backgroundPosition:"center"}:{}}
 export default function MinistryNewsPreview(){
  const [articles,setArticles]=useState<Article[]>([]);
- useEffect(()=>{let active=true;void getDocs(query(collection(db,"ministryNews"),where("status","==","published"))).then(snapshot=>{if(!active)return;const items=snapshot.docs.map(doc=>({id:doc.id,...doc.data()} as Article)).sort((a,b)=>String(b.publishedAt??"").localeCompare(String(a.publishedAt??""))).slice(0,3);setArticles(items)}).catch(()=>{if(active)setArticles([])});return()=>{active=false}},[]);
+ useEffect(()=>{let active=true;void getDocs(query(collection(db,"ministryNews"),where("status","==","published"))).then(snapshot=>{if(!active)return;const items=snapshot.docs.map(doc=>({id:doc.id,...doc.data()} as Article)).sort((a,b)=>dateValue(b.publishedAt)-dateValue(a.publishedAt)).slice(0,3);setArticles(items)}).catch(()=>{if(active)setArticles([])});return()=>{active=false}},[]);
  const items=articles.length?articles:[sample];
  const lead=items[0],side=items.slice(1,3);
  const card=(article:Article,leadCard=false)=><Link key={article.id} href={`/news/${article.slug}`} className={leadCard?"ministry-news-lead":"ministry-news-side"}>
