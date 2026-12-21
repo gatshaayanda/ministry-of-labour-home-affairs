@@ -136,6 +136,7 @@ export default function AccountWorkspace({ businessName, currency, orders, disco
       "Citizenship": ["Immigration & Citizenship"],
     };
     const topicServices = ministryServices.filter(service => {
+      if (ministryTopic === "All services") return true;
       if (ministryTopic === "Citizenship") return service.id === "imm-citizenship";
       if (ministryTopic === "Immigration & permits") return service.industry === "Immigration & Citizenship" && service.id !== "imm-citizenship";
       return (topicIndustries[ministryTopic] || []).includes(service.industry || "");
