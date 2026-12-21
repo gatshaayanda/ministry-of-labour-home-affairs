@@ -883,3 +883,60 @@ html,body{background:#f4f6fa;color:var(--ministry-ink)}body{font-family:Inter,"S
 .serviceDemo .sd-ministry-topic-copy strong{font-size:15px;line-height:1.3}
 @media(max-width:760px){.serviceDemo .sd-ministry-common-links{grid-template-columns:1fr;gap:7px;margin-top:15px}.serviceDemo .sd-ministry-common-links>span{font-size:12px}.serviceDemo .sd-ministry-common-links button{min-height:50px;padding:11px 12px;font-size:13px}}
 @media(max-width:360px){.serviceDemo .sd-ministry-common-links button{font-size:12px}}
+
+
+/* Citizen-first public landing — Botswana Civic Editorial, 21 December 2026. */
+.serviceDemo .sd-ministry-hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(34px,5.2vw,76px) 0 clamp(38px,5vw,66px);background:linear-gradient(112deg,#f7f5ef 0%,#f2f1eb 54%,#e9edf4 100%);border-bottom:1px solid #d8d9d5}
+.serviceDemo .sd-ministry-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(36,88,232,.035) 100%);pointer-events:none}
+.serviceDemo .sd-ministry-hero-inner{position:relative}
+.serviceDemo .sd-ministry-hero-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(250px,.9fr);align-items:center;gap:clamp(26px,5vw,76px)}
+.serviceDemo .sd-ministry-hero-copy{max-width:760px}
+.serviceDemo .sd-ministry-hero-copy .sd-kicker,.serviceDemo .sd-ministry-task-heading .sd-kicker,.serviceDemo .sd-ministry-employment .sd-kicker{display:block;margin-bottom:14px;color:#2458e8;font-size:10px;letter-spacing:.17em;font-weight:850}
+.serviceDemo .sd-ministry-hero-copy h1{max-width:12ch;margin:0 0 17px;font:700 clamp(2.8rem,6vw,5.25rem)/.99 Georgia,"Times New Roman",serif;letter-spacing:-.055em;color:#17263d}
+.serviceDemo .sd-ministry-hero-copy h1 em{color:#2458e8;font-style:normal}
+.serviceDemo .sd-ministry-hero-copy>p:not(.sd-ministry-search-feedback):not(.sd-ministry-connectivity){max-width:58ch;margin:0 0 22px;color:#46566b;font-size:clamp(15px,1.5vw,18px);line-height:1.65}
+.serviceDemo .sd-ministry-hero-search{display:flex;align-items:center;gap:12px;max-width:690px;min-height:64px;padding:7px 8px 7px 17px;border:1px solid #cbd2dc;border-radius:12px;background:#fff;box-shadow:0 9px 28px rgba(23,38,61,.08);color:#52647a}
+.serviceDemo .sd-ministry-hero-search input{width:100%;min-width:0;min-height:46px;border:0;outline:0;background:transparent;color:#17263d;font:500 15px/1.4 Inter,"Segoe UI",Arial,sans-serif}
+.serviceDemo .sd-ministry-hero-search input::placeholder{color:#69778a;opacity:1}
+.serviceDemo .sd-ministry-hero-search:focus-within{border-color:#2458e8;box-shadow:0 0 0 3px rgba(36,88,232,.14),0 9px 28px rgba(23,38,61,.08)}
+.serviceDemo .sd-ministry-hero-search button{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 17px;border:0;border-radius:9px;background:#2458e8;color:#fff;font-weight:800;white-space:nowrap}
+.serviceDemo .sd-ministry-search-feedback{min-height:20px;margin:10px 0 0;color:#46566b;font-size:12px;line-height:1.5}
+.serviceDemo .sd-ministry-connectivity{margin:8px 0 0;color:#52647a;font-size:11px;line-height:1.5}
+.serviceDemo .sd-ministry-hero-art{position:relative;display:flex;min-height:340px;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(23,38,61,.18);border-radius:22px;background:linear-gradient(145deg,#17263d 0%,#203d67 62%,#31568b 100%);box-shadow:0 22px 48px rgba(23,38,61,.17)}
+.serviceDemo .sd-ministry-hero-art:before{content:"";position:absolute;width:260px;height:260px;border:1px solid rgba(255,255,255,.25);border-radius:50%;box-shadow:0 0 0 32px rgba(255,255,255,.035),0 0 0 66px rgba(255,255,255,.025),0 0 0 102px rgba(255,255,255,.018)}
+.serviceDemo .sd-ministry-art-orbit{position:absolute;border:1px solid rgba(255,255,255,.2);border-radius:50%;transform:rotate(-28deg)}
+.serviceDemo .sd-ministry-art-orbit-one{width:440px;height:190px}
+.serviceDemo .sd-ministry-art-orbit-two{width:360px;height:300px;transform:rotate(42deg)}
+.serviceDemo .sd-ministry-art-panel{position:relative;z-index:1;width:min(76%,340px);padding:25px 25px 22px;border:1px solid rgba(255,255,255,.28);border-radius:15px;background:rgba(250,249,245,.96);box-shadow:0 18px 45px rgba(0,0,0,.18);color:#17263d}
+.serviceDemo .sd-ministry-art-panel>span{display:block;margin-bottom:13px;color:#2458e8;font-size:9px;font-weight:900;letter-spacing:.17em}
+.serviceDemo .sd-ministry-art-panel>strong{display:block;margin-bottom:20px;font:700 clamp(22px,2.5vw,30px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.035em}
+.serviceDemo .sd-ministry-art-panel>div{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #e1e4e8;color:#46566b;font-size:12px;font-weight:650}
+.serviceDemo .sd-ministry-art-panel>div i{width:7px;height:7px;border-radius:50%;background:#2458e8}
+.serviceDemo .sd-ministry-art-index{position:absolute;right:18px;bottom:15px;color:rgba(255,255,255,.72);font-size:8px;font-weight:800;letter-spacing:.15em}
+.serviceDemo .sd-ministry-task-section{padding:clamp(34px,4.8vw,62px) 0;background:#fff}
+.serviceDemo .sd-ministry-task-heading{max-width:720px;margin-bottom:22px}
+.serviceDemo .sd-ministry-task-heading h2,.serviceDemo .sd-ministry-employment h2{margin:0 0 9px;color:#17263d;font:700 clamp(1.9rem,3.5vw,2.8rem)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.035em}
+.serviceDemo .sd-ministry-task-heading p,.serviceDemo .sd-ministry-employment p{margin:0;color:#536174;font-size:14px;line-height:1.65}
+.serviceDemo .sd-ministry-common-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.serviceDemo .sd-ministry-common-links>button{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) 20px;grid-template-rows:auto auto;align-items:center;column-gap:12px;min-height:86px;padding:15px 17px;border:1px solid #dce3ed;border-radius:12px;background:#fbfcfd;color:#17263d;text-align:left;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.serviceDemo .sd-ministry-common-links>button:hover{border-color:#9eb4e9;background:#fff;box-shadow:0 8px 22px rgba(23,38,61,.07)}
+.serviceDemo .sd-ministry-common-links>button:focus-visible,.serviceDemo .sd-ministry-employment-actions button:focus-visible{outline:3px solid rgba(36,88,232,.65);outline-offset:3px}
+.serviceDemo .sd-ministry-task-number{grid-row:1/3;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#edf2fb;color:#2458e8;font-size:10px;font-weight:900}
+.serviceDemo .sd-ministry-common-links>button strong{align-self:end;font-size:14px;line-height:1.35;font-weight:800}
+.serviceDemo .sd-ministry-common-links>button small{grid-column:2;align-self:start;margin-top:4px;color:#64748b;font-size:11px;line-height:1.4}
+.serviceDemo .sd-ministry-common-links>button>svg{grid-column:3;grid-row:1/3;color:#2458e8}
+.serviceDemo .sd-ministry-employment{padding:clamp(25px,3.5vw,42px) 0;background:#edf1f6;border-top:1px solid #dce3ed;border-bottom:1px solid #dce3ed}
+.serviceDemo .sd-ministry-employment-inner{display:flex;align-items:center;justify-content:space-between;gap:28px}
+.serviceDemo .sd-ministry-employment-inner>div:first-child{max-width:690px}
+.serviceDemo .sd-ministry-employment h2{font-size:clamp(1.65rem,3vw,2.35rem)}
+.serviceDemo .sd-ministry-employment-actions{display:flex;flex:0 0 auto;flex-wrap:wrap;gap:9px}
+.serviceDemo .sd-ministry-employment-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#20365e;font-size:12px;font-weight:800}
+.serviceDemo .sd-ministry-employment-actions button:hover{border-color:#2458e8;color:#2458e8}
+.serviceDemo .sd-ministry-directory{padding-top:clamp(30px,4vw,48px)}
+.serviceDemo .sd-ministry-directory-heading h2{font:700 clamp(1.9rem,3.5vw,2.8rem)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.035em;color:#17263d}
+.serviceDemo .sd-ministry-topic{min-height:100px;border-radius:12px!important;background:#fff!important;box-shadow:0 5px 18px rgba(23,38,61,.045)!important}
+.serviceDemo .sd-ministry-topic strong{font-size:15px!important;line-height:1.35}
+.serviceDemo .sd-ministry-topic small{font-size:12px!important;line-height:1.5}
+@media(max-width:820px){.serviceDemo .sd-ministry-hero-layout{grid-template-columns:minmax(0,1fr) minmax(220px,.72fr);gap:22px}.serviceDemo .sd-ministry-hero-art{min-height:290px}.serviceDemo .sd-ministry-art-panel{width:82%;padding:20px}.serviceDemo .sd-ministry-employment-inner{align-items:flex-start;flex-direction:column}.serviceDemo .sd-ministry-employment-actions{width:100%}}
+@media(max-width:640px){.serviceDemo .sd-ministry-hero{padding:32px 0 36px}.serviceDemo .sd-ministry-hero-layout{grid-template-columns:minmax(0,1fr);gap:22px}.serviceDemo .sd-ministry-hero-copy h1{font-size:clamp(2.55rem,12vw,3.65rem);max-width:11ch}.serviceDemo .sd-ministry-hero-search{gap:7px;padding:6px 6px 6px 12px;min-height:58px}.serviceDemo .sd-ministry-hero-search input{font-size:13px}.serviceDemo .sd-ministry-hero-search button{min-height:44px;padding:0 11px;font-size:12px}.serviceDemo .sd-ministry-hero-art{min-height:230px;border-radius:16px}.serviceDemo .sd-ministry-art-panel{width:min(76%,310px);padding:17px 19px}.serviceDemo .sd-ministry-art-panel>strong{font-size:23px;margin-bottom:12px}.serviceDemo .sd-ministry-art-panel>div{padding:6px 0;font-size:11px}.serviceDemo .sd-ministry-task-section{padding:32px 0}.serviceDemo .sd-ministry-common-links{grid-template-columns:minmax(0,1fr);gap:8px}.serviceDemo .sd-ministry-common-links>button{min-height:78px;padding:13px}.serviceDemo .sd-ministry-employment-actions{flex-direction:column;align-items:stretch}.serviceDemo .sd-ministry-employment-actions button{justify-content:space-between}.serviceDemo .sd-ministry-directory-heading{align-items:flex-start;gap:10px}.serviceDemo .sd-ministry-topic{min-height:86px}}
+@media(prefers-reduced-motion:reduce){.serviceDemo .sd-ministry-common-links>button{transition:none}}
