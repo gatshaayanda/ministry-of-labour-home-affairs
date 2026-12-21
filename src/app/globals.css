@@ -6337,3 +6337,6 @@ h1 em,
  .serviceDemo .sd-citizen-request-list article{align-items:flex-start;flex-direction:column}
  .serviceDemo .sd-citizen-request-list article>div:last-child{text-align:left}
 }
+
+.serviceDemo .sd-citizen-request-list article>div:first-child p{margin:4px 0 0;color:#34465c;font-size:.82rem;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.serviceDemo .sd-google-account-note{margin:0;padding:12px 14px;border:1px solid #d6e0ec;border-radius:9px;background:#f5f8fc;color:#34465c;font-size:.82rem;line-height:1.45}

@@ -57,7 +57,7 @@ export default function AccountWorkspace({ businessName, currency, orders, disco
   const [rewardsOpen, setRewardsOpen] = useState(false);
   const [ministryQuery, setMinistryQuery] = useState("");
   const [ministryServiceId, setMinistryServiceId] = useState<string | null>(null);
-  const [ministryRequests, setMinistryRequests] = useState<Array<{ id: string; serviceName: string; topic?: string; status: string; createdAt: string }>>([]);
+  const [ministryRequests, setMinistryRequests] = useState<Array<{ id: string; serviceName: string; message?: string; status: string; createdAt: string }>>([]);
   const [ministryRequestsError, setMinistryRequestsError] = useState("");
   const isMinistryAccount = /ministry of labour and home affairs/i.test(businessName);
   const money = (amount: number) => new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 2 }).format(amount);
@@ -181,7 +181,7 @@ export default function AccountWorkspace({ businessName, currency, orders, disco
       <section className="sd-citizen-history" aria-labelledby="sd-citizen-history-title">
         <div><span className="sd-kicker">YOUR ACCOUNT</span><h2 id="sd-citizen-history-title">Your submitted requests</h2><p>Requests submitted with Google sign-in are linked to that account and can be retrieved when you return with the same account.</p></div>
         {ministryRequestsError && <p className="sd-citizen-error" role="alert">{ministryRequestsError}</p>}
-        {ministryRequests.length ? <div className="sd-citizen-request-list">{ministryRequests.map(request => <article key={request.id}><div><strong>{request.serviceName}</strong><span>{request.topic || "Ministry enquiry"} · {prettyDate(request.createdAt)}</span></div><div><b>{request.status}</b><small>Reference: {request.id}</small></div></article>)}</div> : <p className="sd-citizen-history-empty">No Google-account requests are available to show yet. You can explore services without signing in.</p>}
+        {ministryRequests.length ? <div className="sd-citizen-request-list">{ministryRequests.map(request => <article key={request.id}><div><strong>{request.serviceName}</strong><span>{prettyDate(request.createdAt)}</span>{request.message && <p>{request.message}</p>}</div><div><b>{request.status === "submitted" ? "Submitted" : request.status}</b><small>Reference: {request.id}</small></div></article>)}</div> : <p className="sd-citizen-history-empty">No Google-account requests are available to show yet. You can explore services without signing in.</p>}
         <p className="sd-citizen-boundary">This prototype can save an enquiry to your Firebase Citizen Account. The live Ministry staff response, messaging and status-update workflow is not yet connected. A Google account confirms sign-in, not legal identity or eligibility.</p>
       </section>
     </section>;
