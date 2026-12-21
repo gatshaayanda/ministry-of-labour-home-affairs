@@ -11,7 +11,7 @@ import AdminMoneyInsights from "@/app/AdminMoneyInsights";
 import MINISTRY_PRESET from "@/lib/ministry-preset";
 import { loadMyMinistryRequests, queueMinistryCitizenRequest, syncMinistryCitizenOutbox, type MinistryRequestInput } from "@/lib/ministry-citizen-cloud";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, BriefcaseBusiness, FileText, Globe, IdCard, Scale, Search } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, FileText, Globe, IdCard, Scale, Search } from "lucide-react";
 
 type Service = { id: string; name: string; industry?: string; price: number; description: string; media: string; mediaType: "image" | "video"; active: boolean; custom?: boolean };
 type DemoOrder = { id: string; serviceId: string; serviceName: string; serviceItems?: { id: string; name: string; price: number }[]; price: number; dueDate: string; customerName: string; email: string; whatsapp?: string; notificationOptIn?: boolean; brief: string; status: string; createdAt: string; statusUpdatedAt?: string; messages?: AccountMessage[]; paymentStatus?: "Unpaid" | "Partially paid (demo)" | "Paid (demo)"; originalPrice?: number; quotedPrice?: number; discountAmount?: number; discountCode?: string; paidAmount?: number; paidAt?: string; receiptNo?: string; isTest?: boolean; completedAt?: string };
@@ -206,6 +206,15 @@ function StoreVideoPreview({ src }: { src: string }) {
 }
 
 const localDate = () => { const now = new Date(); return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-"); };
+const ministryTopicLabels: Record<string, string> = {
+  "Identity & life events": "Identity documents and civil records",
+  "Immigration & citizenship": "Passports, permits and citizenship",
+  "Jobs & employment": "Jobs and employment",
+  "Labour & workplace support": "Problems at work",
+  "Societies & organisations": "Register a society or organisation",
+  "Libraries & archives": "Libraries and archives",
+  "General assistance & public information": "Other Ministry help",
+};
 const brandColorOptions = [
   { color: "#2458e8", label: "Cobalt" }, { color: "#16866a", label: "Emerald" },
   { color: "#b7791f", label: "Amber" }, { color: "#c04467", label: "Rose" },
@@ -1476,6 +1485,7 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
                 <button type="button" onClick={() => document.getElementById("services")?.scrollIntoView({behavior:"smooth"})}>Find help <ArrowRight size={17} aria-hidden="true" /></button>
               </label>
               <p className="sd-ministry-search-feedback" aria-live="polite">{ministrySearch.trim() ? "We found " + ministryVisibleServices.length + " " + (ministryVisibleServices.length === 1 ? "service" : "services") + " that may help. Choose a result below." : "You can browse without signing in. Not sure what to search? Choose a task below."}</p>
+              <p className="sd-ministry-connectivity" role="status" aria-live="polite">{online ? offlineShellReady ? "Online · Offline-ready pages are saved on this device." : "Online · Preparing offline access." : offlineShellReady ? "Offline · Saved Ministry pages are available on this device." : "Offline · This device has not confirmed saved Ministry pages."}</p>
               <div className="sd-ministry-common-links" aria-label="Start with a common task">
                 <span>Start with a common task</span>
                 <button type="button" onClick={() => { setMinistryCategory("Identity & life events"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>I need an Omang or identity document</button>
@@ -1506,24 +1516,15 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
                   "Libraries & archives": "Library services, historical records and archives",
                   "General assistance & public information": "Not sure where to go? Start here for help",
                 };
-                const topicLabels: Record<string, string> = {
-                  "Identity & life events": "Identity documents and civil records",
-                  "Immigration & citizenship": "Passports, permits and citizenship",
-                  "Jobs & employment": "Jobs and employment",
-                  "Labour & workplace support": "Problems at work",
-                  "Societies & organisations": "Register a society or organisation",
-                  "Libraries & archives": "Libraries and archives",
-                  "General assistance & public information": "Other Ministry help",
-                };
                 return <button type="button" className="sd-ministry-topic" key={category} onClick={() => { setMinistryCategory(category); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>
-                  <span className="sd-ministry-topic-copy"><strong>{topicLabels[category] || category}</strong><small>{topicDescriptions[category] || "Service information and assistance"}</small></span>
+                  <span className="sd-ministry-topic-copy"><strong>{ministryTopicLabels[category] || category}</strong><small>{topicDescriptions[category] || "Service information and assistance"}</small></span>
                   <span className="sd-ministry-topic-count">{categoryCount} {categoryCount === 1 ? "service" : "services"}</span>
                   <ArrowRight size={18} aria-hidden="true" />
                 </button>;
               })}
             </div> : <>
               <div className="sd-ministry-results-heading">
-                <strong>{ministrySearch.trim() ? "Services that may help" : topicLabels[ministryCategory] || ministryCategory}</strong>
+                <strong>{ministrySearch.trim() ? "Services that may help" : ministryTopicLabels[ministryCategory] || ministryCategory}</strong>
                 <button type="button" onClick={() => { setMinistrySearch(""); setMinistryCategory("All services"); }}>Browse all topics</button>
               </div>
               <div className="sd-ministry-service-list">
