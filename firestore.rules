@@ -69,6 +69,12 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // Ministry-owned editorial content: citizens see published articles only.
+    match /ministryNews/{articleId} {
+      allow read: if isAdmin() || resource.data.status == 'published';
+      allow create, update, delete: if isAdmin();
+    }
+
     match /announcements/{announcementId} {
       allow read: if isAdmin() || resource.data.status == 'published';
       allow create, update, delete: if isAdmin();
