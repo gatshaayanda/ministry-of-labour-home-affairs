@@ -1512,16 +1512,6 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
             <p className="sd-ministry-news-attribution">News links open DailyNews, the Government of Botswana newspaper. These are external reports, not a Ministry-managed blog.</p>
           </div>
         </section>
-        <section className="sd-ministry-frontdoor" aria-labelledby="ministry-home-title">
-          <div className="sd-wrap sd-ministry-frontdoor-inner">
-            <div className="sd-ministry-frontdoor-copy">
-              <span className="sd-ministry-overline">REPUBLIC OF BOTSWANA</span>
-              <p className="sd-ministry-name">Ministry of Labour <span>and Home Affairs</span></p>
-              <h1 id="ministry-home-title">How can we <em>help you today?</em></h1>
-              <p className="sd-ministry-intro">Find the right public service, understand what you may need, and see your next step. Start with the area that best matches your situation.</p>
-            </div>
-          </div>
-        </section>
         <section className="sd-ministry-doors-section" aria-labelledby="ministry-doors-title">
           <div className="sd-wrap">
             <div className="sd-ministry-doors-heading">
