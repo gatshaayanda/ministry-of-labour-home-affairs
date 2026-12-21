@@ -207,12 +207,12 @@ function StoreVideoPreview({ src }: { src: string }) {
 
 const localDate = () => { const now = new Date(); return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-"); };
 const ministryTopicLabels: Record<string, string> = {
-  "Identity & life events": "Identity documents and civil records",
-  "Immigration & citizenship": "Passports, permits and citizenship",
-  "Jobs & employment": "Jobs and employment",
+  "Identity & life events": "Identity & life events",
+  "Immigration & citizenship": "Immigration & permits",
+  "Jobs & employment": "Jobs & employment",
   "Labour & workplace support": "Problems at work",
-  "Societies & organisations": "Register a society or organisation",
-  "Libraries & archives": "Libraries and archives",
+  "Societies & organisations": "Societies & organisations",
+  "Libraries & archives": "Libraries & archives",
   "General assistance & public information": "Other Ministry help",
 };
 const brandColorOptions = [
