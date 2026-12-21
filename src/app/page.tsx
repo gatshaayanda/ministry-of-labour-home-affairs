@@ -739,7 +739,9 @@ export default function Home() {
   const isMinistryExperience = sharedExample?.id === "ministry-labour-home-affairs-bw";
   const ministryCategoryGroups: Record<string, string[]> = {
     "Identity & life events": ["Identity & Civil Registration"],
-    "Immigration & citizenship": ["Immigration & Citizenship"],
+    "Immigration & permits": ["Immigration & Citizenship"],
+    "Citizenship": ["Immigration & Citizenship"],
+    "Work & employment": ["Employment Services", "Labour & Workplace"],
     "Jobs & employment": ["Employment Services"],
     "Labour & workplace support": ["Labour & Workplace"],
     "Societies & organisations": ["Societies & Organisations"],
@@ -754,14 +756,14 @@ export default function Home() {
   ];
   // Search should recognise ordinary citizen wording, not only catalogue labels.
   const ministrySearchAliases: Record<string, string[]> = {
-    "identity-omang": ["lost omang", "missing omang", "damaged omang", "new omang", "renew omang", "renewal omang", "replace omang", "identity card", "national id", "id card"],
-    "identity-birth": ["birth certificate", "register a birth", "new baby", "birth record"],
+    "identity-omang": ["lost omang", "missing omang", "damaged omang", "new omang", "renew omang", "renewal omang", "replace omang", "identity card", "national id", "id card", "my id is lost", "my id was lost", "lost id"],
+    "identity-birth": ["birth certificate", "register a birth", "new baby", "birth record", "register my baby", "my baby was born"],
     "identity-marriage": ["marriage certificate", "marriage record", "get married", "marriage registration"],
     "identity-death": ["death certificate", "death record", "register a death"],
     "imm-passport": ["travel document", "passport renewal", "lost passport", "replace passport", "passport application"],
     "imm-permits": ["work permit", "working in botswana", "permission to work", "residence permit", "live in botswana", "stay in botswana", "permit renewal"],
-    "imm-citizenship": ["citizenship application", "become a citizen", "citizenship certificate"],
-    "labour-disputes": ["not paying me", "unpaid wages", "salary not paid", "employer problem", "workplace complaint", "report my employer", "labour dispute"],
+    "imm-citizenship": ["citizenship application", "become a citizen", "citizenship certificate", "i want to become a citizen"],
+    "labour-disputes": ["not paying me", "unpaid wages", "salary not paid", "employer problem", "workplace complaint", "report my employer", "labour dispute", "my employer has not paid me", "my employer hasn't paid me", "employer has not paid me", "employer hasn't paid me"],
     "labour-rights": ["workers rights", "my rights at work", "employment rights", "unfair treatment"],
     "labour-inspections": ["inspect my workplace", "workplace inspection", "employer inspection"],
     "labour-safety": ["unsafe workplace", "work injury", "workplace hazard", "health and safety at work"],
@@ -772,11 +774,18 @@ export default function Home() {
     "public-assistance": ["i don't know", "dont know where to start", "help me", "find the right department", "where do i go", "general help"],
   };
   const ministryVisibleServices = activeServices.filter(service => {
-    const matchesCategory = ministryCategory === "All services" || (ministryCategoryGroups[ministryCategory] || []).includes(service.industry || "");
-    const query = ministrySearch.trim().toLocaleLowerCase();
+    const categoryIndustries = ministryCategoryGroups[ministryCategory] || [];
+    const isCitizenshipOnly = ministryCategory === "Citizenship";
+    const isImmigrationOnly = ministryCategory === "Immigration & permits";
+    const matchesCategory = ministryCategory === "All services"
+      || (isCitizenshipOnly ? service.id === "imm-citizenship"
+        : categoryIndustries.includes(service.industry || "") && (!isImmigrationOnly || service.id !== "imm-citizenship"));
+    const query = ministrySearch.trim().toLocaleLowerCase().replace(/[’']/g, "").replace(/[^\\p{L}\\p{N}\\s]/gu, " ").replace(/\\s+/g, " ");
     const aliases = ministrySearchAliases[service.id] || [];
-    const searchable = `${service.name} ${service.industry || ""} ${service.description} ${aliases.join(" ")}`.toLocaleLowerCase();
-    const matchesSearch = !query || searchable.includes(query) || query.split(/\\s+/).every(term => searchable.includes(term));
+    const searchable = `${service.name} ${service.industry || ""} ${service.description} ${aliases.join(" ")}`.toLocaleLowerCase().replace(/[’']/g, "").replace(/[^\\p{L}\\p{N}\\s]/gu, " ").replace(/\\s+/g, " ");
+    const ignored = new Set(["i", "my", "me", "a", "an", "the", "is", "are", "was", "were", "has", "have", "had", "do", "does", "did", "to", "for", "in", "on", "how", "what", "want", "need", "with"]);
+    const terms = query.split(/\\s+/).filter(term => term && !ignored.has(term));
+    const matchesSearch = !query || searchable.includes(query) || (terms.length > 0 && terms.every(term => searchable.includes(term)));
     return matchesCategory && matchesSearch;
   });
   const catalogueServices = isMinistryExperience ? ministryVisibleServices : activeServices;
@@ -1473,68 +1482,69 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
 
     {view === "shop" && <>
       {isMinistryExperience && <>
-        <section className="sd-ministry-hero" aria-labelledby="ministry-home-title">
-          <div className="sd-wrap sd-ministry-hero-inner">
-            <div className="sd-ministry-hero-layout">
-              <div className="sd-ministry-hero-copy">
-                <span className="sd-kicker">REPUBLIC OF BOTSWANA · MINISTRY SERVICES</span>
-                <h1 id="ministry-home-title">What do you need <em>help with?</em></h1>
-                <p>Find the right service, understand what you need and work out your next step. You can explore without signing in.</p>
-                <label className="sd-ministry-hero-search">
-                  <Search size={21} aria-hidden="true" />
-                  <input type="search" value={ministrySearch} onChange={event => { setMinistrySearch(event.target.value); setMinistryCategory("All services"); }} onKeyDown={event => { if (event.key === "Enter") document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }} placeholder="Try “I lost my Omang” or “my employer is not paying me”" aria-label="Search Ministry services using everyday words" />
-                  <button type="button" onClick={() => document.getElementById("services")?.scrollIntoView({behavior:"smooth"})}>Find help <ArrowRight size={17} aria-hidden="true" /></button>
-                </label>
-                <p className="sd-ministry-search-feedback" aria-live="polite">{ministrySearch.trim() ? "We found " + ministryVisibleServices.length + " " + (ministryVisibleServices.length === 1 ? "service" : "services") + " that may help. Choose a result below." : "Search in your own words, or choose a common task below."}</p>
-                <p className="sd-ministry-connectivity" role="status" aria-live="polite">{online ? offlineShellReady ? "Online · Offline-ready pages are saved on this device." : "Online · Preparing offline access." : offlineShellReady ? "Offline · Saved Ministry pages are available on this device." : "Offline · This device has not confirmed saved Ministry pages."}</p>
-              </div>
-              <div className="sd-ministry-hero-art" aria-hidden="true">
-                <div className="sd-ministry-art-orbit sd-ministry-art-orbit-one" />
-                <div className="sd-ministry-art-orbit sd-ministry-art-orbit-two" />
-                <div className="sd-ministry-art-panel">
-                  <span>MINISTRY SERVICES</span>
-                  <strong>A clearer way<br />to find your next step.</strong>
-                  <div><i /><span>Find information</span></div>
-                  <div><i /><span>Know what to prepare</span></div>
-                  <div><i /><span>Find where to go next</span></div>
-                </div>
-                <span className="sd-ministry-art-index">BOTSWANA · PUBLIC SERVICES</span>
-              </div>
+        <section className="sd-ministry-frontdoor" aria-labelledby="ministry-home-title">
+          <div className="sd-ministry-frontdoor-art" aria-hidden="true">
+            <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="bw-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f7f1e7"/><stop offset="1" stopColor="#dce7ee"/></linearGradient><linearGradient id="bw-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a7b8a2"/><stop offset="1" stopColor="#687f70"/></linearGradient></defs>
+              <rect width="1200" height="520" fill="url(#bw-sky)"/>
+              <circle cx="930" cy="135" r="76" fill="#e6c98e" opacity=".72"/>
+              <path d="M0 340 Q180 250 360 330 T720 300 T1200 280 V520 H0Z" fill="#c3cbb7"/>
+              <path d="M0 390 Q240 300 480 375 T900 345 T1200 355 V520 H0Z" fill="url(#bw-ground)"/>
+              <path d="M0 430 Q230 385 430 430 T850 410 T1200 420 V520 H0Z" fill="#536d60" opacity=".75"/>
+              <g fill="#344d43" opacity=".8"><path d="M815 365h10v-110h-10zM820 270q-55-36-88 0 45 2 88 0 40-48 91-14-42 4-91 14z"/><path d="M1035 388h8v-78h-8zM1039 328q-43-28-68-1 35 1 68 1 30-35 66-11-30 3-66 11z"/><path d="M180 400h8v-70h-8zM184 344q-37-24-58-1 30 1 58 1 27-29 58-9-27 3-58 9z"/></g>
+              <path d="M0 465 Q280 430 540 470 T1200 455" fill="none" stroke="#e9e2d3" strokeWidth="3" opacity=".65"/>
+            </svg>
+          </div>
+          <div className="sd-wrap sd-ministry-frontdoor-inner">
+            <div className="sd-ministry-frontdoor-copy">
+              <span className="sd-ministry-overline">REPUBLIC OF BOTSWANA</span>
+              <p className="sd-ministry-name">Ministry of Labour <span>and Home Affairs</span></p>
+              <span className="sd-kicker">MINISTRY SERVICES</span>
+              <h1 id="ministry-home-title">What do you need <em>help with?</em></h1>
+              <p className="sd-ministry-intro">Find a service, understand what you need and discover your next step.</p>
+              <form className="sd-ministry-search-form" onSubmit={event => { event.preventDefault(); setMinistryCategory("All services"); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>
+                <Search size={21} aria-hidden="true"/>
+                <input type="search" value={ministrySearch} onChange={event => { setMinistrySearch(event.target.value); setMinistryCategory("All services"); }} placeholder="e.g. I need to renew my Omang..." aria-label="Describe what you need help with"/>
+                <button type="submit">Find help <ArrowRight size={17} aria-hidden="true"/></button>
+              </form>
+              <p className="sd-ministry-connectivity" role="status" aria-live="polite">{online ? offlineShellReady ? "Online · Saved pages are available on this device." : "Online · Preparing pages for offline access." : offlineShellReady ? "Offline · Saved Ministry pages are available on this device." : "Offline · Saved pages have not yet been confirmed on this device."}</p>
+            </div>
+            <div className="sd-ministry-frontdoor-visual" aria-hidden="true">
+              <span>BOTSWANA</span><strong>Public services,<br/>made easier to reach.</strong><i/><small>ONE MINISTRY · A CLEARER WAY FORWARD</small>
             </div>
           </div>
         </section>
-        <section className="sd-ministry-task-section" aria-labelledby="ministry-tasks-title">
+        <section className="sd-ministry-doors-section" aria-labelledby="ministry-doors-title">
           <div className="sd-wrap">
-            <div className="sd-ministry-task-heading">
-              <span className="sd-kicker">START WITH WHAT YOU NEED</span>
-              <h2 id="ministry-tasks-title">Where would you like to go?</h2>
-              <p>You don&apos;t need to know the department. Choose the situation that sounds closest to yours.</p>
+            <div className="sd-ministry-doors-heading"><span className="sd-kicker">START WITH WHAT YOU NEED</span><h2 id="ministry-doors-title">Where can we help?</h2></div>
+            <div className="sd-ministry-doors">
+              <button type="button" className="sd-ministry-door" onClick={() => { setMinistryCategory("Identity & life events"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>
+                <span className="sd-ministry-door-icon" aria-hidden="true">01</span><span><strong>Identity &amp; life events</strong><small>Omang, birth, death and marriage registration.</small><em>Explore services <ArrowRight size={15}/></em></span>
+              </button>
+              <button type="button" className="sd-ministry-door" onClick={() => { setMinistryCategory("Work & employment"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>
+                <span className="sd-ministry-door-icon" aria-hidden="true">02</span><span><strong>Work &amp; employment</strong><small>Employment matters and workplace support.</small><em>Explore services <ArrowRight size={15}/></em></span>
+              </button>
+              <button type="button" className="sd-ministry-door" onClick={() => { setMinistryCategory("Immigration & permits"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>
+                <span className="sd-ministry-door-icon" aria-hidden="true">03</span><span><strong>Immigration &amp; permits</strong><small>Visas, residence and work permits.</small><em>Explore services <ArrowRight size={15}/></em></span>
+              </button>
+              <button type="button" className="sd-ministry-door" onClick={() => { setMinistryCategory("Citizenship"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>
+                <span className="sd-ministry-door-icon" aria-hidden="true">04</span><span><strong>Citizenship</strong><small>Citizenship applications and related matters.</small><em>Explore services <ArrowRight size={15}/></em></span>
+              </button>
             </div>
-            <div className="sd-ministry-common-links" aria-label="Start with a common task">
-              <button type="button" onClick={() => { setMinistryCategory("Identity & life events"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}><span className="sd-ministry-task-number">01</span><strong>I need an Omang or identity document</strong><small>Identity documents and civil records</small><ArrowRight size={18} aria-hidden="true" /></button>
-              <button type="button" onClick={() => { setMinistryCategory("Immigration & citizenship"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}><span className="sd-ministry-task-number">02</span><strong>I need a passport or permit</strong><small>Passports, immigration and citizenship</small><ArrowRight size={18} aria-hidden="true" /></button>
-              <button type="button" onClick={() => { setMinistryCategory("Labour & workplace support"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}><span className="sd-ministry-task-number">03</span><strong>I have a problem at work</strong><small>Workplace rights and labour support</small><ArrowRight size={18} aria-hidden="true" /></button>
-              <button type="button" onClick={() => { setMinistryCategory("General assistance & public information"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}><span className="sd-ministry-task-number">04</span><strong>I don&apos;t know where to start</strong><small>Other Ministry help and information</small><ArrowRight size={18} aria-hidden="true" /></button>
-            </div>
+            <div className="sd-ministry-unsure"><div><span className="sd-kicker">NOT SURE WHERE TO START?</span><h3>Tell us what you&apos;re trying to do.</h3><p>We&apos;ll help you find the Ministry service that best matches your situation.</p></div><button type="button" onClick={() => { setMinistryCategory("General assistance & public information"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Find the right service <ArrowRight size={17}/></button></div>
           </div>
         </section>
-        <section className="sd-ministry-employment" aria-labelledby="ministry-employment-title">
-          <div className="sd-wrap sd-ministry-employment-inner">
-            <div><span className="sd-kicker">WORK & EMPLOYMENT</span><h2 id="ministry-employment-title">Looking for work or workplace support?</h2><p>Find information for jobseekers and employers, explore employment-related services or get guidance about a workplace concern.</p></div>
-            <div className="sd-ministry-employment-actions">
-              <button type="button" onClick={() => { setMinistryCategory("Jobs & employment"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Jobseeker & employer services <ArrowRight size={16} aria-hidden="true" /></button>
-              <button type="button" onClick={() => { setMinistryCategory("Labour & workplace support"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Workplace help <ArrowRight size={16} aria-hidden="true" /></button>
-            </div>
-          </div>
+        <section className="sd-ministry-employment-band" aria-labelledby="ministry-employment-title">
+          <div className="sd-wrap sd-ministry-employment-inner"><div><span className="sd-kicker">WORK &amp; EMPLOYMENT</span><h2 id="ministry-employment-title">Looking for employment information?</h2><p>Find relevant employment services, information and official opportunities.</p></div><button type="button" onClick={() => { setMinistryCategory("Work & employment"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Explore employment information <ArrowRight size={17}/></button></div>
         </section>
-      <section className="sd-services sd-wrap sd-digital-store sd-store-collection" id="services">
+        <section className="sd-services sd-wrap sd-digital-store sd-store-collection" id="services" hidden={isMinistryExperience && ministryCategory === "All services" && !ministrySearch.trim()}>
         {isMinistryExperience ? <>
             <div className="sd-ministry-directory">
             <div className="sd-ministry-directory-heading">
-              <div><span className="sd-kicker">SERVICE DIRECTORY</span><h2>Browse by topic</h2><p>Choose the topic that best matches what you need.</p></div>
-              <span className="sd-ministry-service-count">{activeServices.length} {activeServices.length === 1 ? "service" : "services"}</span>
+              <div><span className="sd-kicker">YOUR NEXT STEP</span><h2>{ministrySearch.trim() ? "Services that may help" : ministryTopicLabels[ministryCategory] || ministryCategory}</h2><p>Choose a service to read its information and find the appropriate next step.</p></div>
+              <span className="sd-ministry-service-count">{ministryVisibleServices.length} {ministryVisibleServices.length === 1 ? "service" : "services"}</span>
             </div>
-            <p className="sd-ministry-boundary-note">Information and enquiry guidance only. Official applications and decisions remain with the responsible authorities.</p>
+            <p className="sd-ministry-boundary-note">Service information and enquiry guidance only. Official applications and decisions remain with the responsible authorities.</p>
             {ministryCategory === "All services" && !ministrySearch.trim() ? <div className="sd-ministry-topic-grid" aria-label="Ministry service topics">
               {ministryCategories.map(category => {
                 const categoryCount = activeServices.filter(service => (ministryCategoryGroups[category] || []).includes(service.industry || "")).length;
