@@ -1482,6 +1482,36 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
 
     {view === "shop" && <>
       {isMinistryExperience && <>
+        <section className="sd-ministry-news-section" aria-labelledby="ministry-news-title">
+          <div className="sd-wrap">
+            <div className="sd-ministry-news-heading">
+              <div><span className="sd-kicker">NEWS &amp; UPDATES</span><h2 id="ministry-news-title">What is happening at the Ministry?</h2><p>Public information and recent updates connected to labour, identity and immigration services.</p></div>
+              <a href="https://dailynews.gov.bw/news-list?date1=&date2=&flag1=1&flag2=2&page=1&srcauthor=&srccategory=&srcevent=&srcheading=&srclocation=&srcsource=" target="_blank" rel="noopener noreferrer">More government news <ArrowRight size={16} aria-hidden="true"/></a>
+            </div>
+            <div className="sd-ministry-news-grid">
+              <a className="sd-ministry-news-feature" href="https://dailynews.gov.bw/news-detail/93950" target="_blank" rel="noopener noreferrer">
+                <span className="sd-ministry-news-meta">MINISTRY PRESS RELEASE <i>03 NOV 2026</i></span>
+                <span className="sd-ministry-news-feature-title">Passport fee changes postponed to January 2027</span>
+                <span className="sd-ministry-news-summary">The Ministry announced that revised passport fees will now take effect on 1 January 2027, giving the public more time to access services at current fees.</span>
+                <span className="sd-ministry-news-link">Read the update <ArrowRight size={16} aria-hidden="true"/></span>
+                <span className="sd-ministry-news-source">Published by DailyNews · Source: BOPA</span>
+              </a>
+              <a className="sd-ministry-news-card" href="https://dailynews.gov.bw/news-detail/93441" target="_blank" rel="noopener noreferrer">
+                <span className="sd-ministry-news-meta">CIVIL REGISTRATION <i>28 SEP 2026</i></span>
+                <strong>Ministry unveils civil registration strategic plan</strong>
+                <span>Read about the 2026–2031 plan for strengthening civil registration and vital statistics.</span>
+                <em>Read story <ArrowRight size={15} aria-hidden="true"/></em>
+              </a>
+              <a className="sd-ministry-news-card" href="https://dailynews.gov.bw/news-detail/93394" target="_blank" rel="noopener noreferrer">
+                <span className="sd-ministry-news-meta">WORK &amp; EMPLOYMENT <i>23 SEP 2026</i></span>
+                <strong>Minister urges companies to comply with new labour law</strong>
+                <span>Key information about the Employment and Labour Relations Act and workplace rights.</span>
+                <em>Read story <ArrowRight size={15} aria-hidden="true"/></em>
+              </a>
+            </div>
+            <p className="sd-ministry-news-attribution">News links open DailyNews, the Government of Botswana newspaper. These are external reports, not a Ministry-managed blog.</p>
+          </div>
+        </section>
         <section className="sd-ministry-frontdoor" aria-labelledby="ministry-home-title">
           <div className="sd-wrap sd-ministry-frontdoor-inner">
             <div className="sd-ministry-frontdoor-copy">
@@ -1545,36 +1575,6 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
               </div>
               <p className="sd-ministry-connectivity" role="status" aria-live="polite">{online ? offlineShellReady ? "Online · Offline-ready pages are saved on this device." : "Online · Preparing pages for offline access." : offlineShellReady ? "Offline · Offline-ready Ministry pages are saved on this device." : "Offline · Saved pages have not yet been confirmed on this device."}</p>
             </div>
-          </div>
-        </section>
-        <section className="sd-ministry-news-section" aria-labelledby="ministry-news-title">
-          <div className="sd-wrap">
-            <div className="sd-ministry-news-heading">
-              <div><span className="sd-kicker">NEWS &amp; UPDATES</span><h2 id="ministry-news-title">What is happening at the Ministry?</h2><p>Public information and recent updates connected to labour, identity and immigration services.</p></div>
-              <a href="https://dailynews.gov.bw/news-list?date1=&date2=&flag1=1&flag2=2&page=1&srcauthor=&srccategory=&srcevent=&srcheading=&srclocation=&srcsource=" target="_blank" rel="noopener noreferrer">More government news <ArrowRight size={16} aria-hidden="true"/></a>
-            </div>
-            <div className="sd-ministry-news-grid">
-              <a className="sd-ministry-news-feature" href="https://dailynews.gov.bw/news-detail/93950" target="_blank" rel="noopener noreferrer">
-                <span className="sd-ministry-news-meta">MINISTRY PRESS RELEASE <i>03 NOV 2026</i></span>
-                <span className="sd-ministry-news-feature-title">Passport fee changes postponed to January 2027</span>
-                <span className="sd-ministry-news-summary">The Ministry announced that revised passport fees will now take effect on 1 January 2027, giving the public more time to access services at current fees.</span>
-                <span className="sd-ministry-news-link">Read the update <ArrowRight size={16} aria-hidden="true"/></span>
-                <span className="sd-ministry-news-source">Published by DailyNews · Source: BOPA</span>
-              </a>
-              <a className="sd-ministry-news-card" href="https://dailynews.gov.bw/news-detail/93441" target="_blank" rel="noopener noreferrer">
-                <span className="sd-ministry-news-meta">CIVIL REGISTRATION <i>28 SEP 2026</i></span>
-                <strong>Ministry unveils civil registration strategic plan</strong>
-                <span>Read about the 2026–2031 plan for strengthening civil registration and vital statistics.</span>
-                <em>Read story <ArrowRight size={15} aria-hidden="true"/></em>
-              </a>
-              <a className="sd-ministry-news-card" href="https://dailynews.gov.bw/news-detail/93394" target="_blank" rel="noopener noreferrer">
-                <span className="sd-ministry-news-meta">WORK &amp; EMPLOYMENT <i>23 SEP 2026</i></span>
-                <strong>Minister urges companies to comply with new labour law</strong>
-                <span>Key information about the Employment and Labour Relations Act and workplace rights.</span>
-                <em>Read story <ArrowRight size={15} aria-hidden="true"/></em>
-              </a>
-            </div>
-            <p className="sd-ministry-news-attribution">News links open DailyNews, the Government of Botswana newspaper. These are external reports, not a Ministry-managed blog.</p>
           </div>
         </section>
         <section className="sd-services sd-wrap sd-digital-store sd-store-collection" id="services" hidden={isMinistryExperience && ministryCategory === "All services" && !ministrySearch.trim()}>
