@@ -743,10 +743,27 @@ export default function Home() {
     { id: "imm-passport", title: "Passport or permit", detail: "Travel documents and immigration guidance", category: "Immigration & citizenship" },
     { id: "labour-disputes", title: "A workplace concern", detail: "Workers’ rights, disputes and workplace support", category: "Labour & workplace support" },
   ];
+  // Search should recognise ordinary citizen wording, not only catalogue labels.
+  const ministrySearchAliases: Record<string, string[]> = {
+    "identity-omang": ["lost omang", "missing omang", "damaged omang", "new omang", "renew omang", "renewal omang", "replace omang", "identity card", "national id", "id card"],
+    "identity-birth": ["birth certificate", "register a birth", "new baby", "birth record"],
+    "identity-marriage": ["marriage certificate", "marriage record", "get married", "marriage registration"],
+    "identity-death": ["death certificate", "death record", "register a death"],
+    "imm-passport": ["travel document", "passport renewal", "lost passport", "replace passport", "passport application"],
+    "imm-work-permit": ["work permit", "working in botswana", "permission to work"],
+    "imm-residence": ["residence permit", "live in botswana", "stay in botswana"],
+    "labour-disputes": ["not paying me", "unpaid wages", "salary not paid", "employer problem", "workplace complaint", "report my employer", "labour dispute"],
+    "labour-rights": ["workers rights", "my rights at work", "employment rights", "unfair treatment"],
+    "labour-safety": ["unsafe workplace", "work injury", "workplace hazard", "health and safety at work"],
+    "societies-registration": ["register a society", "start an organisation", "association registration", "community group"],
+    "public-assistance": ["i don't know", "dont know where to start", "help me", "find the right department", "where do i go", "general help"],
+  };
   const ministryVisibleServices = activeServices.filter(service => {
     const matchesCategory = ministryCategory === "All services" || (ministryCategoryGroups[ministryCategory] || []).includes(service.industry || "");
     const query = ministrySearch.trim().toLocaleLowerCase();
-    const matchesSearch = !query || `${service.name} ${service.industry || ""} ${service.description}`.toLocaleLowerCase().includes(query);
+    const aliases = ministrySearchAliases[service.id] || [];
+    const searchable = `${service.name} ${service.industry || ""} ${service.description} ${aliases.join(" ")}`.toLocaleLowerCase();
+    const matchesSearch = !query || searchable.includes(query) || query.split(/\\s+/).every(term => searchable.includes(term));
     return matchesCategory && matchesSearch;
   });
   const catalogueServices = isMinistryExperience ? ministryVisibleServices : activeServices;
