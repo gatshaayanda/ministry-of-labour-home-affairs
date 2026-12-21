@@ -6264,3 +6264,76 @@ h1 em,
 .ministry-news-archive-card .ministry-news-image{min-height:170px}
 .ministry-news-article-top a:focus-visible,.ministry-news-archive-card:focus-visible,.ministry-news-lead:focus-visible,.ministry-news-side:focus-visible{outline:3px solid #2458e8;outline-offset:3px}
 @media(max-width:520px){.ministry-news-tools{align-items:stretch;flex-direction:column}.ministry-news-clear{justify-content:center}}
+/* Ministry Citizen Account: topic-led service discovery and honest preparation. */
+.serviceDemo .sd-citizen-journey{width:min(calc(100% - 32px),1080px);margin:0 auto;padding:20px 0 48px;color:#172536}
+.serviceDemo .sd-citizen-masthead{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0 16px;border-bottom:1px solid #d9e0e8}
+.serviceDemo .sd-citizen-masthead>div{display:flex;align-items:center;gap:11px;min-width:0}
+.serviceDemo .sd-citizen-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:#172b45;color:#fff;font-weight:900;letter-spacing:.04em}
+.serviceDemo .sd-citizen-masthead>div>div{display:grid;gap:3px}
+.serviceDemo .sd-citizen-masthead>div>div>span{color:#536174;font-size:.65rem;font-weight:850;letter-spacing:.08em}
+.serviceDemo .sd-citizen-masthead>div>div>strong{font-size:1rem}
+.serviceDemo .sd-citizen-session{color:#34445a;font-size:.75rem;font-weight:750}
+.serviceDemo .sd-citizen-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:30px 0 22px}
+.serviceDemo .sd-citizen-heading>div{max-width:720px}
+.serviceDemo .sd-citizen-heading .sd-kicker,.serviceDemo .sd-citizen-service-heading .sd-kicker{color:#315d9a}
+.serviceDemo .sd-citizen-heading h1{margin:6px 0 8px;color:#172536;font-family:Georgia,serif;font-size:clamp(2rem,5vw,3.1rem);line-height:1.05;letter-spacing:-.04em}
+.serviceDemo .sd-citizen-heading p,.serviceDemo .sd-citizen-service-heading p{margin:0;color:#45566b;font-size:.95rem;line-height:1.55}
+.serviceDemo .sd-citizen-heading>button,.serviceDemo .sd-citizen-back{min-height:42px;padding:9px 13px;border:1px solid #b9c6d5;border-radius:9px;background:#fff;color:#23364d;font-weight:800}
+.serviceDemo .sd-citizen-topic-nav{display:flex;gap:8px;overflow-x:auto;padding:0 0 18px}
+.serviceDemo .sd-citizen-topic-nav button{flex:0 0 auto;min-height:42px;padding:9px 13px;border:1px solid #cbd5e1;border-radius:999px;background:#fff;color:#24364c;font-size:.8rem;font-weight:800}
+.serviceDemo .sd-citizen-topic-nav button[aria-pressed=true]{border-color:#2458e8;background:#eaf0ff;color:#173d9d;box-shadow:inset 0 0 0 1px #2458e8}
+.serviceDemo .sd-citizen-service-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:12px 0}
+.serviceDemo .sd-citizen-service-heading h2,.serviceDemo .sd-citizen-history h2{margin:4px 0 5px;color:#172536;font-size:1.45rem;letter-spacing:-.025em}
+.serviceDemo .sd-citizen-service-heading label{display:grid;gap:6px;min-width:min(100%,280px);color:#26384e;font-size:.78rem;font-weight:800}
+.serviceDemo .sd-citizen-service-heading input{min-height:44px;padding:10px 12px;border:1px solid #aebdce;border-radius:9px;background:#fff;color:#172536;font:inherit}
+.serviceDemo .sd-citizen-service-list{display:grid;gap:10px}
+.serviceDemo .sd-citizen-service-list article{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px;border:1px solid #dce3eb;border-radius:13px;background:#fff;box-shadow:0 5px 18px #162b4510}
+.serviceDemo .sd-citizen-service-list article>div{min-width:0}
+.serviceDemo .sd-citizen-service-list article span{color:#536174;font-size:.7rem;font-weight:850;letter-spacing:.04em}
+.serviceDemo .sd-citizen-service-list article h3{margin:5px 0;color:#172536;font-size:1.08rem}
+.serviceDemo .sd-citizen-service-list article p{margin:0;color:#46566a;font-size:.86rem;line-height:1.5}
+.serviceDemo .sd-citizen-service-list article button,.serviceDemo .sd-citizen-primary{flex:0 0 auto;min-height:44px;padding:10px 14px;border:1px solid #173d9d;border-radius:9px;background:#2458e8;color:#fff;font-size:.82rem;font-weight:850}
+.serviceDemo .sd-citizen-empty{padding:22px;border:1px dashed #aebdce;border-radius:12px;background:#f8fafc}
+.serviceDemo .sd-citizen-empty p{margin:5px 0 0;color:#45566b}
+.serviceDemo .sd-citizen-service-detail{padding:22px;border:1px solid #dce3eb;border-radius:15px;background:#fff;box-shadow:0 8px 24px #162b4510}
+.serviceDemo .sd-citizen-service-detail>.sd-kicker{display:block;margin-top:18px;color:#315d9a}
+.serviceDemo .sd-citizen-service-detail h2{margin:6px 0 9px;color:#172536;font-family:Georgia,serif;font-size:clamp(1.7rem,4vw,2.35rem)}
+.serviceDemo .sd-citizen-service-description{max-width:850px;color:#3d4f64;font-size:.96rem;line-height:1.6}
+.serviceDemo .sd-citizen-guidance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}
+.serviceDemo .sd-citizen-guidance-grid article{padding:15px;border:1px solid #dce3eb;border-radius:11px;background:#f8fafc}
+.serviceDemo .sd-citizen-guidance-grid strong{color:#172536;font-size:.87rem}
+.serviceDemo .sd-citizen-guidance-grid p{margin:7px 0 0;color:#46566a;font-size:.82rem;line-height:1.5}
+.serviceDemo .sd-citizen-detail-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.serviceDemo .sd-citizen-detail-actions>span{color:#536174;font-size:.78rem}
+.serviceDemo .sd-citizen-selection{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:18px 0;padding:16px;border:1px solid #b9c9e3;border-radius:12px;background:#f2f6ff}
+.serviceDemo .sd-citizen-selection>div{display:grid;gap:4px;min-width:0}
+.serviceDemo .sd-citizen-selection .sd-kicker{color:#315d9a}
+.serviceDemo .sd-citizen-selection p{margin:0;color:#43536a;font-size:.82rem;line-height:1.45}
+.serviceDemo .sd-citizen-history{margin-top:28px;padding:22px;border:1px solid #dce3eb;border-radius:14px;background:#fff}
+.serviceDemo .sd-citizen-history>div:first-child p{max-width:720px;color:#46566a;font-size:.86rem;line-height:1.5}
+.serviceDemo .sd-citizen-history-empty{padding:14px;border-radius:9px;background:#f6f8fb;color:#45566b;font-size:.85rem}
+.serviceDemo .sd-citizen-request-list{display:grid;gap:8px}
+.serviceDemo .sd-citizen-request-list article{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #e5eaf0}
+.serviceDemo .sd-citizen-request-list article>div{display:grid;gap:4px}
+.serviceDemo .sd-citizen-request-list article span,.serviceDemo .sd-citizen-request-list article small{color:#536174;font-size:.76rem}
+.serviceDemo .sd-citizen-request-list article>div:last-child{text-align:right}
+.serviceDemo .sd-citizen-request-list article b{color:#173d9d;font-size:.78rem}
+.serviceDemo .sd-citizen-error{color:#a32222;font-weight:750}
+.serviceDemo .sd-citizen-boundary{margin:15px 0 0;padding-top:13px;border-top:1px solid #e5eaf0;color:#536174;font-size:.76rem;line-height:1.5}
+@media(max-width:700px){
+ .serviceDemo .sd-citizen-journey{width:calc(100% - 26px);padding-top:12px}
+ .serviceDemo .sd-citizen-masthead{align-items:flex-start}
+ .serviceDemo .sd-citizen-session{max-width:145px;text-align:right;font-size:.68rem}
+ .serviceDemo .sd-citizen-heading{align-items:flex-start;flex-direction:column;padding:22px 0 16px}
+ .serviceDemo .sd-citizen-heading>button{width:100%}
+ .serviceDemo .sd-citizen-service-heading{align-items:stretch;flex-direction:column}
+ .serviceDemo .sd-citizen-service-heading label{min-width:0}
+ .serviceDemo .sd-citizen-service-list article{align-items:flex-start;flex-direction:column;padding:15px}
+ .serviceDemo .sd-citizen-service-list article button,.serviceDemo .sd-citizen-primary{width:100%}
+ .serviceDemo .sd-citizen-guidance-grid{grid-template-columns:1fr}
+ .serviceDemo .sd-citizen-detail-actions{align-items:stretch;flex-direction:column}
+ .serviceDemo .sd-citizen-selection{align-items:stretch;flex-direction:column}
+ .serviceDemo .sd-citizen-history{padding:15px}
+ .serviceDemo .sd-citizen-request-list article{align-items:flex-start;flex-direction:column}
+ .serviceDemo .sd-citizen-request-list article>div:last-child{text-align:left}
+}

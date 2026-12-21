@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import ReceiptDocument, { type ReceiptProfile } from "@/app/ReceiptDocument";
 import { generateReactHelpers } from "@uploadthing/react";
 import type { OurFileRouter } from "@/app/api/uploadthing/core";
+import { loadMyMinistryRequests } from "@/lib/ministry-citizen-cloud";
 
 const { useUploadThing } = generateReactHelpers<OurFileRouter>();
 
@@ -36,11 +37,15 @@ type Props = {
   selectedServices: { id: string; name: string; price: number; custom?: boolean }[];
   onRemoveSelected: (id: string) => void;
   onContinueRequest: () => void;
+  ministryTopic?: string;
+  ministryServices?: { id: string; name: string; industry?: string; description: string; active: boolean }[];
+  onSelectMinistryService?: (serviceId: string) => void;
+  onChangeMinistryTopic?: (topic: string) => void;
 };
 
 const prettyDate = (value: string) => { try { return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); } catch { return value; } };
 
-export default function AccountWorkspace({ businessName, currency, orders, discountClaims, receiptProfile, accentColor, secondaryColor, highlightColor, availability, customerName, email, setEmail, online, announcement, announcementActive, onBrowse, onUpdateOrder, children, requestForm, onNewRequest, selectedServices, onRemoveSelected, onContinueRequest }: Props) {
+export default function AccountWorkspace({ businessName, currency, orders, discountClaims, receiptProfile, accentColor, secondaryColor, highlightColor, availability, customerName, email, setEmail, online, announcement, announcementActive, onBrowse, onUpdateOrder, children, requestForm, onNewRequest, selectedServices, onRemoveSelected, onContinueRequest, ministryTopic = "Identity & life events", ministryServices = [], onSelectMinistryService, onChangeMinistryTopic }: Props) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [uploadingOrder, setUploadingOrder] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -50,6 +55,10 @@ export default function AccountWorkspace({ businessName, currency, orders, disco
   const [basketOpen, setBasketOpen] = useState(false);
   const [lookupOpen, setLookupOpen] = useState(false);
   const [rewardsOpen, setRewardsOpen] = useState(false);
+  const [ministryQuery, setMinistryQuery] = useState("");
+  const [ministryServiceId, setMinistryServiceId] = useState<string | null>(null);
+  const [ministryRequests, setMinistryRequests] = useState<Array<{ id: string; serviceName: string; topic?: string; status: string; createdAt: string }>>([]);
+  const [ministryRequestsError, setMinistryRequestsError] = useState("");
   const isMinistryAccount = /ministry of labour and home affairs/i.test(businessName);
   const money = (amount: number) => new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 2 }).format(amount);
   useEffect(() => { const timer = window.setInterval(() => setClockNow(Date.now()), 60000); return () => window.clearInterval(timer); }, []);
@@ -64,6 +73,14 @@ export default function AccountWorkspace({ businessName, currency, orders, disco
     ...(order.messages || []).filter(message => message.from === "studio").map(message => ({ id: message.id, title: "Message from " + businessName, detail: message.text || (message.attachment ? "A file was shared with your request." : "A new request message is available."), createdAt: message.createdAt, kind: "message" as const }))
   ]).sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()).slice(0, 6), [filteredOrders, businessName]);
   const monogram = businessName.trim().split(/\\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "B";
+  useEffect(() => {
+    if (!isMinistryAccount) return;
+    let active = true;
+    void loadMyMinistryRequests().then(items => {
+      if (active) { setMinistryRequests(items); setMinistryRequestsError(""); }
+    }).catch(() => { if (active) setMinistryRequestsError("Your saved requests could not be loaded. Check your connection and try again."); });
+    return () => { active = false; };
+  }, [isMinistryAccount, orders.length]);
 
   const { startUpload, isUploading } = useUploadThing("fileUploader", {
     onUploadProgress: progress => setUploadProgress(Math.max(0, Math.min(100, Math.round(progress)))),
@@ -110,6 +127,65 @@ export default function AccountWorkspace({ businessName, currency, orders, disco
   const lastBusinessUpdate = currentOrder ? [...(currentOrder.messages || [])].filter(message => message.from === "studio").sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]?.createdAt || currentOrder.statusUpdatedAt : undefined;
   const formatShortDate = (value: string) => { try { return new Date(value).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return value; } };
   const timeAgo = (value: string) => { const minutes = Math.max(0, Math.floor((clockNow - new Date(value).getTime()) / 60000)); if (!Number.isFinite(minutes)) return formatShortDate(value); if (minutes < 1) return "just now"; if (minutes < 60) return minutes + " min ago"; const hours = Math.floor(minutes / 60); if (hours < 24) return hours + (hours === 1 ? " hour ago" : " hours ago"); const days = Math.floor(hours / 24); return days + (days === 1 ? " day ago" : " days ago"); };
+
+  if (isMinistryAccount) {
+    const topicIndustries: Record<string, string[]> = {
+      "Identity & life events": ["Identity & Civil Registration"],
+      "Work & employment": ["Employment Services", "Labour & Workplace"],
+      "Immigration & permits": ["Immigration & Citizenship"],
+      "Citizenship": ["Immigration & Citizenship"],
+    };
+    const topicServices = ministryServices.filter(service => {
+      if (ministryTopic === "Citizenship") return service.id === "imm-citizenship";
+      if (ministryTopic === "Immigration & permits") return service.industry === "Immigration & Citizenship" && service.id !== "imm-citizenship";
+      return (topicIndustries[ministryTopic] || []).includes(service.industry || "");
+    });
+    const visibleServices = topicServices.filter(service => (service.name + " " + service.description).toLowerCase().includes(ministryQuery.trim().toLowerCase()));
+    const detailService = ministryServices.find(service => service.id === ministryServiceId);
+    const topics = ["Identity & life events", "Work & employment", "Immigration & permits", "Citizenship"];
+    return <section className="sd-citizen-journey sd-wrap" aria-labelledby="sd-citizen-title">
+      <header className="sd-citizen-masthead">
+        <div><span className="sd-citizen-mark" aria-hidden="true">MI</span><div><span>MINISTRY OF LABOUR AND HOME AFFAIRS</span><strong>Citizen account</strong></div></div>
+        <span className="sd-citizen-session">Explore first · Sign in when you submit</span>
+      </header>
+      <div className="sd-citizen-heading">
+        <div><span className="sd-kicker">YOUR MINISTRY JOURNEY</span><h1 id="sd-citizen-title">What do you need help with?</h1><p>Choose a topic, explore the services and prepare your enquiry. You only need Google sign-in when you are ready to submit.</p></div>
+        <button type="button" onClick={onBrowse}>Back to Ministry home</button>
+      </div>
+      <nav className="sd-citizen-topic-nav" aria-label="Choose a Ministry topic">
+        {topics.map(topic => <button key={topic} type="button" aria-pressed={ministryTopic === topic} onClick={() => { onChangeMinistryTopic?.(topic); setMinistryServiceId(null); setMinistryQuery(""); }}>{topic}</button>)}
+      </nav>
+      {detailService ? <section className="sd-citizen-service-detail" aria-labelledby="sd-citizen-service-title">
+        <button type="button" className="sd-citizen-back" onClick={() => setMinistryServiceId(null)}>← Back to {ministryTopic}</button>
+        <span className="sd-kicker">{detailService.industry || "MINISTRY SERVICE"}</span>
+        <h2 id="sd-citizen-service-title">{detailService.name}</h2>
+        <p className="sd-citizen-service-description">{detailService.description}</p>
+        <div className="sd-citizen-guidance-grid">
+          <article><strong>What this service covers</strong><p>{detailService.description}</p></article>
+          <article><strong>Requirements and documents</strong><p>Detailed, service-specific requirements have not yet been published in this prototype. Check the official Ministry guidance before travelling or submitting documents.</p></article>
+          <article><strong>Steps and responsible office</strong><p>The official steps, responsible office, contact details and any applicable fees must be confirmed with the Ministry. This page does not invent or confirm them.</p></article>
+        </div>
+        <div className="sd-citizen-detail-actions"><button type="button" className="sd-citizen-primary" onClick={() => onSelectMinistryService?.(detailService.id)}>{selectedServices.some(item => item.id === detailService.id) ? "Add another enquiry detail" : "Add this service to my enquiry"} →</button><span>No government fee is quoted here.</span></div>
+      </section> : <>
+        <div className="sd-citizen-service-heading"><div><span className="sd-kicker">EXPLORE SERVICES</span><h2>{ministryTopic}</h2><p>These are the service areas currently listed for this topic.</p></div><label>Search this topic<input value={ministryQuery} onChange={event => setMinistryQuery(event.target.value)} placeholder="e.g. passport, birth, wages" /></label></div>
+        {visibleServices.length ? <div className="sd-citizen-service-list">{visibleServices.map(service => <article key={service.id}>
+          <div><span>{service.industry || "Ministry service"}</span><h3>{service.name}</h3><p>{service.description}</p></div>
+          <button type="button" onClick={() => setMinistryServiceId(service.id)}>View service details →</button>
+        </article>)}</div> : <div className="sd-citizen-empty"><strong>No matching service in this topic.</strong><p>Try another word or choose a different topic above.</p></div>}
+      </>}
+      {selectedServices.length > 0 && <section className="sd-citizen-selection" aria-label="Your enquiry selection">
+        <div><span className="sd-kicker">YOUR ENQUIRY</span><strong>{selectedServices.length} service{selectedServices.length === 1 ? "" : "s"} selected</strong><p>{selectedServices.map(item => item.name).join(" · ")}</p></div>
+        <button type="button" className="sd-citizen-primary" onClick={onContinueRequest}>Continue to prepare enquiry →</button>
+      </section>}
+      {requestForm}
+      <section className="sd-citizen-history" aria-labelledby="sd-citizen-history-title">
+        <div><span className="sd-kicker">YOUR ACCOUNT</span><h2 id="sd-citizen-history-title">Your submitted requests</h2><p>Requests submitted with Google sign-in are linked to that account and can be retrieved when you return with the same account.</p></div>
+        {ministryRequestsError && <p className="sd-citizen-error" role="alert">{ministryRequestsError}</p>}
+        {ministryRequests.length ? <div className="sd-citizen-request-list">{ministryRequests.map(request => <article key={request.id}><div><strong>{request.serviceName}</strong><span>{request.topic || "Ministry enquiry"} · {prettyDate(request.createdAt)}</span></div><div><b>{request.status}</b><small>Reference: {request.id}</small></div></article>)}</div> : <p className="sd-citizen-history-empty">No Google-account requests are available to show yet. You can explore services without signing in.</p>}
+        <p className="sd-citizen-boundary">This prototype can save an enquiry to your Firebase Citizen Account. The live Ministry staff response, messaging and status-update workflow is not yet connected. A Google account confirms sign-in, not legal identity or eligibility.</p>
+      </section>
+    </section>;
+  }
 
   return <section className="sd-account sd-account-inside sd-wrap sd-account-compact" style={{ "--account-brand": accentColor, "--account-secondary": secondaryColor, "--account-highlight": highlightColor } as React.CSSProperties}>
     <header className="sd-account-masthead">

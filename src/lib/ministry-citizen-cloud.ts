@@ -1,6 +1,6 @@
 "use client";
 
-import { signInAnonymously, type User } from "firebase/auth";
+import { GoogleAuthProvider, linkWithPopup, signInWithPopup, type User } from "firebase/auth";
 import { collection, doc, getDoc, getDocs, query, setDoc, where } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase/client";
 
@@ -14,6 +14,8 @@ export type MinistryRequestInput = {
   message: string;
   preferredLanguage: "en" | "tn";
   createdAt: string;
+  topic?: string;
+  serviceIds?: string[];
 };
 
 export type MinistryCloudRequest = MinistryRequestInput & {
@@ -24,19 +26,28 @@ export type MinistryCloudRequest = MinistryRequestInput & {
 };
 
 const OUTBOX_KEY = "ministry:citizen-request-outbox:v1";
-let citizenAuthPromise: Promise<User> | null = null;
 let outboxSyncPromise: Promise<{ synced: number; remaining: number; error?: string }> | null = null;
 
-async function ensureCitizen(): Promise<User> {
-  if (auth.currentUser) return auth.currentUser;
-  if (!citizenAuthPromise) {
-    citizenAuthPromise = signInAnonymously(auth).then(credential => credential.user).finally(() => { citizenAuthPromise = null; });
+export async function signInCitizenWithGoogle(): Promise<User> {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  const current = auth.currentUser;
+  if (current && !current.isAnonymous) return current;
+  if (current?.isAnonymous) {
+    try {
+      return (await linkWithPopup(current, provider)).user;
+    } catch (error) {
+      const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
+      if (code !== "auth/credential-already-in-use") throw error;
+      return (await signInWithPopup(auth, provider)).user;
+    }
   }
-  return citizenAuthPromise;
+  return (await signInWithPopup(auth, provider)).user;
 }
 
 export async function saveMinistryCitizenRequest(input: MinistryRequestInput): Promise<{ uid: string }> {
-  const user = await ensureCitizen();
+  const user = auth.currentUser;
+  if (!user || user.isAnonymous) throw new Error("Sign in with Google before submitting your Ministry enquiry.");
   const now = new Date().toISOString();
   const profileRef = doc(db, "citizens", user.uid);
   const existingProfile = await getDoc(profileRef);
@@ -65,6 +76,8 @@ export async function saveMinistryCitizenRequest(input: MinistryRequestInput): P
     citizenId: user.uid,
     serviceId: input.serviceId.slice(0, 120),
     serviceName: input.serviceName.slice(0, 160),
+    ...(input.topic ? { topic: input.topic.slice(0, 100) } : {}),
+    ...(input.serviceIds?.length ? { serviceIds: input.serviceIds.slice(0, 20).map(id => id.slice(0, 120)) } : {}),
     fullName: input.fullName.slice(0, 100),
     email: input.email.slice(0, 254),
     phone: input.phone.slice(0, 40),
@@ -95,6 +108,8 @@ export function syncMinistryCitizenOutbox(): Promise<{ synced: number; remaining
   if (outboxSyncPromise) return outboxSyncPromise;
   outboxSyncPromise = (async () => {
     if (typeof navigator !== "undefined" && !navigator.onLine) return { synced: 0, remaining: readOutbox().length, error: "offline" };
+    const currentUser = auth.currentUser;
+    if (!currentUser || currentUser.isAnonymous) return { synced: 0, remaining: readOutbox().length, error: "sign-in-required" };
     const queue = readOutbox();
     let synced = 0;
     let errorCode: string | undefined;
@@ -126,7 +141,8 @@ function removeFromOutbox(id: string): void {
 }
 
 export async function loadMyMinistryRequests(): Promise<Array<MinistryCloudRequest & { id: string }>> {
-  const user = await ensureCitizen();
+  const user = auth.currentUser;
+  if (!user || user.isAnonymous) return [];
   const snapshot = await getDocs(query(collection(db, "serviceRequests"), where("citizenId", "==", user.uid)));
   return snapshot.docs.map(item => ({ ...(item.data() as MinistryCloudRequest), id: item.id }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
