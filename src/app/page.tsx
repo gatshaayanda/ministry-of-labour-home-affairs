@@ -1507,7 +1507,7 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
                 <input type="search" value={ministrySearch} onChange={event => { setMinistrySearch(event.target.value); setMinistryCategory("All services"); }} placeholder="e.g. I need to renew my Omang..." aria-label="Describe what you need help with"/>
                 <button type="submit">Find help <ArrowRight size={17} aria-hidden="true"/></button>
               </form>
-              <p className="sd-ministry-connectivity" role="status" aria-live="polite">{online ? offlineShellReady ? "Online · Saved pages are available on this device." : "Online · Preparing pages for offline access." : offlineShellReady ? "Offline · Saved Ministry pages are available on this device." : "Offline · Saved pages have not yet been confirmed on this device."}</p>
+              <p className="sd-ministry-connectivity" role="status" aria-live="polite">{online ? offlineShellReady ? "Online · Offline-ready pages are saved on this device." : "Online · Preparing pages for offline access." : offlineShellReady ? "Offline · Offline-ready Ministry pages are saved on this device." : "Offline · Saved pages have not yet been confirmed on this device."}</p>
             </div>
             <div className="sd-ministry-frontdoor-visual" aria-hidden="true">
               <span>BOTSWANA</span><strong>Public services,<br/>made easier to reach.</strong><i/><small>ONE MINISTRY · A CLEARER WAY FORWARD</small>
