@@ -1537,10 +1537,6 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
                 <span><strong>Citizenship</strong><small>Learn about citizenship applications, certificates and related matters.</small><em>Explore services <ArrowRight size={15}/></em></span>
               </button>
             </div>
-            <div className="sd-ministry-unsure">
-              <div><span className="sd-kicker">NOT SURE WHICH ONE?</span><h3>Describe it in your own words.</h3><p>Search the Ministry service information using everyday language.</p></div>
-              <button type="button" onClick={() => document.querySelector<HTMLInputElement>(".sd-ministry-search-form input")?.focus()}>Search for help <ArrowRight size={17}/></button>
-            </div>
           </div>
         </section>
         <section className="sd-ministry-search-section" aria-labelledby="ministry-search-title">
