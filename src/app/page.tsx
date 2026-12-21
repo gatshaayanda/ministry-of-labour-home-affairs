@@ -1510,7 +1510,13 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
               <p className="sd-ministry-connectivity" role="status" aria-live="polite">{online ? offlineShellReady ? "Online · Offline-ready pages are saved on this device." : "Online · Preparing pages for offline access." : offlineShellReady ? "Offline · Offline-ready Ministry pages are saved on this device." : "Offline · Saved pages have not yet been confirmed on this device."}</p>
             </div>
             <div className="sd-ministry-frontdoor-visual" aria-hidden="true">
-              <span>BOTSWANA</span><strong>Public services,<br/>made easier to reach.</strong><i/><small>ONE MINISTRY · A CLEARER WAY FORWARD</small>
+              <div className="sd-ministry-visual-orbit sd-ministry-visual-orbit-a"/><div className="sd-ministry-visual-orbit sd-ministry-visual-orbit-b"/>
+              <div className="sd-ministry-visual-core"><span>🇧🇼</span><strong>ONE MINISTRY</strong><small>PUBLIC SERVICES · CONNECTED</small></div>
+              <div className="sd-ministry-visual-float sd-ministry-visual-float-a"><span>🪪</span><b>Identity</b></div>
+              <div className="sd-ministry-visual-float sd-ministry-visual-float-b"><span>💼</span><b>Work</b></div>
+              <div className="sd-ministry-visual-float sd-ministry-visual-float-c"><span>🛂</span><b>Permits</b></div>
+              <div className="sd-ministry-visual-float sd-ministry-visual-float-d"><span>🏛️</span><b>Citizenship</b></div>
+              <small className="sd-ministry-visual-caption">A CLEARER WAY TO GET THINGS DONE</small>
             </div>
           </div>
         </section>
@@ -1519,16 +1525,16 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
             <div className="sd-ministry-doors-heading"><span className="sd-kicker">START WITH WHAT YOU NEED</span><h2 id="ministry-doors-title">Where can we help?</h2></div>
             <div className="sd-ministry-doors">
               <button type="button" className="sd-ministry-door" onClick={() => { setMinistryCategory("Identity & life events"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>
-                <span className="sd-ministry-door-icon" aria-hidden="true">01</span><span><strong>Identity &amp; life events</strong><small>Omang, birth, death and marriage registration.</small><em>Explore services <ArrowRight size={15}/></em></span>
+                <span className="sd-ministry-door-icon sd-ministry-door-icon-identity" aria-hidden="true">🪪</span><span><strong>Identity &amp; life events</strong><small>Omang, birth, death and marriage registration.</small><em>Explore services <ArrowRight size={15}/></em></span>
               </button>
               <button type="button" className="sd-ministry-door" onClick={() => { setMinistryCategory("Work & employment"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>
-                <span className="sd-ministry-door-icon" aria-hidden="true">02</span><span><strong>Work &amp; employment</strong><small>Employment matters and workplace support.</small><em>Explore services <ArrowRight size={15}/></em></span>
+                <span className="sd-ministry-door-icon sd-ministry-door-icon-work" aria-hidden="true">💼</span><span><strong>Work &amp; employment</strong><small>Employment matters and workplace support.</small><em>Explore services <ArrowRight size={15}/></em></span>
               </button>
               <button type="button" className="sd-ministry-door" onClick={() => { setMinistryCategory("Immigration & permits"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>
-                <span className="sd-ministry-door-icon" aria-hidden="true">03</span><span><strong>Immigration &amp; permits</strong><small>Visas, residence and work permits.</small><em>Explore services <ArrowRight size={15}/></em></span>
+                <span className="sd-ministry-door-icon sd-ministry-door-icon-permits" aria-hidden="true">🛂</span><span><strong>Immigration &amp; permits</strong><small>Visas, residence and work permits.</small><em>Explore services <ArrowRight size={15}/></em></span>
               </button>
               <button type="button" className="sd-ministry-door" onClick={() => { setMinistryCategory("Citizenship"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>
-                <span className="sd-ministry-door-icon" aria-hidden="true">04</span><span><strong>Citizenship</strong><small>Citizenship applications and related matters.</small><em>Explore services <ArrowRight size={15}/></em></span>
+                <span className="sd-ministry-door-icon sd-ministry-door-icon-citizenship" aria-hidden="true">🇧🇼</span><span><strong>Citizenship</strong><small>Citizenship applications and related matters.</small><em>Explore services <ArrowRight size={15}/></em></span>
               </button>
             </div>
             <div className="sd-ministry-unsure"><div><span className="sd-kicker">NOT SURE WHERE TO START?</span><h3>Tell us what you&apos;re trying to do.</h3><p>We&apos;ll help you find the Ministry service that best matches your situation.</p></div><button type="button" onClick={() => { setMinistryCategory("General assistance & public information"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Find the right service <ArrowRight size={17}/></button></div>
