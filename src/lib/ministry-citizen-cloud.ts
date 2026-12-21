@@ -16,7 +16,7 @@ export type MinistryRequestInput = {
   createdAt: string;
 };
 
-export type MinistryCloudRequest = MinistryRequestInput & {
+export type MinistryCloudRequest = Omit<MinistryRequestInput, "id"> & {
   citizenId: string;
   status: "submitted";
   updatedAt: string;
@@ -70,7 +70,6 @@ export async function saveMinistryCitizenRequest(input: MinistryRequestInput): P
   if (existingRequest.exists() && existingRequestData?.citizenId === user.uid) return { uid: user.uid };
 
   const request: MinistryCloudRequest = {
-    id: input.id,
     citizenId: user.uid,
     serviceId: input.serviceId.slice(0, 120),
     serviceName: input.serviceName.slice(0, 160),
