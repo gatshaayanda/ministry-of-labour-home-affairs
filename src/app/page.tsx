@@ -1559,12 +1559,9 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
                 const categoryCount = activeServices.filter(service => category === "Citizenship" ? service.id === "imm-citizenship" : category === "Immigration & permits" ? (ministryCategoryGroups[category] || []).includes(service.industry || "") && service.id !== "imm-citizenship" : (ministryCategoryGroups[category] || []).includes(service.industry || "")).length;
                 const topicDescriptions: Record<string, string> = {
                   "Identity & life events": "Omang, birth, marriage and death records",
-                  "Immigration & citizenship": "Passports, work and residence permits",
-                  "Jobs & employment": "Jobseekers, vacancies and employment programmes",
-                  "Labour & workplace support": "Unpaid wages, workers’ rights and workplace problems",
-                  "Societies & organisations": "Register or get guidance for a society or association",
-                  "Libraries & archives": "Library services, historical records and archives",
-                  "General assistance & public information": "Not sure where to go? Start here for help",
+                  "Work & employment": "Jobseekers, employment programmes and workplace support",
+                  "Immigration & permits": "Passports, visas, work and residence permits",
+                  "Citizenship": "Citizenship applications, certificates and related matters",
                 };
                 return <button type="button" className="sd-ministry-topic" key={category} onClick={() => { setMinistryCategory(category); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>
                   <span className="sd-ministry-topic-copy"><strong>{ministryTopicLabels[category] || category}</strong><small>{topicDescriptions[category] || "Service information and assistance"}</small></span>
