@@ -996,3 +996,51 @@ html,body{background:#f4f6fa;color:var(--ministry-ink)}body{font-family:Inter,"S
 @media(max-width:900px){.sd-ministry-frontdoor-inner{grid-template-columns:minmax(0,1fr) minmax(220px,.72fr);gap:20px;min-height:440px}.sd-ministry-doors{grid-template-columns:repeat(2,minmax(0,1fr))}.sd-ministry-door{min-height:145px}}
 @media(max-width:640px){.sd-ministry-frontdoor-art{inset:0;opacity:.42}.sd-ministry-frontdoor-inner{display:block;min-height:0;padding-top:28px;padding-bottom:28px}.sd-ministry-frontdoor-copy{max-width:none}.sd-ministry-name{margin-bottom:24px}.sd-ministry-frontdoor-copy h1{font-size:clamp(2.65rem,12vw,3.6rem);max-width:9ch}.sd-ministry-intro{font-size:14px;max-width:36ch}.sd-ministry-search-form{min-height:58px;gap:7px;padding-left:12px}.sd-ministry-search-form input{font-size:13px}.sd-ministry-search-form button{min-height:42px;padding:0 11px;font-size:12px}.sd-ministry-frontdoor-visual{display:none}.sd-ministry-doors-section{padding:30px 0 26px}.sd-ministry-doors-heading{display:block;margin-bottom:15px}.sd-ministry-doors-heading h2{margin-top:5px}.sd-ministry-doors{grid-template-columns:1fr;gap:9px}.sd-ministry-door{min-height:0;align-items:center;padding:15px 14px}.sd-ministry-door small{margin:6px 0 8px}.sd-ministry-door em{font-size:11px}.sd-ministry-unsure{align-items:flex-start;flex-direction:column;padding:17px}.sd-ministry-unsure button{width:100%}.sd-ministry-employment-inner{align-items:flex-start;flex-direction:column}.sd-ministry-employment-band button{width:100%}}
 @media(prefers-reduced-motion:reduce){.sd-ministry-door{transition:none}.sd-ministry-door:hover{transform:none}}
+
+
+/* Visual service gateway — icon-led categories and a connected Ministry constellation. */
+.sd-ministry-frontdoor{background:linear-gradient(120deg,#f4f0e7 0%,#edf2f8 56%,#e4ebf7 100%)}
+.sd-ministry-frontdoor-art{inset:0 0 0 35%;opacity:.54;mix-blend-mode:multiply}
+.sd-ministry-frontdoor-inner{min-height:530px;grid-template-columns:minmax(0,1fr) minmax(340px,.92fr);gap:clamp(24px,4vw,62px)}
+.sd-ministry-frontdoor-copy h1{max-width:11ch}
+.sd-ministry-frontdoor-visual{min-height:390px;align-self:center;justify-content:center;align-items:center;overflow:hidden;border:1px solid #ffffff55;border-radius:28px;background:radial-gradient(circle at 50% 48%,#315f9b 0%,#1b3d68 42%,#10253f 100%);box-shadow:0 28px 70px #142c4d30,inset 0 1px #ffffff35}
+.sd-ministry-frontdoor-visual:before{content:"";position:absolute;width:220px;height:220px;border:1px solid #8bbaff55;border-radius:50%;box-shadow:0 0 0 24px #8bbaff12,0 0 0 55px #8bbaff0d,0 0 0 88px #8bbaff08}
+.sd-ministry-visual-orbit{position:absolute;border:1px solid #a9cfff55;border-radius:50%;pointer-events:none}
+.sd-ministry-visual-orbit-a{width:370px;height:170px;transform:rotate(-28deg)}
+.sd-ministry-visual-orbit-b{width:310px;height:280px;transform:rotate(38deg)}
+.sd-ministry-visual-core{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;width:164px;height:164px;border:1px solid #ffffff65;border-radius:50%;background:linear-gradient(145deg,#ffffff25,#ffffff0b);box-shadow:0 0 45px #78baff38,inset 0 0 25px #ffffff0d;backdrop-filter:blur(8px);text-align:center}
+.sd-ministry-visual-core>span{font-size:38px;line-height:1.1;margin-bottom:9px}
+.sd-ministry-visual-core strong{color:#fff;font-size:11px;letter-spacing:.16em}
+.sd-ministry-visual-core small{margin-top:6px;color:#c9ddf8;font-size:7px;letter-spacing:.12em}
+.sd-ministry-visual-float{position:absolute;z-index:3;display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #ffffff40;border-radius:12px;background:#f7fbffed;box-shadow:0 10px 26px #061b3538;color:#1b3555;font-size:11px}
+.sd-ministry-visual-float span{font-size:21px;line-height:1}
+.sd-ministry-visual-float b{font-size:10px;letter-spacing:.02em}
+.sd-ministry-visual-float-a{top:16%;left:8%}.sd-ministry-visual-float-b{top:22%;right:7%}.sd-ministry-visual-float-c{bottom:22%;left:7%}.sd-ministry-visual-float-d{right:7%;bottom:15%}
+.sd-ministry-visual-caption{position:absolute;bottom:17px;color:#d7e7fb!important;font-size:8px!important;letter-spacing:.16em!important;font-weight:850}
+.sd-ministry-doors-section{background:linear-gradient(180deg,#f8fafc 0%,#edf2f8 100%);padding-top:52px;padding-bottom:48px}
+.sd-ministry-doors-heading{align-items:end;margin-bottom:25px}
+.sd-ministry-doors-heading h2{font-size:clamp(2rem,3.4vw,2.9rem)}
+.sd-ministry-doors{gap:16px}
+.sd-ministry-door{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;gap:19px;min-height:244px;padding:22px 20px 20px;border:1px solid #d5dfed;border-radius:18px;background:linear-gradient(145deg,#fff 0%,#f8fbff 100%);box-shadow:0 10px 28px #172c4810;overflow:hidden}
+.sd-ministry-door:before{content:"";position:absolute;z-index:-1;right:-35px;top:-52px;width:150px;height:150px;border-radius:50%;background:var(--door-glow,#dce9ff);opacity:.8;filter:blur(1px)}
+.sd-ministry-door:after{content:"";position:absolute;z-index:-1;right:17px;top:17px;width:62px;height:62px;border:1px solid #7899c52e;border-radius:50%;box-shadow:0 0 0 12px #7899c510}
+.sd-ministry-door:nth-child(1){--door-glow:#dceaff;--door-ink:#2458e8}
+.sd-ministry-door:nth-child(2){--door-glow:#d8f1e8;--door-ink:#087b62}
+.sd-ministry-door:nth-child(3){--door-glow:#fce9d5;--door-ink:#a75b13}
+.sd-ministry-door:nth-child(4){--door-glow:#e7e0ff;--door-ink:#6546c6}
+.sd-ministry-door:hover{transform:translateY(-4px);border-color:var(--door-ink);box-shadow:0 18px 38px #172c4818}
+.sd-ministry-door-icon{display:grid;place-items:center;width:64px;height:64px;border:1px solid #ffffff;border-radius:18px;background:var(--door-glow);color:var(--door-ink);font-size:34px;box-shadow:0 7px 18px #172c4810}
+.sd-ministry-door>span:last-child{width:100%}
+.sd-ministry-door strong{font:750 19px/1.2 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:-.025em}
+.sd-ministry-door small{max-width:26ch;margin:8px 0 15px;font-size:12px;line-height:1.55}
+.sd-ministry-door em{color:var(--door-ink);font-size:12px}
+.sd-ministry-unsure{margin-top:18px;padding:22px 24px;border:1px solid #cbd9eb;border-radius:16px;background:linear-gradient(105deg,#e8f0fb,#f5f8fc)}
+.sd-ministry-unsure .sd-kicker{color:#2458a2}
+.sd-ministry-unsure button{background:#183d69;box-shadow:0 7px 18px #183d6925}
+.sd-ministry-employment-band{background:linear-gradient(110deg,#142c49,#1d4773);border-color:#2b527b}
+.sd-ministry-employment-inner .sd-kicker{color:#a9d2ff}
+.sd-ministry-employment-band button{color:#173657;background:#fff;border-radius:10px}
+@media(max-width:900px){.sd-ministry-frontdoor-inner{grid-template-columns:minmax(0,1fr) minmax(270px,.82fr)}.sd-ministry-frontdoor-visual{min-height:330px}.sd-ministry-door{min-height:220px}}
+@media(max-width:640px){.sd-ministry-frontdoor-art{inset:0;opacity:.32}.sd-ministry-frontdoor-inner{display:grid;grid-template-columns:1fr;gap:22px;padding-top:28px;padding-bottom:28px}.sd-ministry-name{margin-bottom:18px}.sd-ministry-frontdoor-copy h1{max-width:10ch;font-size:clamp(2.7rem,12vw,3.7rem)}.sd-ministry-frontdoor-visual{display:flex;min-height:255px;width:100%;border-radius:20px}.sd-ministry-visual-core{width:124px;height:124px}.sd-ministry-visual-core>span{font-size:30px}.sd-ministry-visual-float{padding:7px 9px;gap:6px}.sd-ministry-visual-float span{font-size:18px}.sd-ministry-visual-float b{font-size:9px}.sd-ministry-visual-float-a{top:13%;left:5%}.sd-ministry-visual-float-b{top:17%;right:4%}.sd-ministry-visual-float-c{bottom:19%;left:4%}.sd-ministry-visual-float-d{right:4%;bottom:13%}.sd-ministry-visual-orbit-a{width:290px;height:135px}.sd-ministry-visual-orbit-b{width:250px;height:220px}.sd-ministry-visual-caption{bottom:11px;font-size:7px!important}.sd-ministry-doors-section{padding:32px 0 28px}.sd-ministry-doors-heading{display:block;margin-bottom:17px}.sd-ministry-doors{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sd-ministry-door{min-height:205px;padding:15px 13px;gap:14px;border-radius:15px}.sd-ministry-door-icon{width:52px;height:52px;border-radius:15px;font-size:28px}.sd-ministry-door strong{font-size:15px}.sd-ministry-door small{font-size:11px;margin:6px 0 11px}.sd-ministry-door em{font-size:10px}.sd-ministry-unsure{padding:17px;margin-top:12px}}
+@media(max-width:390px){.sd-ministry-doors{grid-template-columns:1fr}.sd-ministry-door{min-height:150px;display:grid;grid-template-columns:54px 1fr;align-items:center;gap:12px}.sd-ministry-door>span:last-child{min-width:0}.sd-ministry-door small{max-width:none}}
+@media(prefers-reduced-motion:reduce){.sd-ministry-door:hover{transform:none}}
