@@ -1475,24 +1475,55 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
       {isMinistryExperience && <>
         <section className="sd-ministry-hero" aria-labelledby="ministry-home-title">
           <div className="sd-wrap sd-ministry-hero-inner">
-            <div className="sd-ministry-hero-copy">
-              <span className="sd-kicker">MINISTRY SERVICES · BOTSWANA</span>
-              <h1 id="ministry-home-title">What do you need <em>help with?</em></h1>
-              <p>Choose what you are trying to do. We’ll help you find the right service.</p>
-              <label className="sd-ministry-hero-search">
-                <Search size={21} aria-hidden="true" />
-                <input type="search" value={ministrySearch} onChange={event => { setMinistrySearch(event.target.value); setMinistryCategory("All services"); }} onKeyDown={event => { if (event.key === "Enter") document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }} placeholder="Try “I lost my Omang” or “my employer is not paying me”" aria-label="Search Ministry services using everyday words" />
-                <button type="button" onClick={() => document.getElementById("services")?.scrollIntoView({behavior:"smooth"})}>Find help <ArrowRight size={17} aria-hidden="true" /></button>
-              </label>
-              <p className="sd-ministry-search-feedback" aria-live="polite">{ministrySearch.trim() ? "We found " + ministryVisibleServices.length + " " + (ministryVisibleServices.length === 1 ? "service" : "services") + " that may help. Choose a result below." : "You can browse without signing in. Not sure what to search? Choose a task below."}</p>
-              <p className="sd-ministry-connectivity" role="status" aria-live="polite">{online ? offlineShellReady ? "Online · Offline-ready pages are saved on this device." : "Online · Preparing offline access." : offlineShellReady ? "Offline · Saved Ministry pages are available on this device." : "Offline · This device has not confirmed saved Ministry pages."}</p>
-              <div className="sd-ministry-common-links" aria-label="Start with a common task">
-                <span>Start with a common task</span>
-                <button type="button" onClick={() => { setMinistryCategory("Identity & life events"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>I need an Omang or identity document</button>
-                <button type="button" onClick={() => { setMinistryCategory("Immigration & citizenship"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>I need a passport or permit</button>
-                <button type="button" onClick={() => { setMinistryCategory("Labour & workplace support"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>I have a problem at work</button>
-                <button type="button" onClick={() => { setMinistryCategory("General assistance & public information"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>I don’t know where to start</button>
+            <div className="sd-ministry-hero-layout">
+              <div className="sd-ministry-hero-copy">
+                <span className="sd-kicker">REPUBLIC OF BOTSWANA · MINISTRY SERVICES</span>
+                <h1 id="ministry-home-title">What do you need <em>help with?</em></h1>
+                <p>Find the right service, understand what you need and work out your next step. You can explore without signing in.</p>
+                <label className="sd-ministry-hero-search">
+                  <Search size={21} aria-hidden="true" />
+                  <input type="search" value={ministrySearch} onChange={event => { setMinistrySearch(event.target.value); setMinistryCategory("All services"); }} onKeyDown={event => { if (event.key === "Enter") document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }} placeholder="Try “I lost my Omang” or “my employer is not paying me”" aria-label="Search Ministry services using everyday words" />
+                  <button type="button" onClick={() => document.getElementById("services")?.scrollIntoView({behavior:"smooth"})}>Find help <ArrowRight size={17} aria-hidden="true" /></button>
+                </label>
+                <p className="sd-ministry-search-feedback" aria-live="polite">{ministrySearch.trim() ? "We found " + ministryVisibleServices.length + " " + (ministryVisibleServices.length === 1 ? "service" : "services") + " that may help. Choose a result below." : "Search in your own words, or choose a common task below."}</p>
+                <p className="sd-ministry-connectivity" role="status" aria-live="polite">{online ? offlineShellReady ? "Online · Offline-ready pages are saved on this device." : "Online · Preparing offline access." : offlineShellReady ? "Offline · Saved Ministry pages are available on this device." : "Offline · This device has not confirmed saved Ministry pages."}</p>
               </div>
+              <div className="sd-ministry-hero-art" aria-hidden="true">
+                <div className="sd-ministry-art-orbit sd-ministry-art-orbit-one" />
+                <div className="sd-ministry-art-orbit sd-ministry-art-orbit-two" />
+                <div className="sd-ministry-art-panel">
+                  <span>MINISTRY SERVICES</span>
+                  <strong>A clearer way<br />to find your next step.</strong>
+                  <div><i /><span>Find information</span></div>
+                  <div><i /><span>Know what to prepare</span></div>
+                  <div><i /><span>Find where to go next</span></div>
+                </div>
+                <span className="sd-ministry-art-index">BOTSWANA · PUBLIC SERVICES</span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section className="sd-ministry-task-section" aria-labelledby="ministry-tasks-title">
+          <div className="sd-wrap">
+            <div className="sd-ministry-task-heading">
+              <span className="sd-kicker">START WITH WHAT YOU NEED</span>
+              <h2 id="ministry-tasks-title">Where would you like to go?</h2>
+              <p>You don't need to know the department. Choose the situation that sounds closest to yours.</p>
+            </div>
+            <div className="sd-ministry-common-links" aria-label="Start with a common task">
+              <button type="button" onClick={() => { setMinistryCategory("Identity & life events"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}><span className="sd-ministry-task-number">01</span><strong>I need an Omang or identity document</strong><small>Identity documents and civil records</small><ArrowRight size={18} aria-hidden="true" /></button>
+              <button type="button" onClick={() => { setMinistryCategory("Immigration & citizenship"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}><span className="sd-ministry-task-number">02</span><strong>I need a passport or permit</strong><small>Passports, immigration and citizenship</small><ArrowRight size={18} aria-hidden="true" /></button>
+              <button type="button" onClick={() => { setMinistryCategory("Labour & workplace support"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}><span className="sd-ministry-task-number">03</span><strong>I have a problem at work</strong><small>Workplace rights and labour support</small><ArrowRight size={18} aria-hidden="true" /></button>
+              <button type="button" onClick={() => { setMinistryCategory("General assistance & public information"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}><span className="sd-ministry-task-number">04</span><strong>I don't know where to start</strong><small>Other Ministry help and information</small><ArrowRight size={18} aria-hidden="true" /></button>
+            </div>
+          </div>
+        </section>
+        <section className="sd-ministry-employment" aria-labelledby="ministry-employment-title">
+          <div className="sd-wrap sd-ministry-employment-inner">
+            <div><span className="sd-kicker">WORK & EMPLOYMENT</span><h2 id="ministry-employment-title">Looking for work or workplace support?</h2><p>Find information for jobseekers and employers, explore employment-related services or get guidance about a workplace concern.</p></div>
+            <div className="sd-ministry-employment-actions">
+              <button type="button" onClick={() => { setMinistryCategory("Jobs & employment"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Jobseeker & employer services <ArrowRight size={16} aria-hidden="true" /></button>
+              <button type="button" onClick={() => { setMinistryCategory("Labour & workplace support"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Workplace help <ArrowRight size={16} aria-hidden="true" /></button>
             </div>
           </div>
         </section>
