@@ -68,6 +68,61 @@ When the product owner asks to prepare the Director's letter or presentation req
 - The presentation narrative should start from citizen and staff problems, demonstrate a public-first mobile experience and operational workflow, then explain architecture/security/hosting boundaries and invite technical feedback. Games/interactive engagement are optional future capabilities, not the lead of an Omang/service-delivery presentation.
 - Useful research topics to refresh before drafting: 1Gov1Citizen assessment and subsequent remediation; current national e-service integration/deployment status; Omang application, production, notification and collection process; digital identity programme; Delta Digital Data Centre and DIT role; applicable Botswana data-protection, cybersecurity, procurement and government ICT requirements.
 
+
+## Ministry OS — citizen-first public experience vision (21 December 2026)
+
+This is the product-owner-approved experience model for the public Ministry entry point. It extends the Botswana Civic Editorial direction above and must be carried into future design, implementation, research and presentation work.
+
+### The intended first impression
+- A person receives a Ministry link (including through WhatsApp), taps it and immediately understands what the Ministry can help with and where to go next.
+- The experience should feel like entering a well-organised public service centre from an ordinary phone: clear, calm, trustworthy, understandable without a guide and useful before sign-in.
+- The citizen should not need to know departmental names, administrative structures, service codes or government terminology. The interface should help them recognise their own need.
+- The governing principle: technology should make the Ministry easier to understand, not make ordinary people work harder to understand the technology.
+
+### Public journey and page architecture
+1. Ministry masthead and clear institutional identity.
+2. Question-led Botswana Civic Editorial hero: “What do you need help with?”, concise plain-language explanation and prominent everyday-language service search.
+3. A distinct, scannable common-task layer immediately after the hero. Shortcuts should describe real-life needs (for example, “I need an Omang or identity document”, “I need a passport or permit”, “I have a problem at work”, “I don’t know where to start”) and select/filter the real service directory. They must not lead to disconnected mock screens.
+4. A separate, restrained employment-information band that helps people find jobseeker, employer, vacancy, internship and employment-programme information. It must support—not compete with—the main service-discovery journey, and must not invent live vacancies or imply an unverified job board.
+5. The real searchable and filterable Ministry service directory. Preserve service records, category mappings, enquiry-start and recovery/no-results states. Category descriptions and labels must be understandable to ordinary people, not merely mirror internal department names.
+6. An institutional footer with useful official context and navigation. Avoid duplicate navigation, invented metrics and a second hero.
+
+### Citizen-facing category model
+- Categories are doors into services, not an organisational chart. Explain each in everyday language and show what kinds of tasks are inside.
+- Use recognition over recall: people should be able to choose by describing what happened or what they want to do, even when they do not know the official service name.
+- Search should accept ordinary phrases and common descriptions, map to actual service IDs and provide understandable feedback and no-results recovery.
+- Example need language includes lost/renewed Omang, birth/death/marriage registration, passports and permits, citizenship, finding work, employer support, unpaid wages and workplace problems, societies/organisations, libraries/archives and general assistance. Validate every destination against the actual Ministry catalogue before presenting it as an available service.
+- Selecting a task/category must filter the actual directory and preserve the route to service guidance or enquiry. Never replace the catalogue with static sample cards.
+
+### Visual and interaction character
+- Maintain Botswana Civic Editorial / Botswana Civic Modernism: warm paper, institutional navy/ink, Ministry blue, confident editorial serif display typography paired with readable sans-serif UI, purposeful composition, restrained borders and depth.
+- The hero needs atmosphere and a distinctive visual anchor. Use carefully designed abstract civic geometry/illustration when approved authentic Botswana civic photography is unavailable. Do not use generic stock, fabricated government buildings, fake seals, coat of arms, flags, endorsements or documentary scenes presented as real.
+- Make the search and main citizen action immediately discoverable at common mobile widths. Do not bury the search beneath a tall decorative image.
+- Keep clear hierarchy, accessible contrast and touch targets, visible focus, semantic labels, keyboard support, reduced-motion support and restrained 150–220ms interaction transitions. No autoplay, animated intro, parallax, scroll-jacking or motion that impedes use.
+- Mobile-first, low-data and modest-device use are mandatory; desktop remains important for staff and assisted access.
+
+### Whole-system proposition
+Ministry OS is one connected concept with distinct experiences and permissions:
+- Citizen experience: discover services, understand eligibility/requirements/steps, prepare, use an authorised enquiry/application route and receive acknowledgement where implemented.
+- Staff experience (Ministry Briefcase): organise incoming work, coordinate tasks/referrals, record updates and manage operational responsibilities with appropriate staff authentication and authorisation.
+- Management experience: see real operational activity, workload, bottlenecks and performance using authorised, trustworthy data.
+These are connected by a shared operating foundation, not exposed as one undifferentiated interface. Citizens must not see internal staff information. Management must not see fabricated telemetry. Never claim a status, integration, acknowledgement, tracking capability or government approval unless implemented and verified.
+
+### Service journey and trust boundaries
+- Design the journey as discover → understand → prepare → act through an authorised channel → receive acknowledgement/reference where supported → track only with an authoritative integration → receive an update → know where/how to attend or collect.
+- Public browsing and service guidance must not require sign-in. Request identity only for a specific protected or identified action.
+- Be explicit about what is guidance, what is an enquiry, what is an official application and what is actually submitted or synchronised. An offline queued request is not a Ministry-submitted request until cloud persistence is confirmed.
+- Ministry OS is intended to complement national platforms and existing government systems, not replace 1Gov/1Gov1Citizen or authoritative records. Integration, hosting, identity assurance, data exchange and operational ownership require approval by the relevant government authorities.
+- Never imply Ministry endorsement, procurement, production readiness or measured service improvements without evidence.
+
+### Future implementation and QA rules
+- Future agents must read this section together with the existing 17 December Botswana Civic Editorial brief and the Ministry delivery/security/PWA contracts before editing.
+- Implement the complete documented public journey rather than repeatedly polishing isolated search labels or shortcut buttons and calling that a UX transformation.
+- Keep the public landing implementation scoped. Do not modify Citizen Account, Briefcase, Firebase/security, service-worker/PWA or shared Iteration 13 foundations unless explicitly requested and separately scoped.
+- Preserve real service data and the existing service enquiry path. Verify every shortcut filters the correct real service records.
+- Test actual browser rendering at 320–390px, 390–430px, tablet and desktop. Check search visibility, hierarchy, wrapping, tap targets, focus, contrast, reduced motion, category filtering, no-results recovery and enquiry-start.
+- Report source checks, CI/build, deployed rendering and physical-device QA separately. Never claim visual/device QA without actually performing it.
+
 # Ministry OS — current delivery contract (updated 23 November 2026)
 
 This section supersedes older setup, storefront, and browser-local prototype assumptions further down this file. The project is Admin Hub × the actual Ministry of Labour and Home Affairs at Main Mall, Gaborone.
