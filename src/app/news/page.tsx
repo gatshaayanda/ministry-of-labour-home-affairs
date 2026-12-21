@@ -1,0 +1,15 @@
+"use client";
+import Link from "next/link";
+import {useEffect,useMemo,useState} from "react";
+import {collection,getDocs,query,where} from "firebase/firestore";
+import {db} from "@/lib/firebase/client";
+import {ArrowLeft,ArrowRight} from "lucide-react";
+type Article={id:string;slug:string;title:string;summary:string;category:string;imageUrl:string;imageAlt:string;publishedAt?:{toDate?:()=>Date};status:string};
+function dateLabel(value:Article["publishedAt"]){const date=value?.toDate?.();return date&&!Number.isNaN(date.getTime())?new Intl.DateTimeFormat("en-BW",{day:"numeric",month:"short",year:"numeric"}).format(date):"Recently published"}
+export default function NewsArchive(){const[items,setItems]=useState<Article[]>([]);const[category,setCategory]=useState("All topics");const[loading,setLoading]=useState(true);
+ useEffect(()=>{let active=true;void getDocs(query(collection(db,"ministryNews"),where("status","==","published"))).then(s=>{if(active)setItems(s.docs.map(d=>({id:d.id,...d.data()} as Article)).sort((a,b)=>(b.publishedAt?.toDate?.().getTime()??0)-(a.publishedAt?.toDate?.().getTime()??0)))}).catch(()=>{if(active)setItems([])}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[]);
+ const categories=useMemo(()=>["All topics",...Array.from(new Set(items.map(a=>a.category).filter(Boolean)))], [items]);const shown=category==="All topics"?items:items.filter(a=>a.category===category);
+ return <main><section className="ministry-news-archive"><div className="ministry-news-wrap"><p className="ministry-news-article-top"><Link href="/">← Ministry home</Link></p><div className="ministry-news-head"><div><span className="ministry-news-kicker">MINISTRY NEWSROOM</span><h2>News and updates</h2><p>Read official Ministry announcements, service updates and public information.</p></div></div>
+ <div style={{display:"flex",gap:8,flexWrap:"wrap",margin:"0 0 22px"}}>{categories.map(c=><button key={c} onClick={()=>setCategory(c)} aria-pressed={category===c} style={{padding:"9px 12px",border:"1px solid #cbd5e1",borderRadius:999,background:category===c?"#202b3c":"#fff",color:category===c?"#fff":"#202b3c",fontWeight:700,fontSize:12}}>{c}</button>)}</div>
+ {loading?<p>Loading Ministry updates…</p>:shown.length?<div className="ministry-news-archive-grid">{shown.map(a=><Link href={`/news/${a.slug}`} className="ministry-news-archive-card" key={a.id}><span className="ministry-news-image" role="img" aria-label={a.imageAlt||"Ministry news image"} style={a.imageUrl?{backgroundImage:`url("${a.imageUrl}")`,backgroundSize:"cover",backgroundPosition:"center"}:{}}/><span className="ministry-news-copy"><span className="ministry-news-meta">{a.category} <time>{dateLabel(a.publishedAt)}</time></span><strong>{a.title}</strong><span className="ministry-news-summary">{a.summary}</span><span className="ministry-news-read">Read update <ArrowRight size={15}/></span></span></Link>)}</div>:<div className="ministry-news-empty">There are no published updates in this topic yet. Please check again later.</div>}
+ </div></section></main>}
