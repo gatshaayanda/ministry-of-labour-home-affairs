@@ -852,3 +852,21 @@ html,body{background:#f4f6fa;color:var(--ministry-ink)}body{font-family:Inter,"S
  .serviceDemo .sd-header nav button{min-height:36px;padding:7px 8px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.serviceDemo .sd-header{backdrop-filter:none}}
+
+
+/* Product-owner-approved compact Ministry masthead. Scoped to public Ministry shell. */
+.serviceDemo .sd-header{position:sticky!important;top:0!important;z-index:100;background:#fff;border-bottom:2px solid #172b46;box-shadow:none;backdrop-filter:none}
+.serviceDemo .sd-header .sd-nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:10px}
+.serviceDemo .sd-header .sd-brand{display:flex;align-items:center;gap:0;min-width:0;padding:0;border:0;background:transparent;color:#172b46;text-align:left}
+.serviceDemo .sd-header .sd-brand-copy{display:grid;gap:4px;min-width:0}
+.serviceDemo .sd-header .sd-brand-copy small{font-size:10px;line-height:1.2;font-weight:800;letter-spacing:.12em;color:#53647b}
+.serviceDemo .sd-header .sd-brand-copy strong{font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,1.8vw,22px);line-height:1.15;font-weight:700;letter-spacing:-.02em;color:#172b46}
+.serviceDemo .sd-header nav{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.serviceDemo .sd-header nav button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid transparent;border-radius:6px;background:transparent;color:#34465e;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+.serviceDemo .sd-header nav button.is-current:not(.sd-account-nav){background:#f1f5fa;border-color:#d7e0eb;color:#172b46}
+.serviceDemo .sd-header nav button.sd-account-nav{background:#172b46;border-color:#172b46;color:#fff}
+.serviceDemo .sd-header nav button.sd-account-nav:hover{background:#243d60;border-color:#243d60}
+.serviceDemo .sd-header nav button.sd-account-nav.is-current{background:#2458e8;border-color:#2458e8}
+.serviceDemo .sd-header .sd-count{display:inline-grid;place-items:center;min-width:20px;height:20px;margin:0 0 0 5px;padding:0 5px;border-radius:99px;background:#fff2;color:inherit;font-size:11px;font-weight:800}
+@media(max-width:760px){.serviceDemo .sd-header .sd-nav{min-height:0;align-items:stretch;flex-direction:column;gap:10px;padding-block:12px}.serviceDemo .sd-header .sd-brand{width:100%}.serviceDemo .sd-header .sd-brand-copy strong{font-size:18px}.serviceDemo .sd-header nav{width:100%;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}.serviceDemo .sd-header nav button{width:100%;min-height:44px;padding-inline:10px;font-size:13px}}
+@media(max-width:360px){.serviceDemo .sd-header .sd-brand-copy small{font-size:9px;letter-spacing:.09em}.serviceDemo .sd-header .sd-brand-copy strong{font-size:16px}.serviceDemo .sd-header nav button{font-size:12px}}
