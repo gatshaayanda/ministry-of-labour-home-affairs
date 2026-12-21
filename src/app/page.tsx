@@ -1448,18 +1448,19 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
             <div className="sd-ministry-hero-copy">
               <span className="sd-kicker">MINISTRY SERVICES · BOTSWANA</span>
               <h1 id="ministry-home-title">What do you need <em>help with?</em></h1>
-              <p>Search for a service, document or issue. We’ll show you where to start.</p>
+              <p>Choose what you are trying to do. We’ll help you find the right service.</p>
               <label className="sd-ministry-hero-search">
                 <Search size={21} aria-hidden="true" />
-                <input type="search" value={ministrySearch} onChange={event => setMinistrySearch(event.target.value)} onKeyDown={event => { if (event.key === "Enter") document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }} placeholder="e.g. Omang, passport, work dispute" aria-label="Search Ministry services" />
-                <button type="button" onClick={() => document.getElementById("services")?.scrollIntoView({behavior:"smooth"})}>Search <ArrowRight size={17} aria-hidden="true" /></button>
+                <input type="search" value={ministrySearch} onChange={event => { setMinistrySearch(event.target.value); setMinistryCategory("All services"); }} onKeyDown={event => { if (event.key === "Enter") document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }} placeholder="Try “I lost my Omang” or “my employer is not paying me”" aria-label="Search Ministry services using everyday words" />
+                <button type="button" onClick={() => document.getElementById("services")?.scrollIntoView({behavior:"smooth"})}>Find help <ArrowRight size={17} aria-hidden="true" /></button>
               </label>
-              <p className="sd-ministry-search-feedback" aria-live="polite">{ministrySearch.trim() ? ministryVisibleServices.length + " matching " + (ministryVisibleServices.length === 1 ? "service" : "services") : "Public information is open to everyone."}</p>
-              <div className="sd-ministry-common-links" aria-label="Common service topics">
-                <span>Common topics</span>
-                <button type="button" onClick={() => { setMinistryCategory("Identity & life events"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Omang & civil records</button>
-                <button type="button" onClick={() => { setMinistryCategory("Immigration & citizenship"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Passport & permits</button>
-                <button type="button" onClick={() => { setMinistryCategory("Labour & workplace support"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>Workplace help</button>
+              <p className="sd-ministry-search-feedback" aria-live="polite">{ministrySearch.trim() ? "We found " + ministryVisibleServices.length + " " + (ministryVisibleServices.length === 1 ? "service" : "services") + " that may help. Choose a result below." : "You can browse without signing in. Not sure what to search? Choose a task below."}</p>
+              <div className="sd-ministry-common-links" aria-label="Start with a common task">
+                <span>Start with a common task</span>
+                <button type="button" onClick={() => { setMinistryCategory("Identity & life events"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>I need an Omang or identity document</button>
+                <button type="button" onClick={() => { setMinistryCategory("Immigration & citizenship"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>I need a passport or permit</button>
+                <button type="button" onClick={() => { setMinistryCategory("Labour & workplace support"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>I have a problem at work</button>
+                <button type="button" onClick={() => { setMinistryCategory("General assistance & public information"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>I don’t know where to start</button>
               </div>
             </div>
           </div>
@@ -1477,22 +1478,31 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
                 const categoryCount = activeServices.filter(service => (ministryCategoryGroups[category] || []).includes(service.industry || "")).length;
                 const topicDescriptions: Record<string, string> = {
                   "Identity & life events": "Omang, birth, marriage and death records",
-                  "Immigration & citizenship": "Passports, permits and citizenship",
+                  "Immigration & citizenship": "Passports, work and residence permits",
                   "Jobs & employment": "Jobseekers, vacancies and employment programmes",
-                  "Labour & workplace support": "Workers’ rights, disputes and workplace safety",
-                  "Societies & organisations": "Registration and guidance for societies",
-                  "Libraries & archives": "Library services, records and archives",
-                  "General assistance & public information": "Ministry help, notices and service referrals",
+                  "Labour & workplace support": "Unpaid wages, workers’ rights and workplace problems",
+                  "Societies & organisations": "Register or get guidance for a society or association",
+                  "Libraries & archives": "Library services, historical records and archives",
+                  "General assistance & public information": "Not sure where to go? Start here for help",
+                };
+                const topicLabels: Record<string, string> = {
+                  "Identity & life events": "Identity documents and civil records",
+                  "Immigration & citizenship": "Passports, permits and citizenship",
+                  "Jobs & employment": "Jobs and employment",
+                  "Labour & workplace support": "Problems at work",
+                  "Societies & organisations": "Register a society or organisation",
+                  "Libraries & archives": "Libraries and archives",
+                  "General assistance & public information": "Other Ministry help",
                 };
                 return <button type="button" className="sd-ministry-topic" key={category} onClick={() => { setMinistryCategory(category); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}>
-                  <span className="sd-ministry-topic-copy"><strong>{category}</strong><small>{topicDescriptions[category] || "Service information and assistance"}</small></span>
+                  <span className="sd-ministry-topic-copy"><strong>{topicLabels[category] || category}</strong><small>{topicDescriptions[category] || "Service information and assistance"}</small></span>
                   <span className="sd-ministry-topic-count">{categoryCount} {categoryCount === 1 ? "service" : "services"}</span>
                   <ArrowRight size={18} aria-hidden="true" />
                 </button>;
               })}
             </div> : <>
               <div className="sd-ministry-results-heading">
-                <strong>{ministrySearch.trim() ? "Search results" : ministryCategory}</strong>
+                <strong>{ministrySearch.trim() ? "Services that may help" : topicLabels[ministryCategory] || ministryCategory}</strong>
                 <button type="button" onClick={() => { setMinistrySearch(""); setMinistryCategory("All services"); }}>Browse all topics</button>
               </div>
               <div className="sd-ministry-service-list">
