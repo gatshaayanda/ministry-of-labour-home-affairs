@@ -11,7 +11,7 @@ import AdminMoneyInsights from "@/app/AdminMoneyInsights";
 import MINISTRY_PRESET from "@/lib/ministry-preset";
 import { loadMyMinistryRequests, queueMinistryCitizenRequest, syncMinistryCitizenOutbox, type MinistryRequestInput } from "@/lib/ministry-citizen-cloud";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, BriefcaseBusiness, FileText, Globe, IdCard, Scale, Search } from "lucide-react";
+import { ArrowRight, FileText, Search } from "lucide-react";
 
 type Service = { id: string; name: string; industry?: string; price: number; description: string; media: string; mediaType: "image" | "video"; active: boolean; custom?: boolean };
 type DemoOrder = { id: string; serviceId: string; serviceName: string; serviceItems?: { id: string; name: string; price: number }[]; price: number; dueDate: string; customerName: string; email: string; whatsapp?: string; notificationOptIn?: boolean; brief: string; status: string; createdAt: string; statusUpdatedAt?: string; messages?: AccountMessage[]; paymentStatus?: "Unpaid" | "Partially paid (demo)" | "Paid (demo)"; originalPrice?: number; quotedPrice?: number; discountAmount?: number; discountCode?: string; paidAmount?: number; paidAt?: string; receiptNo?: string; isTest?: boolean; completedAt?: string };
@@ -1508,13 +1508,13 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
             <div className="sd-ministry-task-heading">
               <span className="sd-kicker">START WITH WHAT YOU NEED</span>
               <h2 id="ministry-tasks-title">Where would you like to go?</h2>
-              <p>You don't need to know the department. Choose the situation that sounds closest to yours.</p>
+              <p>You don&apos;t need to know the department. Choose the situation that sounds closest to yours.</p>
             </div>
             <div className="sd-ministry-common-links" aria-label="Start with a common task">
               <button type="button" onClick={() => { setMinistryCategory("Identity & life events"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}><span className="sd-ministry-task-number">01</span><strong>I need an Omang or identity document</strong><small>Identity documents and civil records</small><ArrowRight size={18} aria-hidden="true" /></button>
               <button type="button" onClick={() => { setMinistryCategory("Immigration & citizenship"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}><span className="sd-ministry-task-number">02</span><strong>I need a passport or permit</strong><small>Passports, immigration and citizenship</small><ArrowRight size={18} aria-hidden="true" /></button>
               <button type="button" onClick={() => { setMinistryCategory("Labour & workplace support"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}><span className="sd-ministry-task-number">03</span><strong>I have a problem at work</strong><small>Workplace rights and labour support</small><ArrowRight size={18} aria-hidden="true" /></button>
-              <button type="button" onClick={() => { setMinistryCategory("General assistance & public information"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}><span className="sd-ministry-task-number">04</span><strong>I don't know where to start</strong><small>Other Ministry help and information</small><ArrowRight size={18} aria-hidden="true" /></button>
+              <button type="button" onClick={() => { setMinistryCategory("General assistance & public information"); setMinistrySearch(""); document.getElementById("services")?.scrollIntoView({behavior:"smooth"}); }}><span className="sd-ministry-task-number">04</span><strong>I don&apos;t know where to start</strong><small>Other Ministry help and information</small><ArrowRight size={18} aria-hidden="true" /></button>
             </div>
           </div>
         </section>
