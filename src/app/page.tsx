@@ -1487,15 +1487,57 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
             <div className="sd-ministry-frontdoor-copy">
               <span className="sd-ministry-overline">REPUBLIC OF BOTSWANA</span>
               <p className="sd-ministry-name">Ministry of Labour <span>and Home Affairs</span></p>
-              <h1 id="ministry-home-title">How can we <em>help you?</em></h1>
-              <p className="sd-ministry-intro">Tell us what you need to do. We’ll help you find the right Ministry information and next step.</p>
+              <h1 id="ministry-home-title">How can we <em>help you today?</em></h1>
+              <p className="sd-ministry-intro">Find the right public service, understand what you may need, and see your next step. Start with the area that best matches your situation.</p>
+            </div>
+          </div>
+        </section>
+        <section className="sd-ministry-doors-section" aria-labelledby="ministry-doors-title">
+          <div className="sd-wrap">
+            <div className="sd-ministry-doors-heading">
+              <span className="sd-kicker">START WITH WHAT YOU NEED</span>
+              <h2 id="ministry-doors-title">What are you here to do?</h2>
+              <p>You do not need to know the department or official service name. Choose the subject that sounds closest to what you need.</p>
+            </div>
+            <div className="sd-ministry-doors">
+              <button type="button" className="sd-ministry-door sd-ministry-task-identity" onClick={() => { setMinistrySearch(""); setMinistryCategory("Identity & life events"); document.getElementById("services")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+                <span className="sd-ministry-door-icon" aria-hidden="true">🪪</span>
+                <span><strong>Identity &amp; life events</strong><small>Get or replace an Omang. Register a birth, marriage or death.</small><em>Explore services <ArrowRight size={15}/></em></span>
+              </button>
+              <button type="button" className="sd-ministry-door sd-ministry-task-work" onClick={() => { setMinistrySearch(""); setMinistryCategory("Work & employment"); document.getElementById("services")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+                <span className="sd-ministry-door-icon" aria-hidden="true">💼</span>
+                <span><strong>Work &amp; employment</strong><small>Find work information, understand your rights or get workplace support.</small><em>Explore services <ArrowRight size={15}/></em></span>
+              </button>
+              <button type="button" className="sd-ministry-door sd-ministry-task-permit" onClick={() => { setMinistrySearch(""); setMinistryCategory("Immigration & permits"); document.getElementById("services")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+                <span className="sd-ministry-door-icon" aria-hidden="true">🛂</span>
+                <span><strong>Immigration &amp; permits</strong><small>Find information about passports, visas, work and residence permits.</small><em>Explore services <ArrowRight size={15}/></em></span>
+              </button>
+              <button type="button" className="sd-ministry-door sd-ministry-task-citizenship" onClick={() => { setMinistrySearch(""); setMinistryCategory("Citizenship"); document.getElementById("services")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+                <span className="sd-ministry-door-icon" aria-hidden="true">🇧🇼</span>
+                <span><strong>Citizenship</strong><small>Learn about citizenship applications, certificates and related matters.</small><em>Explore services <ArrowRight size={15}/></em></span>
+              </button>
+            </div>
+            <div className="sd-ministry-unsure">
+              <div><span className="sd-kicker">NOT SURE WHICH ONE?</span><h3>Describe it in your own words.</h3><p>Search the Ministry service information using everyday language.</p></div>
+              <button type="button" onClick={() => document.querySelector<HTMLInputElement>(".sd-ministry-search-form input")?.focus()}>Search for help <ArrowRight size={17}/></button>
+            </div>
+          </div>
+        </section>
+        <section className="sd-ministry-search-section" aria-labelledby="ministry-search-title">
+          <div className="sd-wrap sd-ministry-search-inner">
+            <div className="sd-ministry-search-copy">
+              <span className="sd-kicker">LOOKING FOR SOMETHING SPECIFIC?</span>
+              <h2 id="ministry-search-title">Search Ministry services</h2>
+              <p>Type what you are trying to do. You can use ordinary words, not just an official service name.</p>
+            </div>
+            <div className="sd-ministry-search-tools">
               <form className="sd-ministry-search-form" onSubmit={event => { event.preventDefault(); setMinistryCategory("All services"); window.setTimeout(() => document.getElementById("services")?.scrollIntoView({behavior:"smooth", block:"start"}), 80); }}>
                 <Search size={21} aria-hidden="true"/>
-                <input type="search" value={ministrySearch} onChange={event => { setMinistrySearch(event.target.value); setMinistryCategory("All services"); }} placeholder="Describe what you need help with..." aria-label="Describe what you need help with"/>
-                <button type="submit">Find help <ArrowRight size={17} aria-hidden="true"/></button>
+                <input type="search" value={ministrySearch} onChange={event => { setMinistrySearch(event.target.value); setMinistryCategory("All services"); }} placeholder="e.g. I lost my Omang" aria-label="Search Ministry services using your own words"/>
+                <button type="submit">Search <ArrowRight size={17} aria-hidden="true"/></button>
               </form>
-              <div className="sd-ministry-search-examples" aria-label="Common searches">
-                <span>For example</span>
+              <div className="sd-ministry-search-examples" aria-label="Example searches">
+                <span>Try</span>
                 <button type="button" onClick={() => openMinistrySearch("lost Omang")}>Lost Omang</button>
                 <button type="button" onClick={() => openMinistrySearch("register a birth")}>Register a birth</button>
                 <button type="button" onClick={() => openMinistrySearch("unpaid wages")}>Unpaid wages</button>
@@ -1505,45 +1547,34 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
             </div>
           </div>
         </section>
-        <section className="sd-ministry-doors-section" aria-labelledby="ministry-doors-title">
+        <section className="sd-ministry-news-section" aria-labelledby="ministry-news-title">
           <div className="sd-wrap">
-            <div className="sd-ministry-doors-heading">
-              <span className="sd-kicker">EXPLORE BY CATEGORY</span>
-              <h2 id="ministry-doors-title">Find your way around the Ministry</h2>
-              <p>Choose the area that best matches what you need. You don’t need to know the department or official service name.</p>
+            <div className="sd-ministry-news-heading">
+              <div><span className="sd-kicker">NEWS &amp; UPDATES</span><h2 id="ministry-news-title">What is happening at the Ministry?</h2><p>Public information and recent updates connected to labour, identity and immigration services.</p></div>
+              <a href="https://dailynews.gov.bw/news-list?date1=&date2=&flag1=1&flag2=2&page=1&srcauthor=&srccategory=&srcevent=&srcheading=&srclocation=&srcsource=" target="_blank" rel="noopener noreferrer">More government news <ArrowRight size={16} aria-hidden="true"/></a>
             </div>
-            <div className="sd-ministry-doors">
-              <button type="button" className="sd-ministry-door sd-ministry-task-identity" onClick={() => { setMinistrySearch(""); setMinistryCategory("Identity & life events"); document.getElementById("services")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-                <span className="sd-ministry-door-icon" aria-hidden="true">🪪</span>
-                <span><strong>Identity &amp; life events</strong><small>Omang, birth, death and marriage registration.</small><em>Explore services <ArrowRight size={15}/></em></span>
-              </button>
-              <button type="button" className="sd-ministry-door sd-ministry-task-work" onClick={() => { setMinistrySearch(""); setMinistryCategory("Work & employment"); document.getElementById("services")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-                <span className="sd-ministry-door-icon" aria-hidden="true">💼</span>
-                <span><strong>Work &amp; employment</strong><small>Employment information, workplace matters and workers’ support.</small><em>Explore services <ArrowRight size={15}/></em></span>
-              </button>
-              <button type="button" className="sd-ministry-door sd-ministry-task-permit" onClick={() => { setMinistrySearch(""); setMinistryCategory("Immigration & permits"); document.getElementById("services")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-                <span className="sd-ministry-door-icon" aria-hidden="true">🛂</span>
-                <span><strong>Immigration &amp; permits</strong><small>Passports, visas, work and residence permits.</small><em>Explore services <ArrowRight size={15}/></em></span>
-              </button>
-              <button type="button" className="sd-ministry-door sd-ministry-task-citizenship" onClick={() => { setMinistrySearch(""); setMinistryCategory("Citizenship"); document.getElementById("services")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-                <span className="sd-ministry-door-icon" aria-hidden="true">🇧🇼</span>
-                <span><strong>Citizenship</strong><small>Citizenship applications, certificates and related matters.</small><em>Explore services <ArrowRight size={15}/></em></span>
-              </button>
+            <div className="sd-ministry-news-grid">
+              <a className="sd-ministry-news-feature" href="https://dailynews.gov.bw/news-detail/93950" target="_blank" rel="noopener noreferrer">
+                <span className="sd-ministry-news-meta">MINISTRY PRESS RELEASE <i>03 NOV 2026</i></span>
+                <span className="sd-ministry-news-feature-title">Passport fee changes postponed to January 2027</span>
+                <span className="sd-ministry-news-summary">The Ministry announced that revised passport fees will now take effect on 1 January 2027, giving the public more time to access services at current fees.</span>
+                <span className="sd-ministry-news-link">Read the update <ArrowRight size={16} aria-hidden="true"/></span>
+                <span className="sd-ministry-news-source">Published by DailyNews · Source: BOPA</span>
+              </a>
+              <a className="sd-ministry-news-card" href="https://dailynews.gov.bw/news-detail/93441" target="_blank" rel="noopener noreferrer">
+                <span className="sd-ministry-news-meta">CIVIL REGISTRATION <i>28 SEP 2026</i></span>
+                <strong>Ministry unveils civil registration strategic plan</strong>
+                <span>Read about the 2026–2031 plan for strengthening civil registration and vital statistics.</span>
+                <em>Read story <ArrowRight size={15} aria-hidden="true"/></em>
+              </a>
+              <a className="sd-ministry-news-card" href="https://dailynews.gov.bw/news-detail/93394" target="_blank" rel="noopener noreferrer">
+                <span className="sd-ministry-news-meta">WORK &amp; EMPLOYMENT <i>23 SEP 2026</i></span>
+                <strong>Minister urges companies to comply with new labour law</strong>
+                <span>Key information about the Employment and Labour Relations Act and workplace rights.</span>
+                <em>Read story <ArrowRight size={15} aria-hidden="true"/></em>
+              </a>
             </div>
-            <div className="sd-ministry-unsure">
-              <div><span className="sd-kicker">NOT SURE WHERE TO START?</span><h3>Tell us what you’re trying to do.</h3><p>Use your own words and we’ll look for matching Ministry services.</p></div>
-              <button type="button" onClick={() => { document.querySelector<HTMLInputElement>(".sd-ministry-search-form input")?.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Search for help <ArrowRight size={17}/></button>
-            </div>
-          </div>
-        </section>
-        <section className="sd-ministry-employment-band" aria-labelledby="ministry-employment-title">
-          <div className="sd-wrap sd-ministry-employment-inner">
-            <div><span className="sd-kicker">EMPLOYMENT INFORMATION</span><h2 id="ministry-employment-title">Looking for work or hiring people?</h2><p>Find information for jobseekers, employers and employment programmes.</p></div>
-            <div className="sd-ministry-employment-actions">
-              <button type="button" onClick={() => openMinistrySearch("find a job")}>Jobseekers <ArrowRight size={16}/></button>
-              <button type="button" onClick={() => openMinistrySearch("employer help")}>Employers <ArrowRight size={16}/></button>
-              <button type="button" onClick={() => openMinistrySearch("job opportunities")}>Opportunities <ArrowRight size={16}/></button>
-            </div>
+            <p className="sd-ministry-news-attribution">News links open DailyNews, the Government of Botswana newspaper. These are external reports, not a Ministry-managed blog.</p>
           </div>
         </section>
         <section className="sd-services sd-wrap sd-digital-store sd-store-collection" id="services" hidden={isMinistryExperience && ministryCategory === "All services" && !ministrySearch.trim()}>
