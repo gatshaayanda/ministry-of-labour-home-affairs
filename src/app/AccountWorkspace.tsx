@@ -82,10 +82,7 @@ export default function AccountWorkspace({ businessName, currency, orders, disco
     return () => { active = false; };
   }, [isMinistryAccount, orders.length]);
 
-  const { startUpload, isUploading } = useUploadThing("fileUploader", {
-    onUploadProgress: progress => setUploadProgress(Math.max(0, Math.min(100, Math.round(progress)))),
-    onUploadError: error => { setUploadNotice(error.message || "Upload failed. Your message has not been sent."); setUploadingOrder(null); setUploadProgress(0); },
-  });
+
 
   function sendMessage(order: WorkspaceOrder, attachment?: AccountAttachment) {
     const messageText = (drafts[order.id] || "").trim();
@@ -127,6 +124,11 @@ export default function AccountWorkspace({ businessName, currency, orders, disco
   const lastBusinessUpdate = currentOrder ? [...(currentOrder.messages || [])].filter(message => message.from === "studio").sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]?.createdAt || currentOrder.statusUpdatedAt : undefined;
   const formatShortDate = (value: string) => { try { return new Date(value).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return value; } };
   const timeAgo = (value: string) => { const minutes = Math.max(0, Math.floor((clockNow - new Date(value).getTime()) / 60000)); if (!Number.isFinite(minutes)) return formatShortDate(value); if (minutes < 1) return "just now"; if (minutes < 60) return minutes + " min ago"; const hours = Math.floor(minutes / 60); if (hours < 24) return hours + (hours === 1 ? " hour ago" : " hours ago"); const days = Math.floor(hours / 24); return days + (days === 1 ? " day ago" : " days ago"); };
+
+  const { startUpload, isUploading } = useUploadThing("fileUploader", {
+    onUploadProgress: progress => setUploadProgress(Math.max(0, Math.min(100, Math.round(progress)))),
+    onUploadError: error => { setUploadNotice(error.message || "Upload failed. Your message has not been sent."); setUploadingOrder(null); setUploadProgress(0); },
+  });
 
   if (isMinistryAccount) {
     const topicIndustries: Record<string, string[]> = {
