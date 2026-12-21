@@ -1287,9 +1287,8 @@ export default function Home() {
         const cloudRequest: MinistryRequestInput = {
           id, serviceId: selectedServices[0].id, serviceName: serviceNames,
           fullName: authenticatedName, email: user.email, phone: whatsapp.trim(),
-          message: (brief.trim() + (dueDate ? "\\n\\nPreferred appointment date (not confirmed): " + dueDate : "")).slice(0, 4000),
-          preferredLanguage: "en", createdAt, topic: ministryCategory,
-          serviceIds: selectedServices.map(service => service.id),
+          message: ("Topic: " + ministryCategory + "\n\n" + brief.trim() + (dueDate ? "\n\nPreferred appointment date (not confirmed): " + dueDate : "")).slice(0, 4000),
+          preferredLanguage: "en", createdAt,
         };
         await saveMinistryCitizenRequest(cloudRequest);
         const savedOrder: DemoOrder = { id, receiptNo: id, serviceId: cloudRequest.serviceId, serviceName: serviceNames, serviceItems: selectedServices.map(({id,name,price}) => ({id,name,price})), price: 0, dueDate, customerName: authenticatedName, email: user.email, whatsapp: whatsapp.trim(), notificationOptIn, brief: brief.trim(), status: "Submitted", createdAt, paymentStatus: "Unpaid", paidAmount: 0 };

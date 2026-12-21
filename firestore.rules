@@ -35,7 +35,7 @@ service cloud.firestore {
     function validServiceRequest(uid) {
       return request.resource.data.keys().hasOnly([
           'citizenId', 'serviceId', 'serviceName', 'fullName', 'email',
-          'phone', 'message', 'preferredLanguage', 'status', 'topic', 'serviceIds',
+          'phone', 'message', 'preferredLanguage', 'status',
           'createdAt', 'updatedAt', 'channel'
         ])
         && request.resource.data.keys().hasAll([
@@ -45,8 +45,6 @@ service cloud.firestore {
         && request.resource.data.citizenId == uid
         && request.resource.data.serviceId is string
         && request.resource.data.serviceName is string
-        && (!('topic' in request.resource.data) || request.resource.data.topic is string)
-        && (!('serviceIds' in request.resource.data) || (request.resource.data.serviceIds is list && request.resource.data.serviceIds.size() <= 20))
         && request.resource.data.fullName is string
         && request.resource.data.phone is string
         && request.resource.data.message is string

@@ -14,8 +14,6 @@ export type MinistryRequestInput = {
   message: string;
   preferredLanguage: "en" | "tn";
   createdAt: string;
-  topic?: string;
-  serviceIds?: string[];
 };
 
 export type MinistryCloudRequest = MinistryRequestInput & {
@@ -76,8 +74,6 @@ export async function saveMinistryCitizenRequest(input: MinistryRequestInput): P
     citizenId: user.uid,
     serviceId: input.serviceId.slice(0, 120),
     serviceName: input.serviceName.slice(0, 160),
-    ...(input.topic ? { topic: input.topic.slice(0, 100) } : {}),
-    ...(input.serviceIds?.length ? { serviceIds: input.serviceIds.slice(0, 20).map(id => id.slice(0, 120)) } : {}),
     fullName: input.fullName.slice(0, 100),
     email: input.email.slice(0, 254),
     phone: input.phone.slice(0, 40),
