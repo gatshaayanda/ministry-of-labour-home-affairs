@@ -508,7 +508,9 @@ export default function Home() {
       setBrandColors(MINISTRY_PRESET.brandColors);
       setSetupPathChosen(true);
       // Let the one-shot Ministry preset loader initialise the public catalogue.
-      setIdentityComplete(false);
+      // The Ministry preset is a ready-to-use public service experience, not a business setup.
+      // Keep the legacy setup flow available only when explicitly opening the non-Ministry demo.
+      setIdentityComplete(true);
       setHasPreviousSetup(false);
       setThemeReady(true);
       setIdentityReady(true);
@@ -564,8 +566,30 @@ export default function Home() {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(getStorageKey(STORAGE_KEY));
-      if (saved) {
+      const isMinistryWorkspace = new URLSearchParams(window.location.search).get("ministry") !== "0";
+      const saved = isMinistryWorkspace ? null : window.localStorage.getItem(getStorageKey(STORAGE_KEY));
+      if (isMinistryWorkspace) {
+        // Never hydrate the public Ministry homepage from an older Business OS demo
+        // stored in this browser. Citizen enquiries are restored separately from Firebase.
+        const ministryData: DemoData = {
+          ...emptyData,
+          ...MINISTRY_PRESET.data,
+          services: MINISTRY_PRESET.data.services,
+          orders: [],
+          events: [],
+          views: 1,
+          discountClaims: [],
+          receiptProfile: { ...emptyData.receiptProfile! },
+        };
+        setData(ministryData);
+        setAnnouncementDraft(ministryData.announcement);
+        setAnnouncementEnabledDraft(Boolean(ministryData.announcementActive));
+        setAnnouncementImageDraft(ministryData.announcementImage || "");
+        setRewardTitleDraft(ministryData.rewardTitle || emptyData.rewardTitle || "");
+        setRewardDescriptionDraft(ministryData.rewardDescription || emptyData.rewardDescription || "");
+        setRewardImageDraft(ministryData.rewardImage || "");
+        setRewardDiscountDraft(String(Number(ministryData.discountAmount) > 0 ? Number(ministryData.discountAmount) : 5));
+      } else if (saved) {
         const parsed = JSON.parse(saved) as Partial<DemoData>;
         // Older demo data did not persist a separate customer profile. Restore the
         // most recently used customer so their existing local requests are visible.
