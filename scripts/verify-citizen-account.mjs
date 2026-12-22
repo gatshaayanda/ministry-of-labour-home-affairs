@@ -12,6 +12,12 @@ const requiredAccountMarkers = [
   'MINISTRY_PRESET.data.services.filter(service=>service.active)',
   'setSelectedServiceId(service.id)',
   'Search Ministry services',
+  'CURRENT ENQUIRY',
+  'CITIZEN_DRAFTS_KEY = "ministry:citizen-enquiry-drafts:v1"',
+  'Review enquiry →',
+  'Edit details',
+  'Continue →',
+  'enquiryStage==="ready"',
 ];
 for (const marker of requiredAccountMarkers) {
   if (!account.includes(marker)) {
@@ -27,4 +33,4 @@ if (!homepage.includes('window.location.assign("/account?topic=" + encodeURIComp
   console.error("Citizen Account verification failed: homepage category cards must route to /account with the selected topic.");
   process.exit(1);
 }
-console.log("Citizen Account verified: standalone route, topic-aware homepage routing, and connected directory browsing/selection are present.");
+console.log("Citizen Account verified: standalone route, topic-aware homepage routing, and connected directory browsing/selection, and persisted enquiry review/continue draft are present.");
