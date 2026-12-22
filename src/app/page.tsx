@@ -573,8 +573,8 @@ export default function Home() {
         // stored in this browser. Citizen enquiries are restored separately from Firebase.
         const ministryData: DemoData = {
           ...emptyData,
-          ...MINISTRY_PRESET.data,
-          services: MINISTRY_PRESET.data.services,
+          ...(MINISTRY_PRESET as SharedExample).data,
+          services: (MINISTRY_PRESET as SharedExample).data.services || [],
           orders: [],
           events: [],
           views: 1,
