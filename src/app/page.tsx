@@ -507,7 +507,6 @@ export default function Home() {
       setBusinessCurrency("BWP");
       setBrandColors(MINISTRY_PRESET.brandColors);
       setSetupPathChosen(true);
-      // Let the one-shot Ministry preset loader initialise the public catalogue.
       // The Ministry preset is a ready-to-use public service experience, not a business setup.
       // Keep the legacy setup flow available only when explicitly opening the non-Ministry demo.
       setIdentityComplete(true);
