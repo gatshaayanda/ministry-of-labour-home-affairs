@@ -9,6 +9,9 @@ const requiredAccountMarkers = [
   'Sign in with Google',
   'Your enquiries',
   'loadMyMinistryRequests',
+  'MINISTRY_PRESET.data.services.filter(service=>service.active)',
+  'setSelectedServiceId(service.id)',
+  'Search Ministry services',
 ];
 for (const marker of requiredAccountMarkers) {
   if (!account.includes(marker)) {
@@ -24,4 +27,4 @@ if (!homepage.includes('window.location.assign("/account?topic=" + encodeURIComp
   console.error("Citizen Account verification failed: homepage category cards must route to /account with the selected topic.");
   process.exit(1);
 }
-console.log("Citizen Account foundation verified: standalone /account page and homepage topic routing are present.");
+console.log("Citizen Account verified: standalone route, topic-aware homepage routing, and connected directory browsing/selection are present.");
