@@ -689,3 +689,11 @@ The product owner has approved a top-down, screen-by-screen redesign of the Iter
 - `src/app/AccountWorkspace.tsx` is a shared inherited workspace component with Ministry-specific conditional rendering. It is not permission to replace the standalone route. Any future unification must retain `/account` as a stable entry point and prove parity before removing duplicate UI; until then, keep the standalone route intact.
 - Run `npm run verify:citizen-account` after any change touching account routing, the Citizen Account page, homepage entry points or shared account workspace. This source guard checks the standalone page and topic-aware homepage route; it is not a substitute for browser QA.
 - Acceptance for Step 1: `/account` renders the standalone Citizen Account; homepage topic cards reach it with the topic query intact; signed-out/sign-in, signed-in enquiry loading, empty and error states remain present. Verify rendered mobile and desktop behavior before claiming QA.
+
+
+## Citizen Account service-directory integration — Step 2 (22 December 2026)
+- The Citizen Account's service browsing must use the actual Ministry catalogue from `src/lib/ministry-preset.ts`, filtered to active services; do not maintain a parallel hard-coded service list.
+- The four Citizen Account topics map to catalogue industry groups. Citizenship selects the citizenship service specifically; Immigration & permits excludes that citizenship entry. Work & employment includes Employment Services and Labour & Workplace.
+- Within `/account`, citizens can search the active services by name/description, see a truthful no-results recovery state, open a service detail view and return to the selected topic. The homepage topic query is preserved as the initial topic.
+- Step 2 is directory browsing/search and service selection context only. Detailed enquiry form editing, submission, confirmation and account-history enhancements remain subsequent steps; do not imply that selecting a service submits an enquiry.
+- Extend and run `npm run verify:citizen-account` after changes to this directory integration. Source guard is not a substitute for actual mobile/desktop browser QA.
