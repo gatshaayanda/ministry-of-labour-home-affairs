@@ -697,3 +697,11 @@ The product owner has approved a top-down, screen-by-screen redesign of the Iter
 - Within `/account`, citizens can search the active services by name/description, see a truthful no-results recovery state, open a service detail view and return to the selected topic. The homepage topic query is preserved as the initial topic.
 - Step 2 is directory browsing/search and service selection context only. Detailed enquiry form editing, submission, confirmation and account-history enhancements remain subsequent steps; do not imply that selecting a service submits an enquiry.
 - Extend and run `npm run verify:citizen-account` after changes to this directory integration. Source guard is not a substitute for actual mobile/desktop browser QA.
+
+
+## Citizen Account current enquiry refinement — Step 3 (22 December 2026)
+- After a citizen selects a catalogue service in the permanent standalone `/account` page, the current enquiry section must retain the selected service name/category and present editable enquiry details: full name, email, optional phone, preferred language (English/Setswana), and message.
+- Persist drafts in browser-local storage, keyed by selected service ID. Changing topics/services or leaving and returning must not silently discard the citizen's entered details. Storage failure must not crash the account surface.
+- Provide a review summary with explicit Edit details and Continue progression. Continue advances the draft to a ready-for-next-step state; it is not submission. Clearly state that sign-in, secure submission, and acknowledgement are not yet connected until Step 4.
+- Do not fabricate request references, status, acknowledgement, or backend storage. Do not modify the permanent Citizen Account route or replace it with AccountWorkspace.
+- Extend `npm run verify:citizen-account` for the enquiry draft/review progression. Source guard does not replace rendered mobile/desktop QA, including draft persistence across refresh.
