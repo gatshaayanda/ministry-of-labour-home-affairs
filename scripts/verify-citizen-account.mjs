@@ -37,7 +37,7 @@ if (!homepage.includes('setIdentityComplete(true);') || !homepage.includes('cons
   console.error("Ministry homepage verification failed: the Ministry preset must bypass the legacy business identity gate and legacy browser demo hydration.");
   process.exit(1);
 }
-if (!homepage.includes('services: MINISTRY_PRESET.data.services') || !homepage.includes('orders: []')) {
+if (!homepage.includes('services: (MINISTRY_PRESET as SharedExample).data.services') || !homepage.includes('orders: []')) {
   console.error("Ministry homepage verification failed: the public preset catalogue must load without inheriting local business demo orders.");
   process.exit(1);
 }
