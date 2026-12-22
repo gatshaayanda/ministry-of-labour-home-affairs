@@ -680,3 +680,12 @@ The product owner has approved a top-down, screen-by-screen redesign of the Iter
 - Review at narrow mobile (320–390px), common mobile (390–430px), tablet and desktop widths. Check wrapping, search visibility, touch targets, focus, contrast, reduced motion, directory filtering, no-results recovery and enquiry start.
 - Verify real browser rendering and interactions against the exact commit. Source review and a successful build are not visual QA. Record untested viewport/device/browser honestly.
 - Keep this scope to the public landing page and Ministry-scoped stylesheet unless separately approved. Do not modify Citizen Account, Ministry Briefcase, Firebase, security rules, service-worker/PWA installation behavior or business-demo foundations for a landing-page art-direction change.
+
+
+## Citizen Account permanent foundation lock — Step 1 (22 December 2026)
+- The standalone Ministry Citizen Account at `src/app/account/page.tsx`, served at `/account`, is a permanent product surface. Never remove it, blank it, replace it with a generic inherited account, or redirect it to the homepage/internal view.
+- Homepage Ministry category/service-card entry must route to `/account?topic=<encoded topic>`. Preserve the citizen-selected topic through that navigation.
+- The current standalone page is the recovery baseline: Ministry identity, Google sign-in when needed, topic selection, account enquiry history via the Ministry citizen-cloud loader, honest empty/error states and the identity/eligibility caveat. Do not regress these while refining the shared journey.
+- `src/app/AccountWorkspace.tsx` is a shared inherited workspace component with Ministry-specific conditional rendering. It is not permission to replace the standalone route. Any future unification must retain `/account` as a stable entry point and prove parity before removing duplicate UI; until then, keep the standalone route intact.
+- Run `npm run verify:citizen-account` after any change touching account routing, the Citizen Account page, homepage entry points or shared account workspace. This source guard checks the standalone page and topic-aware homepage route; it is not a substitute for browser QA.
+- Acceptance for Step 1: `/account` renders the standalone Citizen Account; homepage topic cards reach it with the topic query intact; signed-out/sign-in, signed-in enquiry loading, empty and error states remain present. Verify rendered mobile and desktop behavior before claiming QA.
