@@ -41,4 +41,8 @@ if (!homepage.includes('services: (MINISTRY_PRESET as SharedExample).data.servic
   console.error("Ministry homepage verification failed: the public preset catalogue must load without inheriting local business demo orders.");
   process.exit(1);
 }
+if (homepage.includes("Preparing your business identity")) {
+  console.error("Ministry homepage verification failed: the legacy business identity loading screen must not be rendered.");
+  process.exit(1);
+}
 console.log("Ministry homepage and Citizen Account verified: standalone route, topic-aware homepage routing, and connected directory browsing/selection, and persisted enquiry review/continue draft are present.");
