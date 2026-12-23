@@ -1,5 +1,7 @@
 "use client";
 
+import "./citizen-account.css";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { onAuthStateChanged, signOut } from "firebase/auth";
@@ -46,13 +48,13 @@ export default function CitizenAccountPage() {
   });
  },[]);
  async function connect(){setBusy(true);setError("");try{await signInCitizenWithGoogle()}catch(e){setError(e instanceof Error?e.message:"Sign-in could not be completed.")}finally{setBusy(false)}}
- return <main style={{minHeight:"100vh",background:"#f5f6f8",color:"#111827",fontFamily:"Arial,sans-serif",padding:"24px 16px 64px"}}>
+ return <main className="citizen-account-shell" style={{minHeight:"100vh",background:"#f5f6f8",color:"#111827",fontFamily:"Arial,sans-serif",padding:"24px 16px 64px"}}>
   <div style={{maxWidth:900,margin:"0 auto"}}>
    <Link href="/" style={{color:"#344054",textDecoration:"none",fontSize:14}}>← Ministry OS</Link>
    <header style={{margin:"28px 0 24px",paddingBottom:22,borderBottom:"1px solid #d0d5dd"}}>
     <div style={{fontSize:12,fontWeight:700,letterSpacing:".12em",color:"#475467"}}>MINISTRY OF LABOUR AND HOME AFFAIRS</div>
-    <h1 style={{fontSize:"clamp(30px,5vw,44px)",margin:"10px 0 6px",letterSpacing:"-.04em"}}>Citizen account</h1>
-    <p style={{margin:0,color:"#475467",lineHeight:1.6}}>Your Ministry services and enquiries, together in one place.</p>
+    <h1 style={{fontSize:"clamp(30px,5vw,44px)",margin:"10px 0 6px",letterSpacing:"-.04em"}}>Your Ministry. Your services. Your account.</h1>
+    <p style={{margin:0,color:"#475467",lineHeight:1.6}}>Find the service you need, prepare an enquiry, and securely access the enquiries connected to your account.</p>
    </header>
    <section style={{background:"#fff",border:"1px solid #d0d5dd",borderRadius:16,padding:22,marginBottom:18}}>
     {user?<div style={{display:"flex",justifyContent:"space-between",gap:16,alignItems:"center",flexWrap:"wrap"}}><div><div style={{fontSize:12,color:"#667085",fontWeight:700,letterSpacing:".08em"}}>SIGNED IN</div><h2 style={{fontSize:22,margin:"6px 0"}}>{user.name}</h2><p style={{margin:0,color:"#475467"}}>{user.email}</p></div><button onClick={()=>signOut(auth)} style={secondary}>Sign out</button></div>:<div style={{display:"flex",justifyContent:"space-between",gap:16,alignItems:"center",flexWrap:"wrap"}}><div><h2 style={{fontSize:21,margin:"0 0 6px"}}>Access your account</h2><p style={{margin:0,color:"#475467",lineHeight:1.5}}>Sign in with Google to view enquiries submitted using your account.</p></div><button onClick={connect} disabled={busy} style={primary}>{busy?"Connecting…":"Sign in with Google"}</button></div>}
