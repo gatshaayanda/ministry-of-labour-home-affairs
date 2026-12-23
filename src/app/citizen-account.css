@@ -1,0 +1,51 @@
+/* Citizen Account — Botswana Civic Modernism, scoped to standalone /account */
+.citizen-account-shell {
+ --ca-ink:#202b3c; --ca-blue:#2458e8; --ca-paper:#f7f6f1; --ca-surface:#fff; --ca-line:#dce2ea; --ca-muted:#536174;
+ background:radial-gradient(ellipse at 92% 2%,rgba(36,88,232,.09),transparent 31%),var(--ca-paper)!important;
+ color:var(--ca-ink)!important; font-family:var(--font-sans,Inter,Arial,sans-serif)!important;
+ padding:18px 16px 72px!important;
+}
+.citizen-account-shell>div{max-width:1040px!important}
+.citizen-account-shell a{color:var(--ca-blue);font-weight:650;transition:color 180ms ease}
+.citizen-account-shell a:focus-visible,.citizen-account-shell button:focus-visible,.citizen-account-shell input:focus-visible,.citizen-account-shell select:focus-visible,.citizen-account-shell textarea:focus-visible{outline:3px solid #78a1ff!important;outline-offset:3px}
+.citizen-account-shell header{position:relative;isolation:isolate;overflow:hidden;margin:22px 0 22px!important;padding:30px 28px 28px!important;border:1px solid rgba(36,88,232,.13)!important;border-radius:24px;background:linear-gradient(118deg,#fff 0%,#fff 57%,#edf2ff 100%);box-shadow:0 12px 36px rgba(32,43,60,.055)}
+.citizen-account-shell header:after{content:"";position:absolute;z-index:-1;width:220px;height:220px;right:-52px;top:-82px;border:1px solid rgba(36,88,232,.16);border-radius:50%;box-shadow:0 0 0 22px rgba(36,88,232,.035),0 0 0 46px rgba(36,88,232,.025)}
+.citizen-account-shell header>div:first-child{color:#2458e8!important;font-size:11px!important;letter-spacing:.16em!important;line-height:1.6}
+.citizen-account-shell header h1{font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(36px,7vw,58px)!important;line-height:1.04!important;letter-spacing:-.045em!important;font-weight:600!important;color:#202b3c!important;margin:14px 0 12px!important;max-width:720px}
+.citizen-account-shell header p{font-size:16px!important;line-height:1.7!important;color:#536174!important;max-width:620px}
+.citizen-account-shell section[style*="background: rgb(255, 255, 255)"]{background:var(--ca-surface)!important;border:1px solid var(--ca-line)!important;border-radius:20px!important;padding:clamp(17px,3.4vw,26px)!important;margin-bottom:16px!important;box-shadow:0 5px 20px rgba(32,43,60,.035)}
+.citizen-account-shell section>div:first-child[style*="letter-spacing"]{color:#2458e8!important;letter-spacing:.14em!important;font-size:11px!important}
+.citizen-account-shell section h2{font-family:Georgia,"Times New Roman",serif!important;color:#202b3c!important;font-weight:600!important;letter-spacing:-.025em!important;line-height:1.2!important;font-size:clamp(22px,4vw,29px)!important}
+.citizen-account-shell p{color:#536174}
+.citizen-account-shell button{font-family:inherit!important;font-size:14px!important;min-height:42px;border-radius:12px!important;transition:transform 180ms ease,background-color 180ms ease,border-color 180ms ease,box-shadow 180ms ease!important}
+.citizen-account-shell button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 14px rgba(32,43,60,.09)}
+.citizen-account-shell button:active:not(:disabled){transform:translateY(0)}
+.citizen-account-shell button[style*="background: rgb(17, 24, 39)"]{background:#2458e8!important;color:#fff!important;border-color:#2458e8!important;box-shadow:0 5px 12px rgba(36,88,232,.13)}
+.citizen-account-shell button[style*="background: rgb(255, 255, 255)"]{background:#fff!important;color:#202b3c!important;border-color:#dce2ea!important}
+.citizen-account-shell input,.citizen-account-shell select,.citizen-account-shell textarea{background:#fff!important;color:#202b3c!important;border-color:#cbd5e1!important;border-radius:12px!important;min-height:44px;line-height:1.5}
+.citizen-account-shell input::placeholder,.citizen-account-shell textarea::placeholder{color:#68778b!important;opacity:1}
+.citizen-account-shell article{border-color:#dce2ea!important;border-radius:16px!important;background:#fff!important;transition:border-color 180ms ease,box-shadow 180ms ease}
+.citizen-account-shell article:hover{border-color:#b9c9f3!important;box-shadow:0 6px 18px rgba(32,43,60,.045)}
+.citizen-account-shell article h3,.citizen-account-shell article h4{color:#202b3c!important;letter-spacing:-.02em}
+.citizen-account-shell article div[style*="font-size: 12px"]{color:#536174!important;letter-spacing:.035em}
+.citizen-account-shell section[aria-label="Current enquiry"]{border-color:#e4eaf3!important}
+.citizen-account-shell section[aria-label="Current enquiry"] form{gap:14px!important}
+.citizen-account-shell section[aria-label="Current enquiry"] form label{color:#263449!important;font-size:14px!important}
+.citizen-account-shell section[aria-label="Current enquiry"] form button[type="submit"]{min-width:150px}
+.citizen-account-shell [role="alert"]{background:#fff5f4;border:1px solid #fecdca;border-radius:12px;padding:12px 14px}
+.citizen-account-shell [role="status"]{background:#f8faff!important}
+.citizen-account-shell>div>p:last-child{font-size:13px!important;max-width:820px;color:#536174!important}
+@media(min-width:760px){
+ .citizen-account-shell{padding:28px 24px 80px!important}
+ .citizen-account-shell header{padding:38px 40px 36px!important}
+ .citizen-account-shell section[style*="background: rgb(255, 255, 255)"]{padding:28px 30px!important}
+}
+@media(max-width:480px){
+ .citizen-account-shell header{padding:24px 20px!important;border-radius:20px!important}
+ .citizen-account-shell header:after{width:150px;height:150px;right:-65px;top:-42px}
+ .citizen-account-shell section[style*="background: rgb(255, 255, 255)"]{border-radius:17px!important}
+ .citizen-account-shell button{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+ .citizen-account-shell *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
