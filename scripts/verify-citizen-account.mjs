@@ -5,7 +5,8 @@ const homepage = readFileSync("src/app/page.tsx", "utf8");
 
 const requiredAccountMarkers = [
   'export default function CitizenAccountPage',
-  'Citizen account',
+  'Your Ministry. Your services. Your account.',
+  'import "./citizen-account.css";',
   'Sign in with Google',
   'Your enquiries',
   'loadMyMinistryRequests',
