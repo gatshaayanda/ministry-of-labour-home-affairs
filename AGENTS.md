@@ -705,3 +705,24 @@ The product owner has approved a top-down, screen-by-screen redesign of the Iter
 - Provide a review summary with explicit Edit details and Continue progression. Continue advances the draft to a ready-for-next-step state; it is not submission. Clearly state that sign-in, secure submission, and acknowledgement are not yet connected until Step 4.
 - Do not fabricate request references, status, acknowledgement, or backend storage. Do not modify the permanent Citizen Account route or replace it with AccountWorkspace.
 - Extend `npm run verify:citizen-account` for the enquiry draft/review progression. Source guard does not replace rendered mobile/desktop QA, including draft persistence across refresh.
+
+
+## Citizen Account visual refinement — Botswana Civic Modernism (approved 23 December 2026)
+
+The product owner approved a focused visual refinement of the standalone Citizen Account before Step 4 (secure submission) and Step 5 (real enquiry history) are considered ready for QA. Implement the design below and preserve the accepted Step 1–3 behavior.
+
+### Visual direction: “Botswana Civic Modernism — Citizen Service Hub”
+- The Citizen Account must feel like a finished, premium, calm, confident, human and modern public-service app—not a basic page of links/forms and not a business customer account with Ministry branding.
+- Carry the same maturity, completeness and interaction polish as the Iteration 13-derived customer account references (including The Plug and Luvie’s Foods), while remaining distinctly Ministry/citizen-facing.
+- Art direction: warm paper/ivory surfaces, institutional navy/ink, accessible Ministry blue, restrained blue-grey borders and subtle depth; confident editorial serif display typography paired with readable sans-serif interface typography. Use deliberate abstract civic geometry/atmosphere where an approved authentic asset is unavailable. Never fabricate official seals, coat of arms, flags, buildings, staff, endorsements or documentary imagery.
+- Opening view: refined Ministry identity/masthead; editorial welcome (“Your Ministry. Your services. Your account.” or equivalent); concise plain-language purpose; integrated, clear Google sign-in panel; visible separation between public service browsing and private enquiry access.
+- Signed-in view: personal welcome using authenticated profile data only; clearly grouped quick actions; current/continue enquiry and drafts where truthful; real enquiry activity/status only; updates only when actually recorded. Never invent counts, statuses, notifications, acknowledgements, references or telemetry.
+- Service discovery: visually recognisable topic/category cards with restrained meaningful iconography, plain-language explanation and clear selected states. Search and service details must use the actual active Ministry catalogue and preserve existing topic mappings, service selection and enquiry path.
+- Enquiry journey: cohesive guided form/review layout, visible selected service/context, legible fields, helpful labels, progress cues only for real stages, and easy back/edit recovery. Preserve the current local draft persistence and Steps 1–3 stage semantics. “Ready” is not “submitted.”
+- Finish: responsive mobile-first layout and desktop composition; appropriate account navigation; consistent surfaces/radii/spacing; polished empty/loading/error/success states; clear focus/pressed/selected states; restrained 150–220ms transitions; reduced-motion support; accessible contrast; body/control text normally >=14px, metadata >=12px; touch targets around 44px; keyboard and semantic accessibility.
+- Do not import business storefront/rewards/receipts/business messages, pricing, business onboarding, or generic AccountWorkspace. Ministry account terminology remains services, enquiries, requests and updates. No unrelated homepage, Briefcase, Firebase/rules, PWA/service-worker or shared Iteration 13 foundation changes in this visual scope.
+
+### Research lenses and validation
+- Use WCAG 2.2, GOV.UK Design System, USWDS, Digital.gov and Nielsen Norman Group guidance as practical references. Recognition-over-recall, progressive disclosure, cognitive-load reduction, visual hierarchy, Gestalt grouping and Fitts’s law are design lenses—not claims of measured outcomes.
+- Verify the complete citizen task at 320–390px, 390–430px, tablet and desktop widths: sign-in panel, category selection, search/no-results recovery, service detail, draft entry, review/edit/continue, account empty/error/loading and signed-in history. Check keyboard/focus, contrast, touch targets, reduced motion and no overflow.
+- Source guards and build checks are not visual QA. Report browser/device rendering and interactions only when actually tested. Keep this scope to the standalone /account presentation and its account-scoped stylesheet, unless the owner separately approves otherwise.
