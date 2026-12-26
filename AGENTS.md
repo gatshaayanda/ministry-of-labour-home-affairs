@@ -738,3 +738,11 @@ Preserve Steps 1–3 and the existing Google authentication and cloud enquiry-hi
 ## Current execution handoff — 26 December 2026
 
 The active next workstream is finishing and owner-QA'ing the Ministry Briefcase before any additional Citizen Account feature implementation. Read `docs/ADMIN-BRIEFCASE-AND-CITIZEN-BACKLOG.md` at the start of every future session. It contains the Received → Reviewing → Accepted lifecycle contract, Admin acceptance checklist, security expectations and deferred Citizen Account tasks (request deletion/withdrawal, notifications, News Centre likes/comments/moderation, and offline Khoi Safari/Botswana heritage). Do not ask the owner to QA until exact-commit CI/build and deployment checks are green and staff workflows have been tested. Do not claim a stored response sends a notification.
+
+
+### Current Admin handoff state — 26 December 2026
+- Admin Briefcase implementation is still in progress and is **not ready for owner QA**. See `docs/ADMIN-BRIEFCASE-AND-CITIZEN-BACKLOG.md` for exact blockers and acceptance checks.
+- Shared operations-word / temporary owner login is disabled. Staff must be individually provisioned by Firebase Auth UID in `admins/{uid}`; legacy temporary UID is explicitly rejected.
+- Staff enquiry statuses and response saving are implemented in the UI, but responses do not yet notify or display in Citizen Account.
+- Service management is not end-to-end: /account still uses the static Ministry preset while the staff editor writes `ministryServices`. Integrate this before owner QA.
+- Check latest GitHub Actions and Vercel against current main SHA at the start of each future session. No QA claim while checks/deployment are pending.
