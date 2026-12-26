@@ -74,3 +74,8 @@ Do not start these items before the product owner completes Admin QA and gives f
 ## Session handoff protocol
 
 At the start of each future session, read this file and `AGENTS.md`. Inspect current `main`, recent commits, Actions and Vercel status before continuing. Update this document and the matching `AGENTS.md` pointer whenever scope, decisions, QA status or outstanding tasks change. Never mark a task complete without evidence.
+
+
+## Staff account provisioning prerequisite
+
+The Briefcase now requires individual Google sign-in and a matching Firestore `admins/{Firebase Auth UID}` document with `role` set to `owner`, `admin` or `staff`. Provision this document out-of-band in the Firebase Console or trusted Admin SDK; client rules intentionally deny self-provisioning. Never reuse the legacy `the-plug-temporary-operations` UID. If the product owner's Google UID is not yet provisioned, staff sign-in will correctly be denied until that one-time setup is completed.
