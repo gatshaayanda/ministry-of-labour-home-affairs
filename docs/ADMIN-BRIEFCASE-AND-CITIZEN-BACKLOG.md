@@ -88,3 +88,8 @@ The Briefcase now requires individual Google sign-in and a matching Firestore `a
 - **Service catalogue integration remains a blocker:** the staff form writes `ministryServices`, while the standalone Citizen Account currently reads its service list from the static `MINISTRY_PRESET`. Therefore staff add/edit/archive is not yet proven to update the citizen-facing catalogue. Resolve this before Admin QA.
 - Firestore rules in the repository still grant request update/delete only to admins. The citizen-owned Received-only delete rule is a deferred C1 task and must be added with the citizen UI after Admin QA, then deployed to Firebase and tested. Do not tell the owner deletion is active yet.
 - As of this handoff, the latest commit's GitHub workflows are queued/in progress and Vercel has not surfaced a deployment for that exact SHA. Do not ask the owner to QA yet.
+
+
+## Follow-up implementation — 26 December 2026
+
+The standalone Citizen Account My services catalogue now merges the bundled Ministry preset with staff-managed Firestore `ministryServices` records. Published/active records override the matching preset; archived/draft/inactive records are excluded; Firestore failure leaves the bundled catalogue available. The `ministryServices` Firestore rule was changed to allow public reads because this collection contains public service-directory content, while all writes remain admin-only. This rules change must still be deployed to Firebase before the live catalogue can be verified. Confirm the public homepage directory separately; the integration just added is for the standalone `/account` catalogue.
