@@ -3,7 +3,8 @@ import "../citizen-account.css";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase/client";
+import { auth, db } from "@/lib/firebase/client";
+import { collection, getDocs } from "firebase/firestore";
 import { loadMyMinistryRequests, loadPendingMinistryCitizenRequests, discardPendingMinistryCitizenRequest, queueMinistryCitizenRequest, signInCitizenWithGoogle, syncMinistryCitizenOutbox, type MinistryCloudRequest } from "@/lib/ministry-citizen-cloud";
 import MINISTRY_PRESET from "@/lib/ministry-preset";
 
@@ -31,7 +32,8 @@ export default function CitizenAccountPage() {
  const [savedServiceIds,setSavedServiceIds]=useState<string[]>(()=>{try{const raw=typeof window!=="undefined"?window.localStorage.getItem(CITIZEN_SAVED_SERVICES_KEY):null;const value=raw?JSON.parse(raw):[];return Array.isArray(value)?value.filter((id):id is string=>typeof id==="string"):[];}catch{return [];}});
  const [enquiryStage,setEnquiryStage]=useState<"editing"|"review"|"ready"|"queued"|"submitted">("editing");
  const [submittedReference,setSubmittedReference]=useState("");
- const ministryServices=MINISTRY_PRESET.data.services.filter(service=>service.active);
+ const [ministryServices,setMinistryServices]=useState(MINISTRY_PRESET.data.services.filter(service=>service.active));
+ useEffect(()=>{let live=true;void getDocs(collection(db,"ministryServices")).then(snapshot=>{if(!live)return;const merged=new Map(MINISTRY_PRESET.data.services.map(service=>[service.id,service]));snapshot.docs.forEach(item=>{const data=item.data();if(data.status!=="published"||data.active===false){merged.delete(item.id);return;}const base=merged.get(item.id);merged.set(item.id,{...(base||{id:item.id,price:0,media:"",mediaType:"image" as const}),...data,id:item.id,price:typeof data.price==="number"?data.price:base?.price??0,media:typeof data.media==="string"?data.media:base?.media??"",mediaType:data.mediaType==="video"?"video" as const:"image" as const,active:true});});setMinistryServices([...merged.values()].filter(service=>service.active));}).catch(()=>{/* Keep the bundled catalogue available when offline or Firestore is unavailable. */});return()=>{live=false}},[]);
  const currentDraft=selectedServiceId?enquiryDrafts[selectedServiceId]||emptyDraft:emptyDraft;
  function updateCurrentDraft(field:keyof CitizenEnquiryDraft,value:string){if(!selectedServiceId)return;setEnquiryDrafts(current=>({...current,[selectedServiceId]:{...(current[selectedServiceId]||emptyDraft),[field]:value}}));}
  function openServiceDirectory(nextTopic?:string){if(nextTopic&&topics.includes(nextTopic))setTopic(nextTopic);setSelectedServiceId(null);setEnquiryStage("editing");setSection("services");}
