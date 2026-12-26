@@ -1,0 +1,76 @@
+# Ministry OS — Admin QA gate and remaining Citizen Account backlog
+
+Updated: 26 December 2026  
+Owner: Product owner / final reviewer  
+Current branch target: `main`
+
+## Working rule for the next sessions
+
+Finish and verify the Ministry Briefcase before starting the Citizen Account backlog below. Do not ask the product owner to QA until the exact deployed commit is confirmed, CI/build passes, and the staff workflows have been checked against the configured Firebase project. A successful source guard is not live Firebase QA.
+
+## Admin Briefcase scope to complete and QA first
+
+The Admin Briefcase is the next active workstream. Its intended areas are Overview, Citizen enquiries, Services and Newsroom.
+
+### Enquiry lifecycle contract
+
+- `submitted` is the stored legacy status and is displayed to staff/citizens as **Received**.
+- `in_review` is displayed as **Reviewing**.
+- `accepted` is displayed as **Accepted**.
+- `closed` is displayed as **Closed**.
+- A citizen may delete their own request only while it remains `submitted` / Received. This must be enforced by Firestore rules, not merely by hiding a button. Once staff move it to Reviewing or Accepted, direct citizen deletion is no longer allowed.
+- For requests already in Reviewing or Accepted, a citizen can later submit a withdrawal request. Staff must see and decide that request; it does not erase the Ministry record.
+- Staff can save a response message with the status. The citizen-facing display and notifications for those responses are a later Citizen Account task; do not claim a notification is sent just because a response is stored.
+- Do not silently change legacy request statuses or delete citizen records during migration.
+
+### Admin QA checklist (must pass before owner is asked to QA)
+
+1. Individually provisioned staff Google account signs in; unprovisioned Google account is denied.
+2. No shared operations word or shared temporary owner UID can create/grant a staff identity.
+3. Overview counts and recent enquiries reflect Firestore records, not fabricated metrics.
+4. Enquiry register loads all records and displays citizen details, service, message and reference.
+5. Staff can transition Received → Reviewing → Accepted → Closed and refresh without losing the saved state.
+6. Staff can save/edit a response message; the response persists after refresh.
+7. A withdrawal request (when later wired from Citizen Account) is visible and staff can resolve it without deleting the original record.
+8. Service add/edit/archive operations use the same schema consumed by the public service directory; verify the public result after each operation.
+9. Newsroom draft/publish/unpublish flows work and only published items appear publicly.
+10. Mobile and desktop layouts have no clipped controls, overflow or unreadable text.
+11. Firestore rules are deployed to the Firebase project used by the live app. Repository rules and deployed rules must be compared; a repository change alone does not deploy rules.
+12. CI, production build and Vercel deployment are green for the exact commit. Report source, CI, deployment and live QA separately.
+
+## Citizen Account work — explicitly deferred until Admin QA is accepted
+
+Do not start these items before the product owner completes Admin QA and gives feedback.
+
+### C1. Enquiry management and withdrawal
+- Add Delete request for a citizen's own Received (`submitted`) request only, with confirmation and clear permanent-delete wording.
+- Firestore rule must permit owner deletion only when the existing record belongs to the caller and its current status is exactly `submitted`. No owner updates that can alter status, citizenId, service or staff response.
+- After staff move the request to `in_review` or `accepted`, hide/disable direct delete and show Request withdrawal instead.
+- Persist withdrawal requests as a controlled citizen-owned field or subcollection with validation; staff can see the request, record decision and retain the original enquiry.
+- Handle race conditions: if staff changes status between citizen loading and delete, Firestore must reject deletion and the UI must explain that the request has moved into review.
+
+### C2. Citizen notifications
+- Replace the legacy Plug `sourcingRequests` notification route with Ministry-specific response/status events.
+- Add explicit notification opt-in, permission explanation, device registration and token lifecycle (refresh/revoke).
+- Add a safe server-side Firebase Admin sender; never expose service-account credentials to the client.
+- Send notifications when staff saves a citizen response or meaningful status change. Avoid duplicate sends and do not claim delivery where FCM only accepted a send request.
+- Add a test notification action for the signed-in citizen and a clear in-account notification history/read state.
+- Verify foreground, background, denied permission, unsupported browser, token invalidation and offline/reconnect behavior.
+
+### C3. Ministry News Centre engagement
+- Add a News Centre entry point inside Citizen Account; keep public `/news` available without sign-in.
+- Citizens can open published Ministry articles, like/unlike and comment while signed in.
+- Enforce ownership and published-article access in Firestore rules; prevent citizens from changing other users' reactions/comments.
+- Add moderation controls and a staff process for hiding/removing inappropriate comments; preserve auditability.
+- Do not use sample newsroom cards as official news or count placeholder content as engagement.
+
+### C4. Khoi Safari / Botswana heritage offline experience
+- Inspect and clone the actual Khoi Safari game from `gatshaayanda/admin-hub-games`, preserving its working movement/game mechanics and adapting Ministry OS navigation/identity.
+- Inspect asset formats, licensing and runtime dependencies. Replace remote-only human/impala model dependencies with locally bundled/licensed assets or a fully functional procedural fallback.
+- Make the game route, JS chunks, styles, models, textures, audio (if any) and essential data available offline through the Ministry service worker. Test after a cold offline launch, not merely from an already-open tab.
+- Add a Botswana heritage learning layer with accurate, reviewed short stories/facts and sources. Keep game fiction clearly distinguished from documented history; do not invent cultural or historical claims.
+- Test mobile controls, screen bounds, orientation, performance and offline recovery.
+
+## Session handoff protocol
+
+At the start of each future session, read this file and `AGENTS.md`. Inspect current `main`, recent commits, Actions and Vercel status before continuing. Update this document and the matching `AGENTS.md` pointer whenever scope, decisions, QA status or outstanding tasks change. Never mark a task complete without evidence.
