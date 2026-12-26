@@ -15,6 +15,7 @@ type AccountSection = "overview"|"services"|"activity"|"profile";
 const CITIZEN_DRAFTS_KEY = "ministry:citizen-enquiry-drafts:v1";
 const CITIZEN_SAVED_SERVICES_KEY = "ministry:citizen-saved-services:v1";
 const emptyDraft:CitizenEnquiryDraft = {fullName:"",email:"",phone:"",message:"",preferredLanguage:"en"};
+const serviceCardDescription=(description:string)=>description.replace(/\s*This is guidance and enquiry support only; it is not an official government fee or confirmation of an application outcome\.?/gi,"").trim();
 
 export default function CitizenAccountPage() {
  const [user,setUser]=useState<{name:string;email:string}|null>(null);
@@ -103,7 +104,6 @@ export default function CitizenAccountPage() {
   finally{setBusy(false);}
  }
  const navItems:Array<{id:AccountSection;label:string}>=[{id:"overview",label:"Overview"},{id:"services",label:"My services"},{id:"activity",label:"Activity"},{id:"profile",label:"Profile"}];
- const serviceCards=[{title:topics[0],description:"Omang, birth, marriage and death records.",mark:"01"},{title:topics[1],description:"Jobseeker support, workplace matters and employers.",mark:"02"},{title:topics[2],description:"Passports, permits and immigration guidance.",mark:"03"},{title:topics[3],description:"Citizenship information and assistance.",mark:"04"}];
 
  return <main className="citizen-account-shell"><div className="ca-frame">
   <div className="ca-topline"><Link href="/" className="ca-back">← Ministry of Labour and Home Affairs</Link><span className="ca-topline-label">CITIZEN ACCOUNT</span></div>
@@ -112,31 +112,22 @@ export default function CitizenAccountPage() {
   {error&&<p className="ca-alert" role="alert">{error}</p>}
 
   {section==="overview"&&<>
-   <section className="ca-welcome-row"><div><span className="ca-eyebrow">YOUR MINISTRY AT A GLANCE</span><h2>{user?"Welcome back.":"One place for your Ministry journey."}</h2><p>{user?"Pick up where you left off or find a service for something new.":"Explore services without signing in. Sign in when you want to access enquiries linked to your account."}</p></div>{!user&&<button type="button" style={primary} onClick={connect} disabled={busy}>{busy?"Connecting…":"Sign in with Google"}</button>}</section>
+   <section className="ca-welcome-row ca-account-intro"><div><span className="ca-eyebrow">ACCOUNT OVERVIEW</span><h2>{user?"Your account, at a glance.":"Sign in to manage your Ministry enquiries."}</h2><p>{user?"Your saved work and enquiries connected to this account are shown here.":"Your private enquiries are linked to your Google account. You can still use My services without signing in."}</p></div></section>
+   {!user&&<section className="ca-panel ca-signin-panel"><div className="ca-panel-heading"><div><span className="ca-eyebrow">PRIVATE ACCOUNT ACCESS</span><h2>Access your enquiries.</h2><p>Sign in with Google to retrieve enquiries connected to your account. Google sign-in does not prove legal identity or eligibility.</p></div></div><button type="button" style={primary} onClick={connect} disabled={busy}>{busy?"Connecting…":"Sign in with Google"}</button></section>}
    <div className="ca-stat-grid" aria-label="Account summary">
-    <button type="button" className="ca-stat" onClick={()=>setSection("activity")}><span>MINISTRY ENQUIRIES</span><strong>{user?requests.length:"—"}</strong><small>{user?"Connected to your account":"Sign in to view"}</small></button>
-    <button type="button" className="ca-stat" onClick={()=>setSection("activity")}><span>SAVED DRAFTS</span><strong>{draftIds.length}</strong><small>Saved on this device</small></button>
-    <button type="button" className="ca-stat" onClick={()=>setSection("services")}><span>SAVED SERVICES</span><strong>{savedServices.length}</strong><small>Kept for quick access</small></button>
+    <button type="button" className="ca-stat" onClick={()=>setSection("activity")}><span>SUBMITTED ENQUIRIES</span><strong>{user?requests.length:"—"}</strong><small>{user?"Records linked to your account":"Sign in to view"}</small></button>
+    <button type="button" className="ca-stat" onClick={()=>setSection("activity")}><span>ENQUIRY DRAFTS</span><strong>{draftIds.length}</strong><small>Saved on this device · not submitted</small></button>
+    <button type="button" className="ca-stat" onClick={()=>setSection("services")}><span>SAVED SERVICES</span><strong>{savedServices.length}</strong><small>Shortcuts saved in this browser</small></button>
    </div>
-   <div className="ca-overview-grid">
-    <section className="ca-panel ca-continue"><div className="ca-panel-heading"><div><span className="ca-eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Continue your journey</h2></div><span className="ca-panel-icon">↗</span></div>
-     {draftIds.length&&ministryServices.find(service=>service.id===draftIds[draftIds.length-1])?<div className="ca-resume-card"><div><span className="ca-status ca-status-draft">DRAFT · THIS DEVICE</span><h3>{ministryServices.find(service=>service.id===draftIds[draftIds.length-1])?.name}</h3><p>Your enquiry details are saved here. Continue editing or review them before the next step.</p></div><button type="button" style={primary} onClick={()=>openDraft(draftIds[draftIds.length-1])}>Continue draft →</button></div>
-      :latestRequest?<div className="ca-resume-card"><div><span className="ca-status">LATEST ENQUIRY</span><h3>{latestRequest.serviceName}</h3><p>Reference {latestRequest.id} · {latestRequest.status}</p></div><button type="button" style={secondary} onClick={()=>setSection("activity")}>View activity →</button></div>
-      :<div className="ca-empty"><strong>{user?"Your Ministry journey starts here.":"Find the right service to get started."}</strong><p>{user?"When you prepare an enquiry, its draft will be available here. Submitted enquiries linked to your account will appear in Activity.":"Choose a service area, understand the guidance and prepare an enquiry. You can browse before signing in."}</p><button type="button" style={primary} onClick={()=>openServiceDirectory()}>Browse Ministry services →</button></div>}
-    </section>
-    <section className="ca-panel ca-shortcuts"><span className="ca-eyebrow">QUICK ACCESS</span><h2>Go straight to</h2>
-     <button type="button" onClick={()=>openServiceDirectory()}><span className="ca-shortcut-icon">⌕</span><span><strong>Browse services</strong><small>Find guidance and start an enquiry</small></span><b>→</b></button>
-     <button type="button" onClick={()=>setSection("activity")}><span className="ca-shortcut-icon">▤</span><span><strong>My enquiries</strong><small>View submitted requests and drafts</small></span><b>→</b></button>
-     <button type="button" onClick={()=>setSection("services")}><span className="ca-shortcut-icon">☆</span><span><strong>Saved services</strong><small>{savedServices.length?savedServices.length+" saved":"Keep useful services close"}</small></span><b>→</b></button>
-     <button type="button" onClick={()=>setSection("profile")}><span className="ca-shortcut-icon">◎</span><span><strong>Profile</strong><small>View your account details</small></span><b>→</b></button>
-    </section>
-   </div>
-   <section className="ca-panel ca-topic-panel"><div className="ca-panel-heading"><div><span className="ca-eyebrow">MINISTRY SERVICES</span><h2>What do you need help with?</h2><p>Start with the situation that best describes what you need.</p></div><button type="button" className="ca-text-link" onClick={()=>openServiceDirectory()}>All services →</button></div>
-    <div className="ca-topic-grid">{serviceCards.map(card=><button type="button" key={card.title} onClick={()=>openServiceDirectory(card.title)}><span>{card.mark}</span><strong>{card.title}</strong><small>{card.description}</small><b>Explore →</b></button>)}</div>
+   <section className="ca-panel ca-continue"><div className="ca-panel-heading"><div><span className="ca-eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Continue your journey</h2></div><span className="ca-panel-icon">↗</span></div>
+    {draftIds.length&&ministryServices.find(service=>service.id===draftIds[draftIds.length-1])?<div className="ca-resume-card"><div><span className="ca-status ca-status-draft">DRAFT · THIS DEVICE · NOT SUBMITTED</span><h3>{ministryServices.find(service=>service.id===draftIds[draftIds.length-1])?.name}</h3><p>Your enquiry details are saved on this device. Continue editing or review them.</p></div><button type="button" style={primary} onClick={()=>openDraft(draftIds[draftIds.length-1])}>Continue draft →</button></div>
+     :<div className="ca-empty"><strong>{user?"No draft in progress.":"Your account-linked drafts will be available after sign-in."}</strong><p>{user?"Submitted enquiries and recent account activity appear below when records are available.":"Sign in to access private account activity. The public service directory remains available under My services."}</p>{user&&<button type="button" style={secondary} onClick={()=>setSection("activity")}>View activity →</button>}</div>}
    </section>
-   {!user&&<p className="ca-signin-note">Signing in with Google lets you retrieve enquiries submitted using that account. It does not prove legal identity or eligibility.</p>}
+   {savedServices.length>0?<section className="ca-panel ca-saved-overview"><div className="ca-panel-heading"><div><span className="ca-eyebrow">YOUR SHORTLIST</span><h2>Saved services</h2><p>Services you kept for quick access.</p></div><button type="button" className="ca-text-link" onClick={()=>setSection("services")}>Manage →</button></div><div className="ca-saved-overview-list">{savedServices.map(service=><button type="button" key={service.id} onClick={()=>{setSection("services");setSelectedServiceId(service.id);setEnquiryStage("editing");}}><span><strong>{service.name}</strong><small>{service.industry}</small></span><b>View service →</b></button>)}</div></section>
+    :<section className="ca-panel ca-saved-overview ca-saved-empty"><div className="ca-panel-heading"><div><span className="ca-eyebrow">YOUR SHORTLIST</span><h2>No saved services yet.</h2><p>When you save a service in My services, it will be kept here for quick access.</p></div><button type="button" className="ca-text-link" onClick={()=>setSection("services")}>My services →</button></div></section>}
+   {user&&latestRequest&&<section className="ca-panel ca-recent-activity"><div className="ca-panel-heading"><div><span className="ca-eyebrow">ACCOUNT ACTIVITY</span><h2>Recent enquiry</h2><p>Latest record retrieved from your signed-in account.</p></div><button type="button" className="ca-text-link" onClick={()=>setSection("activity")}>All activity →</button></div><div className="ca-resume-card"><div><span className="ca-status">SUBMITTED ENQUIRY</span><h3>{latestRequest.serviceName}</h3><p>Reference {latestRequest.id} · {latestRequest.status}</p></div></div></section>}
+   {!user&&<p className="ca-signin-note">Signing in with Google provides account access only; it is not legal identity verification.</p>}
   </>}
-
   {section==="services"&&<section className="ca-panel ca-directory">
    <div className="ca-panel-heading"><div><span className="ca-eyebrow">MINISTRY SERVICE DIRECTORY</span><h2>{savedServices.length?"Your services and more.":"Find a Ministry service."}</h2><p>Browse the active Ministry service guide. Save useful services to return to them quickly.</p></div></div>
    {savedServices.length>0&&<div className="ca-saved-strip"><strong>Saved by you</strong><div>{savedServices.map(service=><button type="button" key={service.id} onClick={()=>openDraft(service.id)}>{service.name} →</button>)}</div></div>}
@@ -158,7 +149,7 @@ export default function CitizenAccountPage() {
       <div className="ca-form-actions"><span>Draft saves automatically on this device.</span><button type="submit" style={primary}>Review enquiry →</button></div>
      </form>}
     </section></article>
-   :visibleServices.length?<div className="ca-service-list">{visibleServices.map(service=><article key={service.id}><div><span className="ca-eyebrow">{service.industry}</span><h3>{service.name}</h3><p>{service.description}</p></div><div className="ca-service-actions"><button type="button" className="ca-save-button" onClick={()=>toggleSavedService(service.id)} aria-pressed={savedServiceIds.includes(service.id)}>{savedServiceIds.includes(service.id)?"★ Saved":"☆ Save"}</button><button type="button" style={primary} onClick={()=>{setSelectedServiceId(service.id);setEnquiryStage("editing");}}>View service →</button></div></article>)}</div>
+   :visibleServices.length?<div className="ca-service-list">{visibleServices.map(service=><article key={service.id}><div><span className="ca-eyebrow">{service.industry}</span><h3>{service.name}</h3><p>{serviceCardDescription(service.description)}</p></div><div className="ca-service-actions"><button type="button" className="ca-save-button" onClick={()=>toggleSavedService(service.id)} aria-pressed={savedServiceIds.includes(service.id)}>{savedServiceIds.includes(service.id)?"★ Saved":"☆ Save"}</button><button type="button" style={primary} onClick={()=>{setSelectedServiceId(service.id);setEnquiryStage("editing");}}>View service →</button></div></article>)}</div>
    :<div className="ca-empty"><strong>No matching services found.</strong><p>Try another search or choose a different topic.</p><button type="button" style={secondary} onClick={()=>setServiceQuery("")}>Clear search</button></div>}
   </section>}
 

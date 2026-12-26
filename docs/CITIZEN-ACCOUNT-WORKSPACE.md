@@ -47,3 +47,15 @@ The first screen is **Overview**, with four persistent destinations:
 - Profile displays only authenticated account information and sign-out.
 - Existing homepage topic links continue to /account?topic=... and open the corresponding My services category.
 - Source verification is not visual QA. Test mobile and desktop rendering and interactions before claiming device/browser QA.
+
+
+## Citizen Account refinement — personal Overview and focused directory (26 December 2026)
+
+The public Ministry homepage remains the service-discovery entry point. The Citizen Account Overview must not repeat its four category cards, question-led discovery introduction or catalogue-oriented quick links. It is a returning citizen's personal workspace.
+
+- Overview hierarchy: account-focused welcome; truthful counts for submitted enquiries, device-local drafts and locally saved services; resume a useful draft; the citizen's saved-service shortlist; and recent account activity only when real cloud records exist.
+- Signed-out Overview: explain private account access and offer Google sign-in without implying that authentication proves legal identity or eligibility. Public service browsing remains available through My services.
+- Saved drafts are explicitly device-local and not submitted. Submitted enquiry records are sourced only from the authenticated citizen cloud loader. Never invent statuses, references, appointments, notifications or progress.
+- My services is the dedicated catalogue workspace. Keep its active service data, topic mappings, category filters, search, save behavior, service detail and enquiry preparation journey. Catalogue cards should show concise service descriptions; repeated standard guidance disclaimers belong in the service detail context, not appended as visual noise to every directory item.
+- This is a scoped UI refinement of the standalone `/account` route and its account stylesheet/verifier. Preserve homepage routes, cloud data/security, authentication, draft persistence, enquiry steps and PWA foundations.
+- Acceptance: Overview no longer renders public category cards or repeats “What do you need help with?” discovery copy; Overview changes meaningfully based on actual account data; My services retains full catalogue and search/filter/enquiry behavior; narrow mobile and desktop layouts have no overflow. Source verification/build is not visual QA.

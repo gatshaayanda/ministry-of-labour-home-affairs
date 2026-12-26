@@ -17,8 +17,12 @@ const requiredAccountMarkers = [
   'label:"Profile"',
   'Your Ministry account.',
   'Continue your journey',
-  'MINISTRY ENQUIRIES',
-  'SAVED DRAFTS',
+  'ACCOUNT OVERVIEW',
+  'SUBMITTED ENQUIRIES',
+  'PICK UP WHERE YOU LEFT OFF',
+  'YOUR SHORTLIST',
+  'SUBMITTED ENQUIRIES',
+  'ENQUIRY DRAFTS',
   'SAVED SERVICES',
   'MINISTRY SERVICE DIRECTORY',
   'MINISTRY_PRESET.data.services.filter(service=>service.active)',
@@ -45,6 +49,17 @@ for (const marker of requiredAccountMarkers) {
     console.error("Citizen Account verification failed: missing account marker: " + marker);
     process.exit(1);
   }
+}
+const overviewStart = account.indexOf('  {section==="overview"&&<>');
+const overviewEnd = account.indexOf('  {section==="services"&&', overviewStart);
+const overviewMarkup = overviewStart >= 0 && overviewEnd > overviewStart ? account.slice(overviewStart, overviewEnd) : "";
+if (!overviewMarkup || overviewMarkup.includes("ca-topic-grid") || overviewMarkup.includes("What do you need help with?") || overviewMarkup.includes("serviceCards.map") || overviewMarkup.includes("ca-shortcuts")) {
+  console.error("Citizen Account verification failed: Overview must remain account-focused and must not repeat public homepage service-category discovery.");
+  process.exit(1);
+}
+if (!account.includes("serviceCardDescription(service.description)")) {
+  console.error("Citizen Account verification failed: repeated catalogue disclaimer must not dominate every service card.");
+  process.exit(1);
 }
 if (/\bredirect\s*\(/.test(account)) {
   console.error("Citizen Account verification failed: /account must remain a standalone page, not a redirect.");

@@ -15,3 +15,32 @@
 @media(prefers-reduced-motion:reduce){.citizen-account-shell *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 .ca-submitted,.ca-queued{display:grid;gap:11px;padding:18px;border:1px solid #cbd8eb;border-radius:13px;background:#f8faff;color:#202b3c}.ca-submitted h3,.ca-queued h3{margin:2px 0;color:#202b3c;font:600 22px Georgia,serif}.ca-submitted p,.ca-queued p{margin:0;color:#536174;font-size:13px;line-height:1.65}.ca-reference{display:block;overflow-wrap:anywhere;padding:12px;border:1px dashed #9fb3d2;border-radius:9px;background:#fff;color:#172b45;font:700 15px ui-monospace,monospace}.ca-pending-block{margin-top:22px;padding-top:20px;border-top:1px solid #e3e8ef}.ca-pending-block h3{margin:6px 0;color:#202b3c;font:600 21px Georgia,serif}.ca-pending-block .ca-panel-heading p{margin-top:5px}.ca-pending-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #edf0f4}.ca-pending-row>div{min-width:0}.ca-pending-row strong{color:#202b3c;font-size:14px}.ca-pending-row p{margin:4px 0;color:#536174;font-size:12px;line-height:1.5}.ca-pending-row small{color:#75520b;font-size:11px}.ca-pending-row button{flex:0 0 auto}@media(max-width:480px){.ca-pending-row{align-items:flex-start;flex-direction:column}.ca-pending-row button{width:100%}}
+
+/* Account-first Overview and focused service directory refinement */
+.ca-account-intro{margin:2px 0 18px;padding:8px 2px 18px;border-bottom:1px solid var(--ca-line)}
+.ca-account-intro h2{font-size:clamp(25px,3.8vw,34px)}
+.ca-signin-panel{margin:0 0 15px;background:linear-gradient(115deg,#fff,#f5f8ff)}
+.ca-signin-panel .ca-panel-heading{margin-bottom:12px}
+.ca-signin-panel .ca-panel-heading h2{font-size:25px}
+.ca-saved-overview,.ca-recent-activity{margin-top:15px}
+.ca-saved-overview-list{display:grid;gap:0}
+.ca-saved-overview-list>button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:60px;padding:12px 2px;border:0;border-top:1px solid #e8edf3;background:#fff;color:var(--ca-ink);text-align:left;cursor:pointer}
+.ca-saved-overview-list>button>span{display:grid;gap:4px;min-width:0}
+.ca-saved-overview-list strong{font-size:14px;line-height:1.4}
+.ca-saved-overview-list small{color:var(--ca-muted);font-size:12px}
+.ca-saved-overview-list b{flex:0 0 auto;color:var(--ca-blue);font-size:12px}
+.ca-saved-empty .ca-panel-heading{margin-bottom:0}
+.ca-directory .ca-panel-heading h2{font-size:clamp(26px,4vw,34px)}
+.ca-topic-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:3px 0 16px;overflow:visible}
+.ca-topic-tabs button{min-width:0;min-height:54px;padding:10px 12px;border-radius:11px;font-size:13px;line-height:1.35;text-align:center;white-space:normal}
+.ca-topic-tabs button[aria-pressed=true]{background:#172b45;border-color:#172b45;color:#fff;box-shadow:0 4px 12px #172b451a}
+.ca-service-list article{align-items:center;padding:19px 20px;border-radius:14px;box-shadow:0 3px 14px #202b3c05}
+.ca-service-list article>div:first-child{min-width:0;max-width:760px}
+.ca-service-list h3{font:600 20px/1.3 Georgia,"Times New Roman",serif;letter-spacing:-.02em}
+.ca-service-list p{font-size:14px;line-height:1.6}
+.ca-service-actions{gap:9px}
+.ca-service-actions .ca-save-button{min-height:44px;padding:10px 13px;font-size:13px}
+.ca-service-actions button[style]{min-height:44px;padding:10px 14px}
+.ca-topic-tabs button:focus-visible,.ca-saved-overview-list>button:focus-visible{outline:3px solid #78a1ff;outline-offset:3px}
+@media(max-width:760px){.ca-topic-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ca-topic-tabs button{min-height:48px}.ca-service-list article{align-items:flex-start;flex-direction:column}.ca-service-actions{width:100%;justify-content:flex-end}.ca-service-actions button{flex:0 0 auto}}
+@media(max-width:480px){.ca-saved-overview-list>button{align-items:flex-start;flex-direction:column}.ca-saved-overview-list b{padding-top:2px}.ca-service-actions{justify-content:stretch}.ca-service-actions button{flex:1}.ca-service-list h3{font-size:19px}}
