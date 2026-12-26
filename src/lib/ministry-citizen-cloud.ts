@@ -99,6 +99,10 @@ export function queueMinistryCitizenRequest(input: MinistryRequestInput): void {
   }
 }
 
+export function loadPendingMinistryCitizenRequests(): MinistryRequestInput[] {
+  return readOutbox();
+}
+
 export function syncMinistryCitizenOutbox(): Promise<{ synced: number; remaining: number; error?: string }> {
   if (outboxSyncPromise) return outboxSyncPromise;
   outboxSyncPromise = (async () => {
