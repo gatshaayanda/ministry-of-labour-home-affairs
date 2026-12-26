@@ -746,3 +746,8 @@ The active next workstream is finishing and owner-QA'ing the Ministry Briefcase 
 - Staff enquiry statuses and response saving are implemented in the UI, but responses do not yet notify or display in Citizen Account.
 - Service management is not end-to-end: /account still uses the static Ministry preset while the staff editor writes `ministryServices`. Integrate this before owner QA.
 - Check latest GitHub Actions and Vercel against current main SHA at the start of each future session. No QA claim while checks/deployment are pending.
+
+
+### Service catalogue integration update — 26 December 2026
+- `/account` My services now merges the static Ministry preset with Firestore `ministryServices` entries written by the Briefcase. Published/active records are shown; draft/archived/inactive records are excluded. If Firestore is unavailable, the bundled catalogue remains available.
+- `firestore.rules` now allows public reads of the Ministry service catalogue (public guidance only); writes remain admin-only. Deploy this rules file to the Ministry Firebase project before live QA. Verify the public homepage separately; the new merge is currently scoped to `/account`.
