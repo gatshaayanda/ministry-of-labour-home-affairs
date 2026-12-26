@@ -60,7 +60,8 @@ service cloud.firestore {
     }
 
     match /ministryServices/{serviceId} {
-      allow read: if isAdmin() || resource.data.status == 'published';
+      // Service records contain public catalogue guidance; clients filter published/active entries.
+      allow read: if true;
       allow create, update, delete: if isAdmin();
     }
 
