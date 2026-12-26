@@ -1,8 +1,6 @@
 "use client";
-
 import "./citizen-account.css";
-
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
@@ -10,70 +8,125 @@ import { loadMyMinistryRequests, signInCitizenWithGoogle, type MinistryCloudRequ
 import MINISTRY_PRESET from "@/lib/ministry-preset";
 
 const topics = ["Identity & life events", "Work & employment", "Immigration & permits", "Citizenship"];
-const primary: React.CSSProperties = {background:"#111827",color:"#fff",border:0,borderRadius:10,padding:"12px 16px",fontWeight:700,cursor:"pointer"};
-const secondary: React.CSSProperties = {background:"#fff",color:"#111827",border:"1px solid #d0d5dd",borderRadius:10,padding:"10px 13px",fontWeight:600,cursor:"pointer"};
-type CitizenEnquiryDraft = { fullName: string; email: string; phone: string; message: string; preferredLanguage: "en" | "tn" };
+const primary: React.CSSProperties = { background:"#2458e8", color:"#fff", border:"1px solid #2458e8", borderRadius:10, padding:"12px 16px", fontWeight:750, cursor:"pointer" };
+const secondary: React.CSSProperties = { background:"#fff", color:"#202b3c", border:"1px solid #cbd5e1", borderRadius:10, padding:"10px 13px", fontWeight:650, cursor:"pointer" };
+type CitizenEnquiryDraft = { fullName:string; email:string; phone:string; message:string; preferredLanguage:"en"|"tn" };
+type AccountSection = "overview"|"services"|"activity"|"profile";
 const CITIZEN_DRAFTS_KEY = "ministry:citizen-enquiry-drafts:v1";
-const emptyDraft: CitizenEnquiryDraft = { fullName: "", email: "", phone: "", message: "", preferredLanguage: "en" };
+const CITIZEN_SAVED_SERVICES_KEY = "ministry:citizen-saved-services:v1";
+const emptyDraft:CitizenEnquiryDraft = {fullName:"",email:"",phone:"",message:"",preferredLanguage:"en"};
 
 export default function CitizenAccountPage() {
  const [user,setUser]=useState<{name:string;email:string}|null>(null);
+ const [authReady,setAuthReady]=useState(false);
  const [requests,setRequests]=useState<Array<MinistryCloudRequest & {id:string}>>([]);
- const [busy,setBusy]=useState(false),[error,setError]=useState(""),[topic,setTopic]=useState(topics[0]);
+ const [busy,setBusy]=useState(false),[error,setError]=useState("");
+ const [section,setSection]=useState<AccountSection>("overview");
+ const [topic,setTopic]=useState(topics[0]);
  const [serviceQuery,setServiceQuery]=useState("");
  const [selectedServiceId,setSelectedServiceId]=useState<string|null>(null);
  const [enquiryDrafts,setEnquiryDrafts]=useState<Record<string,CitizenEnquiryDraft>>(()=>{try{const raw=typeof window!=="undefined"?window.localStorage.getItem(CITIZEN_DRAFTS_KEY):null;return raw?JSON.parse(raw) as Record<string,CitizenEnquiryDraft>:{};}catch{return {};}});
+ const [savedServiceIds,setSavedServiceIds]=useState<string[]>(()=>{try{const raw=typeof window!=="undefined"?window.localStorage.getItem(CITIZEN_SAVED_SERVICES_KEY):null;const value=raw?JSON.parse(raw):[];return Array.isArray(value)?value.filter((id):id is string=>typeof id==="string"):[];}catch{return [];}});
  const [enquiryStage,setEnquiryStage]=useState<"editing"|"review"|"ready">("editing");
+ const ministryServices=MINISTRY_PRESET.data.services.filter(service=>service.active);
  const currentDraft=selectedServiceId?enquiryDrafts[selectedServiceId]||emptyDraft:emptyDraft;
  function updateCurrentDraft(field:keyof CitizenEnquiryDraft,value:string){if(!selectedServiceId)return;setEnquiryDrafts(current=>({...current,[selectedServiceId]:{...(current[selectedServiceId]||emptyDraft),[field]:value}}));}
+ function openServiceDirectory(nextTopic?:string){if(nextTopic&&topics.includes(nextTopic))setTopic(nextTopic);setSelectedServiceId(null);setEnquiryStage("editing");setSection("services");}
+ function openDraft(serviceId:string){const service=ministryServices.find(item=>item.id===serviceId);if(!service)return;setTopic(service.industry==="Employment Services"||service.industry==="Labour & Workplace"?topics[1]:service.industry==="Immigration & Citizenship"?(service.id==="imm-citizenship"?topics[3]:topics[2]):topics[0]);setSelectedServiceId(serviceId);setEnquiryStage("editing");setSection("services");}
+ function toggleSavedService(serviceId:string){setSavedServiceIds(current=>current.includes(serviceId)?current.filter(id=>id!==serviceId):[...current,serviceId]);}
  useEffect(()=>{try{window.localStorage.setItem(CITIZEN_DRAFTS_KEY,JSON.stringify(enquiryDrafts));}catch{}},[enquiryDrafts]);
- const ministryServices=MINISTRY_PRESET.data.services.filter(service=>service.active);
- const topicIndustries:Record<string,string[]>={
-  "Identity & life events":["Identity & Civil Registration"],
-  "Work & employment":["Employment Services","Labour & Workplace"],
-  "Immigration & permits":["Immigration & Citizenship"],
-  "Citizenship":["Immigration & Citizenship"],
- };
+ useEffect(()=>{try{window.localStorage.setItem(CITIZEN_SAVED_SERVICES_KEY,JSON.stringify(savedServiceIds));}catch{}},[savedServiceIds]);
+ const topicIndustries:Record<string,string[]>={"Identity & life events":["Identity & Civil Registration"],"Work & employment":["Employment Services","Labour & Workplace"],"Immigration & permits":["Immigration & Citizenship"],"Citizenship":["Immigration & Citizenship"]};
  const topicServices=ministryServices.filter(service=>topic==="Citizenship"?service.id==="imm-citizenship":topic==="Immigration & permits"?service.industry==="Immigration & Citizenship"&&service.id!=="imm-citizenship":(topicIndustries[topic]||[]).includes(service.industry));
  const visibleServices=topicServices.filter(service=>(service.name+" "+service.description).toLowerCase().includes(serviceQuery.trim().toLowerCase()));
  const selectedService=ministryServices.find(service=>service.id===selectedServiceId);
+ const draftIds=useMemo(()=>Object.keys(enquiryDrafts).filter(id=>{const d=enquiryDrafts[id];return !!d&&(!!d.fullName||!!d.email||!!d.phone||!!d.message);}),[enquiryDrafts]);
+ const savedServices=ministryServices.filter(service=>savedServiceIds.includes(service.id));
+ const latestRequest=requests[0];
  useEffect(()=>{
   const selected=new URLSearchParams(window.location.search).get("topic");
-  if(selected&&topics.includes(selected))setTopic(selected);
+  if(selected&&topics.includes(selected)){setTopic(selected);setSection("services");}
   return onAuthStateChanged(auth,async current=>{
-   if(!current||current.isAnonymous){setUser(null);setRequests([]);return;}
+   if(!current||current.isAnonymous){setUser(null);setRequests([]);setAuthReady(true);return;}
    setUser({name:current.displayName||"Citizen",email:current.email||""});
-   try{setRequests(await loadMyMinistryRequests());setError("")}
-   catch{setError("Your enquiries could not be loaded. Please try again.")}
+   try{setRequests(await loadMyMinistryRequests());setError("");}catch{setError("Your enquiries could not be loaded. Please try again.");}finally{setAuthReady(true);}
   });
  },[]);
- async function connect(){setBusy(true);setError("");try{await signInCitizenWithGoogle()}catch(e){setError(e instanceof Error?e.message:"Sign-in could not be completed.")}finally{setBusy(false)}}
- return <main className="citizen-account-shell" style={{minHeight:"100vh",background:"#f5f6f8",color:"#111827",fontFamily:"Arial,sans-serif",padding:"24px 16px 64px"}}>
-  <div style={{maxWidth:900,margin:"0 auto"}}>
-   <Link href="/" style={{color:"#344054",textDecoration:"none",fontSize:14}}>← Ministry OS</Link>
-   <header style={{margin:"28px 0 24px",paddingBottom:22,borderBottom:"1px solid #d0d5dd"}}>
-    <div style={{fontSize:12,fontWeight:700,letterSpacing:".12em",color:"#475467"}}>MINISTRY OF LABOUR AND HOME AFFAIRS</div>
-    <h1 style={{fontSize:"clamp(30px,5vw,44px)",margin:"10px 0 6px",letterSpacing:"-.04em"}}>Your Ministry. Your services. Your account.</h1>
-    <p style={{margin:0,color:"#475467",lineHeight:1.6}}>Find the service you need, prepare an enquiry, and securely access the enquiries connected to your account.</p>
-   </header>
-   <section style={{background:"#fff",border:"1px solid #d0d5dd",borderRadius:16,padding:22,marginBottom:18}}>
-    {user?<div style={{display:"flex",justifyContent:"space-between",gap:16,alignItems:"center",flexWrap:"wrap"}}><div><div style={{fontSize:12,color:"#667085",fontWeight:700,letterSpacing:".08em"}}>SIGNED IN</div><h2 style={{fontSize:22,margin:"6px 0"}}>{user.name}</h2><p style={{margin:0,color:"#475467"}}>{user.email}</p></div><button onClick={()=>signOut(auth)} style={secondary}>Sign out</button></div>:<div style={{display:"flex",justifyContent:"space-between",gap:16,alignItems:"center",flexWrap:"wrap"}}><div><h2 style={{fontSize:21,margin:"0 0 6px"}}>Access your account</h2><p style={{margin:0,color:"#475467",lineHeight:1.5}}>Sign in with Google to view enquiries submitted using your account.</p></div><button onClick={connect} disabled={busy} style={primary}>{busy?"Connecting…":"Sign in with Google"}</button></div>}
-    {error&&<p role="alert" style={{color:"#b42318",marginBottom:0}}>{error}</p>}
+ async function connect(){setBusy(true);setError("");try{await signInCitizenWithGoogle();}catch(e){setError(e instanceof Error?e.message:"Sign-in could not be completed.");}finally{setBusy(false);}}
+ const navItems:Array<{id:AccountSection;label:string}>=[{id:"overview",label:"Overview"},{id:"services",label:"My services"},{id:"activity",label:"Activity"},{id:"profile",label:"Profile"}];
+ const serviceCards=[{title:topics[0],description:"Omang, birth, marriage and death records.",mark:"01"},{title:topics[1],description:"Jobseeker support, workplace matters and employers.",mark:"02"},{title:topics[2],description:"Passports, permits and immigration guidance.",mark:"03"},{title:topics[3],description:"Citizenship information and assistance.",mark:"04"}];
+
+ return <main className="citizen-account-shell"><div className="ca-frame">
+  <div className="ca-topline"><Link href="/" className="ca-back">← Ministry of Labour and Home Affairs</Link><span className="ca-topline-label">CITIZEN ACCOUNT</span></div>
+  <header className="ca-hero"><div className="ca-hero-copy"><div className="ca-eyebrow">MINISTRY OF LABOUR AND HOME AFFAIRS · BOTSWANA</div><h1>{section==="overview"?(user?"Dumela, "+user.name.split(" ")[0]+".":"Your Ministry account."):section==="services"?"Your services.":section==="activity"?"Your activity.":"Your profile."}</h1><p>{section==="overview"?"A personal place to continue your Ministry enquiries, keep useful services close and find your next step.":section==="services"?"Browse Ministry services, save the ones you use and start an enquiry when you need help.":section==="activity"?"See the enquiries connected to your account and drafts saved on this device.":"Your signed-in account details and the information used to contact you."}</p></div><div className="ca-hero-mark" aria-hidden="true"><span>BW</span><i/><i/><i/></div></header>
+  <nav className="ca-nav" aria-label="Citizen account sections">{navItems.map(item=><button key={item.id} type="button" className={section===item.id?"is-active":""} aria-current={section===item.id?"page":undefined} onClick={()=>{setSection(item.id);setSelectedServiceId(null);}}>{item.label}</button>)}</nav>
+  {error&&<p className="ca-alert" role="alert">{error}</p>}
+
+  {section==="overview"&&<>
+   <section className="ca-welcome-row"><div><span className="ca-eyebrow">YOUR MINISTRY AT A GLANCE</span><h2>{user?"Welcome back.":"One place for your Ministry journey."}</h2><p>{user?"Pick up where you left off or find a service for something new.":"Explore services without signing in. Sign in when you want to access enquiries linked to your account."}</p></div>{!user&&<button type="button" style={primary} onClick={connect} disabled={busy}>{busy?"Connecting…":"Sign in with Google"}</button>}</section>
+   <div className="ca-stat-grid" aria-label="Account summary">
+    <button type="button" className="ca-stat" onClick={()=>setSection("activity")}><span>MINISTRY ENQUIRIES</span><strong>{user?requests.length:"—"}</strong><small>{user?"Connected to your account":"Sign in to view"}</small></button>
+    <button type="button" className="ca-stat" onClick={()=>setSection("activity")}><span>SAVED DRAFTS</span><strong>{draftIds.length}</strong><small>Saved on this device</small></button>
+    <button type="button" className="ca-stat" onClick={()=>setSection("services")}><span>SAVED SERVICES</span><strong>{savedServices.length}</strong><small>Kept for quick access</small></button>
+   </div>
+   <div className="ca-overview-grid">
+    <section className="ca-panel ca-continue"><div className="ca-panel-heading"><div><span className="ca-eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Continue your journey</h2></div><span className="ca-panel-icon">↗</span></div>
+     {draftIds.length&&ministryServices.find(service=>service.id===draftIds[draftIds.length-1])?<div className="ca-resume-card"><div><span className="ca-status ca-status-draft">DRAFT · THIS DEVICE</span><h3>{ministryServices.find(service=>service.id===draftIds[draftIds.length-1])?.name}</h3><p>Your enquiry details are saved here. Continue editing or review them before the next step.</p></div><button type="button" style={primary} onClick={()=>openDraft(draftIds[draftIds.length-1])}>Continue draft →</button></div>
+      :latestRequest?<div className="ca-resume-card"><div><span className="ca-status">LATEST ENQUIRY</span><h3>{latestRequest.serviceName}</h3><p>Reference {latestRequest.id} · {latestRequest.status}</p></div><button type="button" style={secondary} onClick={()=>setSection("activity")}>View activity →</button></div>
+      :<div className="ca-empty"><strong>{user?"Your Ministry journey starts here.":"Find the right service to get started."}</strong><p>{user?"When you prepare an enquiry, its draft will be available here. Submitted enquiries linked to your account will appear in Activity.":"Choose a service area, understand the guidance and prepare an enquiry. You can browse before signing in."}</p><button type="button" style={primary} onClick={()=>openServiceDirectory()}>Browse Ministry services →</button></div>}
+    </section>
+    <section className="ca-panel ca-shortcuts"><span className="ca-eyebrow">QUICK ACCESS</span><h2>Go straight to</h2>
+     <button type="button" onClick={()=>openServiceDirectory()}><span className="ca-shortcut-icon">⌕</span><span><strong>Browse services</strong><small>Find guidance and start an enquiry</small></span><b>→</b></button>
+     <button type="button" onClick={()=>setSection("activity")}><span className="ca-shortcut-icon">▤</span><span><strong>My enquiries</strong><small>View submitted requests and drafts</small></span><b>→</b></button>
+     <button type="button" onClick={()=>setSection("services")}><span className="ca-shortcut-icon">☆</span><span><strong>Saved services</strong><small>{savedServices.length?savedServices.length+" saved":"Keep useful services close"}</small></span><b>→</b></button>
+     <button type="button" onClick={()=>setSection("profile")}><span className="ca-shortcut-icon">◎</span><span><strong>Profile</strong><small>View your account details</small></span><b>→</b></button>
+    </section>
+   </div>
+   <section className="ca-panel ca-topic-panel"><div className="ca-panel-heading"><div><span className="ca-eyebrow">MINISTRY SERVICES</span><h2>What do you need help with?</h2><p>Start with the situation that best describes what you need.</p></div><button type="button" className="ca-text-link" onClick={()=>openServiceDirectory()}>All services →</button></div>
+    <div className="ca-topic-grid">{serviceCards.map(card=><button type="button" key={card.title} onClick={()=>openServiceDirectory(card.title)}><span>{card.mark}</span><strong>{card.title}</strong><small>{card.description}</small><b>Explore →</b></button>)}</div>
    </section>
-   <section style={{background:"#fff",border:"1px solid #d0d5dd",borderRadius:16,padding:22,marginBottom:18}}>
-    <div style={{fontSize:12,fontWeight:700,letterSpacing:".1em",color:"#667085"}}>MINISTRY SERVICES</div><h2 style={{fontSize:23,margin:"8px 0 16px"}}>What do you need help with?</h2>
-    <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:18}}>{topics.map(item=><button key={item} onClick={()=>{setTopic(item);setSelectedServiceId(null);setEnquiryStage("editing");setServiceQuery("");}} aria-pressed={topic===item} style={{...secondary,background:topic===item?"#111827":"#fff",color:topic===item?"#fff":"#111827",borderColor:topic===item?"#111827":"#d0d5dd"}}>{item}</button>)}</div>
-    <p style={{color:"#475467",lineHeight:1.6,margin:"0 0 16px"}}>Selected service area: <strong style={{color:"#111827"}}>{topic}</strong></p>
-    <label style={{display:"grid",gap:7,fontWeight:700,fontSize:14,marginBottom:16}}>Search Ministry services<input type="search" value={serviceQuery} onChange={event=>setServiceQuery(event.target.value)} placeholder="e.g. passport, birth, wages" style={{width:"100%",boxSizing:"border-box",padding:"12px 14px",border:"1px solid #d0d5dd",borderRadius:10,fontSize:16,fontWeight:400}} /></label>
-    {selectedService?<article style={{border:"1px solid #d0d5dd",borderRadius:12,padding:16,background:"#f9fafb"}}><button type="button" onClick={()=>{setSelectedServiceId(null);setEnquiryStage("editing");}} style={{...secondary,marginBottom:12}}>← Back to {topic}</button><div style={{fontSize:12,fontWeight:700,color:"#667085"}}>{selectedService.industry}</div><h3 style={{fontSize:20,margin:"6px 0 10px"}}>{selectedService.name}</h3><p style={{color:"#475467",lineHeight:1.6,margin:"0 0 16px"}}>{selectedService.description}</p><section aria-label="Current enquiry" style={{borderTop:"1px solid #d0d5dd",paddingTop:16}}><div style={{fontSize:12,fontWeight:700,letterSpacing:".08em",color:"#475467"}}>CURRENT ENQUIRY</div><h4 style={{fontSize:18,margin:"6px 0 12px"}}>{selectedService.name}</h4>{enquiryStage!=="editing"?<div><p style={{lineHeight:1.6}}><strong>Full name:</strong> {currentDraft.fullName}</p><p style={{lineHeight:1.6}}><strong>Email:</strong> {currentDraft.email}</p><p style={{lineHeight:1.6}}><strong>Phone:</strong> {currentDraft.phone||"Not provided"}</p><p style={{lineHeight:1.6}}><strong>Preferred language:</strong> {currentDraft.preferredLanguage==="tn"?"Setswana":"English"}</p><p style={{lineHeight:1.6,whiteSpace:"pre-wrap"}}><strong>Enquiry details:</strong> {currentDraft.message}</p><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:16}}><button type="button" style={secondary} onClick={()=>setEnquiryStage("editing")}>Edit details</button>{enquiryStage==="review"?<button type="button" style={primary} disabled={!currentDraft.fullName.trim()||!currentDraft.email.trim()||!currentDraft.message.trim()} onClick={()=>setEnquiryStage("ready")}>Continue →</button>:<button type="button" style={primary} onClick={()=>setEnquiryStage("review")}>Back to review</button>}</div><p style={{fontSize:13,color:"#475467",lineHeight:1.5,marginBottom:0}}>{enquiryStage==="ready"?"Your enquiry details are reviewed and ready to carry into the next step. Sign-in, secure submission and acknowledgement are not connected yet.":"Your draft is saved on this device. Submission and acknowledgement will be added in the next step."}</p></div>:<form onSubmit={event=>{event.preventDefault();setEnquiryStage("review");}} style={{display:"grid",gap:12}}><label style={{display:"grid",gap:6,fontSize:14,fontWeight:700}}>Full name<input required maxLength={100} value={currentDraft.fullName} onChange={event=>updateCurrentDraft("fullName",event.target.value)} autoComplete="name" style={{padding:"11px 12px",border:"1px solid #d0d5dd",borderRadius:9,fontSize:16,fontWeight:400}} /></label><label style={{display:"grid",gap:6,fontSize:14,fontWeight:700}}>Email address<input type="email" required maxLength={254} value={currentDraft.email} onChange={event=>updateCurrentDraft("email",event.target.value)} autoComplete="email" style={{padding:"11px 12px",border:"1px solid #d0d5dd",borderRadius:9,fontSize:16,fontWeight:400}} /></label><label style={{display:"grid",gap:6,fontSize:14,fontWeight:700}}>Phone number (optional)<input type="tel" maxLength={40} value={currentDraft.phone} onChange={event=>updateCurrentDraft("phone",event.target.value)} autoComplete="tel" style={{padding:"11px 12px",border:"1px solid #d0d5dd",borderRadius:9,fontSize:16,fontWeight:400}} /></label><label style={{display:"grid",gap:6,fontSize:14,fontWeight:700}}>Preferred language<select value={currentDraft.preferredLanguage} onChange={event=>updateCurrentDraft("preferredLanguage",event.target.value as "en"|"tn")} style={{padding:"11px 12px",border:"1px solid #d0d5dd",borderRadius:9,fontSize:16,fontWeight:400}}><option value="en">English</option><option value="tn">Setswana</option></select></label><label style={{display:"grid",gap:6,fontSize:14,fontWeight:700}}>What do you need help with?<textarea required maxLength={4000} rows={5} value={currentDraft.message} onChange={event=>updateCurrentDraft("message",event.target.value)} placeholder="Describe your enquiry. Please avoid sharing unnecessary sensitive information." style={{padding:"11px 12px",border:"1px solid #d0d5dd",borderRadius:9,fontSize:16,fontWeight:400,resize:"vertical"}} /></label><div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",flexWrap:"wrap"}}><span style={{fontSize:13,color:"#475467"}}>Draft saves automatically on this device.</span><button type="submit" style={primary}>Review enquiry →</button></div></form>}</section></article>
-    :visibleServices.length?<div style={{display:"grid",gap:10}}>{visibleServices.map(service=><article key={service.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:14,flexWrap:"wrap",border:"1px solid #e4e7ec",borderRadius:12,padding:14}}><div style={{minWidth:0,flex:"1 1 220px"}}><div style={{fontSize:12,color:"#667085",fontWeight:700}}>{service.industry}</div><h3 style={{fontSize:17,margin:"5px 0"}}>{service.name}</h3><p style={{fontSize:14,color:"#475467",lineHeight:1.5,margin:0}}>{service.description}</p></div><button type="button" onClick={()=>setSelectedServiceId(service.id)} style={primary}>View service →</button></article>)}</div>
-    :<div role="status" style={{border:"1px solid #e4e7ec",borderRadius:12,padding:16}}><strong>No matching services found.</strong><p style={{color:"#475467",margin:"8px 0"}}>Try another search or choose a different topic.</p><button type="button" onClick={()=>setServiceQuery("")} style={secondary}>Clear search</button></div>}
-   </section>
-   <section style={{background:"#fff",border:"1px solid #d0d5dd",borderRadius:16,padding:22}}>
-    <div style={{fontSize:12,fontWeight:700,letterSpacing:".1em",color:"#667085"}}>YOUR ACCOUNT</div><h2 style={{fontSize:23,margin:"8px 0 16px"}}>Your enquiries</h2>
-    {!user?<p style={{color:"#475467",lineHeight:1.6}}>Sign in to securely retrieve enquiries linked to your Google account.</p>:requests.length?<div style={{display:"grid",gap:12}}>{requests.map(request=><article key={request.id} style={{border:"1px solid #e4e7ec",borderRadius:12,padding:16}}><div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><strong>{request.serviceName}</strong><span style={{fontSize:13,color:"#475467"}}>{request.status}</span></div><p style={{color:"#475467",margin:"8px 0"}}>{request.message}</p><small style={{color:"#667085"}}>Reference: {request.id}</small></article>)}</div>:<p style={{color:"#475467",lineHeight:1.6}}>No enquiries are linked to this account yet. When you submit a Ministry enquiry while signed in, it will appear here.</p>}
-   </section>
-   <p style={{fontSize:12,color:"#667085",lineHeight:1.6,marginTop:20}}>A Google account confirms sign-in, not legal identity or eligibility. Official applications and decisions remain with the responsible authorities.</p>
-  </div>
- </main>;
+   {!user&&<p className="ca-signin-note">Signing in with Google lets you retrieve enquiries submitted using that account. It does not prove legal identity or eligibility.</p>}
+  </>}
+
+  {section==="services"&&<section className="ca-panel ca-directory">
+   <div className="ca-panel-heading"><div><span className="ca-eyebrow">MINISTRY SERVICE DIRECTORY</span><h2>{savedServices.length?"Your services and more.":"Find a Ministry service."}</h2><p>Browse the active Ministry service guide. Save useful services to return to them quickly.</p></div></div>
+   {savedServices.length>0&&<div className="ca-saved-strip"><strong>Saved by you</strong><div>{savedServices.map(service=><button type="button" key={service.id} onClick={()=>openDraft(service.id)}>{service.name} →</button>)}</div></div>}
+   <div className="ca-topic-tabs" aria-label="Service categories">{topics.map(item=><button key={item} type="button" onClick={()=>{setTopic(item);setSelectedServiceId(null);setEnquiryStage("editing");setServiceQuery("");}} aria-pressed={topic===item}>{item}</button>)}</div>
+   <label className="ca-search">Search Ministry services<input type="search" value={serviceQuery} onChange={event=>setServiceQuery(event.target.value)} placeholder="Try Omang, passport, birth, wages…" /></label>
+   {selectedService?<article className="ca-service-detail"><button type="button" className="ca-back-button" onClick={()=>{setSelectedServiceId(null);setEnquiryStage("editing");}}>← Back to {topic}</button>
+    <div className="ca-service-detail-head"><div><span className="ca-eyebrow">{selectedService.industry}</span><h2>{selectedService.name}</h2></div><button type="button" style={secondary} onClick={()=>toggleSavedService(selectedService.id)}>{savedServiceIds.includes(selectedService.id)?"★ Saved":"☆ Save service"}</button></div>
+    <p className="ca-service-description">{selectedService.description}</p><div className="ca-guidance-note"><strong>Before you continue</strong><p>This is Ministry service guidance and enquiry support. Check the responsible office for official requirements, fees and application decisions.</p></div>
+    <section className="ca-enquiry" aria-label="Current enquiry"><div className="ca-enquiry-heading"><span className="ca-eyebrow">CURRENT ENQUIRY · STEP 1 OF 3</span><h3>Tell us what you need help with</h3><p>Your draft is saved on this device as you work.</p></div>
+     {enquiryStage!=="editing"?<div className="ca-review"><div className="ca-review-row"><span>Full name</span><strong>{currentDraft.fullName}</strong></div><div className="ca-review-row"><span>Email</span><strong>{currentDraft.email}</strong></div><div className="ca-review-row"><span>Phone</span><strong>{currentDraft.phone||"Not provided"}</strong></div><div className="ca-review-row"><span>Preferred language</span><strong>{currentDraft.preferredLanguage==="tn"?"Setswana":"English"}</strong></div><div className="ca-review-message"><span>Enquiry details</span><p>{currentDraft.message}</p></div>
+      <div className="ca-form-actions"><button type="button" style={secondary} onClick={()=>setEnquiryStage("editing")}>Edit details</button>{enquiryStage==="review"?<button type="button" style={primary} disabled={!currentDraft.fullName.trim()||!currentDraft.email.trim()||!currentDraft.message.trim()} onClick={()=>setEnquiryStage("ready")}>Continue →</button>:<button type="button" style={primary} onClick={()=>setEnquiryStage("review")}>Back to review</button>}</div>
+      <p className="ca-form-note">{enquiryStage==="ready"?"Your details are reviewed and ready for the next step. This does not submit an enquiry or create a Ministry reference.":"Review your details before continuing. Submission and acknowledgement are not connected in this step."}</p></div>
+     :<form onSubmit={event=>{event.preventDefault();setEnquiryStage("review");}} className="ca-form">
+      <label>Full name<input required maxLength={100} value={currentDraft.fullName} onChange={event=>updateCurrentDraft("fullName",event.target.value)} autoComplete="name" /></label>
+      <label>Email address<input type="email" required maxLength={254} value={currentDraft.email} onChange={event=>updateCurrentDraft("email",event.target.value)} autoComplete="email" /></label>
+      <label>Phone number <span>(optional)</span><input type="tel" maxLength={40} value={currentDraft.phone} onChange={event=>updateCurrentDraft("phone",event.target.value)} autoComplete="tel" /></label>
+      <label>Preferred language<select value={currentDraft.preferredLanguage} onChange={event=>updateCurrentDraft("preferredLanguage",event.target.value as "en"|"tn")}><option value="en">English</option><option value="tn">Setswana</option></select></label>
+      <label className="ca-message-field">What do you need help with?<textarea required maxLength={4000} rows={5} value={currentDraft.message} onChange={event=>updateCurrentDraft("message",event.target.value)} placeholder="Describe your enquiry. Please avoid sharing unnecessary sensitive information." /></label>
+      <div className="ca-form-actions"><span>Draft saves automatically on this device.</span><button type="submit" style={primary}>Review enquiry →</button></div>
+     </form>}
+    </section></article>
+   :visibleServices.length?<div className="ca-service-list">{visibleServices.map(service=><article key={service.id}><div><span className="ca-eyebrow">{service.industry}</span><h3>{service.name}</h3><p>{service.description}</p></div><div className="ca-service-actions"><button type="button" className="ca-save-button" onClick={()=>toggleSavedService(service.id)} aria-pressed={savedServiceIds.includes(service.id)}>{savedServiceIds.includes(service.id)?"★ Saved":"☆ Save"}</button><button type="button" style={primary} onClick={()=>{setSelectedServiceId(service.id);setEnquiryStage("editing");}}>View service →</button></div></article>)}</div>
+   :<div className="ca-empty"><strong>No matching services found.</strong><p>Try another search or choose a different topic.</p><button type="button" style={secondary} onClick={()=>setServiceQuery("")}>Clear search</button></div>}
+  </section>}
+
+  {section==="activity"&&<section className="ca-panel ca-activity"><div className="ca-panel-heading"><div><span className="ca-eyebrow">YOUR MINISTRY RECORD</span><h2>Enquiries and drafts</h2><p>Submitted enquiries are retrieved from your signed-in account. Drafts remain on this device until submission is connected.</p></div></div>
+   {!user?<div className="ca-empty"><strong>Sign in to view your Ministry enquiries.</strong><p>Use the Google account you used when submitting an enquiry. Drafts saved on this device remain available below.</p><button type="button" style={primary} onClick={connect} disabled={busy}>{busy?"Connecting…":"Sign in with Google"}</button></div>
+   :requests.length?<div className="ca-request-list">{requests.map(request=><article key={request.id}><div className="ca-request-top"><div><span className="ca-eyebrow">SUBMITTED ENQUIRY</span><h3>{request.serviceName}</h3></div><span className="ca-status">{request.status}</span></div><p>{request.message}</p><small>Reference: {request.id} · {new Date(request.createdAt).toLocaleDateString()}</small></article>)}</div>
+   :<div className="ca-empty"><strong>No submitted enquiries are linked to this account yet.</strong><p>When an enquiry is submitted while signed in, it will appear here.</p><button type="button" style={primary} onClick={()=>openServiceDirectory()}>Browse services →</button></div>}
+   <div className="ca-drafts-block"><div className="ca-panel-heading"><div><span className="ca-eyebrow">SAVED ON THIS DEVICE</span><h3>Your enquiry drafts</h3></div><span className="ca-count">{draftIds.length}</span></div>
+    {draftIds.length?draftIds.map(id=>{const service=ministryServices.find(item=>item.id===id);const draft=enquiryDrafts[id];return <article className="ca-draft-row" key={id}><div><strong>{service?.name||"Ministry enquiry"}</strong><p>{draft.message?draft.message.slice(0,130)+(draft.message.length>130?"…":""):"Details started · not submitted"}</p><small>Not submitted · saved in this browser</small></div><button type="button" style={secondary} onClick={()=>openDraft(id)}>Continue →</button></article>;})
+    :<p className="ca-muted">No enquiry drafts saved on this device.</p>}
+   </div>
+  </section>}
+
+  {section==="profile"&&<section className="ca-panel ca-profile"><span className="ca-eyebrow">ACCOUNT PROFILE</span><h2>Your account details</h2>
+   {!authReady?<p className="ca-muted">Checking your sign-in…</p>:user?<><div className="ca-profile-card"><span className="ca-avatar">{user.name.slice(0,1).toUpperCase()}</span><div><strong>{user.name}</strong><span>{user.email}</span><small>Signed in with Google</small></div></div><div className="ca-profile-note"><strong>About this account</strong><p>Your Google account provides access to enquiries linked to this sign-in. It does not verify legal identity, citizenship, eligibility or an official Ministry record.</p></div><button type="button" style={secondary} onClick={()=>signOut(auth)}>Sign out</button></>:<div className="ca-empty"><strong>Sign in to access your account.</strong><p>Your profile details are shown here after Google sign-in. You can still browse public Ministry services without an account.</p><button type="button" style={primary} onClick={connect} disabled={busy}>{busy?"Connecting…":"Sign in with Google"}</button></div>}
+  </section>}
+
+  <footer className="ca-footer"><span>MINISTRY OF LABOUR AND HOME AFFAIRS · BOTSWANA</span><p>Google sign-in confirms access to this account; it is not proof of legal identity or eligibility. Official applications and decisions remain with the responsible authorities.</p><Link href="/">Return to Ministry OS →</Link></footer>
+ </div></main>;
 }
