@@ -9,7 +9,7 @@ type Service={id:string;name:string;industry:string;description:string;active:bo
 type Enquiry={id:string;citizenId:string;serviceName:string;serviceId:string;fullName:string;email?:string;phone?:string;message:string;status:string;createdAt:string;staffResponse?:string;withdrawalRequested?:boolean;withdrawalMessage?:string};
 const emptyService={name:"",industry:"Identity & Civil Registration",description:"",active:true};
 const topics=["Identity & Civil Registration","Employment Services","Labour & Workplace","Immigration & Citizenship","Societies & Organisations","Libraries & Archives","Public Information & Assistance"];
-const statuses=[{value:"submitted",label:"Received"},{value:"in_review",label:"Reviewing"},{value:"accepted",label:"Accepted"},{value:"closed",label:"Closed"},{value:"withdrawal_requested",label:"Withdrawal requested"}];
+const statuses=[{value:"submitted",label:"Received"},{value:"in_review",label:"Reviewing"},{value:"accepted",label:"Accepted"},{value:"closed",label:"Closed"}];
 const label=(v:string)=>statuses.find(x=>x.value===v)?.label||v.replaceAll("_"," ");
 export default function MinistryBriefcase(){
  const[section,setSection]=useState<Section>("overview"),[services,setServices]=useState<Service[]>([]),[enquiries,setEnquiries]=useState<Enquiry[]>([]),[responses,setResponses]=useState<Record<string,string>>({});
