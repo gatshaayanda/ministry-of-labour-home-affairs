@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
-import { loadMyMinistryRequests, loadPendingMinistryCitizenRequests, queueMinistryCitizenRequest, signInCitizenWithGoogle, syncMinistryCitizenOutbox, type MinistryCloudRequest } from "@/lib/ministry-citizen-cloud";
+import { loadMyMinistryRequests, loadPendingMinistryCitizenRequests, discardPendingMinistryCitizenRequest, queueMinistryCitizenRequest, signInCitizenWithGoogle, syncMinistryCitizenOutbox, type MinistryCloudRequest } from "@/lib/ministry-citizen-cloud";
 import MINISTRY_PRESET from "@/lib/ministry-preset";
 
 const topics = ["Identity & life events", "Work & employment", "Immigration & permits", "Citizenship"];
@@ -37,6 +37,18 @@ export default function CitizenAccountPage() {
  function openServiceDirectory(nextTopic?:string){if(nextTopic&&topics.includes(nextTopic))setTopic(nextTopic);setSelectedServiceId(null);setEnquiryStage("editing");setSection("services");}
  function openDraft(serviceId:string){const service=ministryServices.find(item=>item.id===serviceId);if(!service)return;setTopic(service.industry==="Employment Services"||service.industry==="Labour & Workplace"?topics[1]:service.industry==="Immigration & Citizenship"?(service.id==="imm-citizenship"?topics[3]:topics[2]):topics[0]);setSelectedServiceId(serviceId);setEnquiryStage("editing");setSection("services");}
  function toggleSavedService(serviceId:string){setSavedServiceIds(current=>current.includes(serviceId)?current.filter(id=>id!==serviceId):[...current,serviceId]);}
+ function clearDraft(serviceId:string){
+  const service=ministryServices.find(item=>item.id===serviceId);
+  if(!window.confirm("Clear this saved "+(service?.name||"Ministry")+" draft from this device? This cannot be undone."))return;
+  setEnquiryDrafts(current=>{const next={...current};delete next[serviceId];return next;});
+  if(selectedServiceId===serviceId){setSelectedServiceId(null);setEnquiryStage("editing");}
+ }
+ function discardPending(id:string){
+  if(!window.confirm("Remove this enquiry from the local waiting list? It has not been submitted to the Ministry."))return;
+  discardPendingMinistryCitizenRequest(id);
+  setPendingRequests(loadPendingMinistryCitizenRequests());
+  if(submittedReference===id){setSubmittedReference("");setEnquiryStage("editing");}
+ }
  useEffect(()=>{try{window.localStorage.setItem(CITIZEN_DRAFTS_KEY,JSON.stringify(enquiryDrafts));}catch{}},[enquiryDrafts]);
  useEffect(()=>{try{window.localStorage.setItem(CITIZEN_SAVED_SERVICES_KEY,JSON.stringify(savedServiceIds));}catch{}},[savedServiceIds]);
  const topicIndustries:Record<string,string[]>={"Identity & life events":["Identity & Civil Registration"],"Work & employment":["Employment Services","Labour & Workplace"],"Immigration & permits":["Immigration & Citizenship"],"Citizenship":["Immigration & Citizenship"]};
@@ -166,9 +178,9 @@ export default function CitizenAccountPage() {
    {!user?<div className="ca-empty"><strong>Sign in to view your Ministry enquiries.</strong><p>Use the Google account you used when submitting an enquiry. Drafts saved on this device remain available below.</p><button type="button" style={primary} onClick={connect} disabled={busy}>{busy?"Connecting…":"Sign in with Google"}</button></div>
    :requests.length?<div className="ca-request-list">{requests.map(request=><article key={request.id}><div className="ca-request-top"><div><span className="ca-eyebrow">SUBMITTED ENQUIRY</span><h3>{request.serviceName}</h3></div><span className="ca-status">{request.status}</span></div><p>{request.message}</p><small>Reference: {request.id} · {new Date(request.createdAt).toLocaleDateString()}</small></article>)}</div>
    :<div className="ca-empty"><strong>No submitted enquiries are linked to this account yet.</strong><p>When an enquiry is submitted while signed in, it will appear here. Locally saved requests are shown separately below until cloud synchronisation succeeds.</p><button type="button" style={primary} onClick={()=>openServiceDirectory()}>Browse services →</button></div>}
-   {user&&pendingRequests.length>0&&<div className="ca-pending-block"><div className="ca-panel-heading"><div><span className="ca-eyebrow">SAVED LOCALLY · NOT SUBMITTED</span><h3>Waiting to synchronise</h3><p>These enquiries are saved on this device. They are not yet in the Ministry service system.</p></div></div>{pendingRequests.map(item=><article className="ca-pending-row" key={item.id}><div><strong>{item.serviceName}</strong><p>{item.message.slice(0,130)}{item.message.length>130?"…":""}</p><small>Local reference: {item.id} · Not yet submitted</small></div><button type="button" style={secondary} onClick={()=>void retryCitizenOutbox()}>Retry</button></article>)}</div>}
+   {user&&pendingRequests.length>0&&<div className="ca-pending-block"><div className="ca-panel-heading"><div><span className="ca-eyebrow">SAVED LOCALLY · NOT SUBMITTED</span><h3>Waiting to synchronise</h3><p>These enquiries are saved on this device. They are not yet in the Ministry service system.</p></div></div>{pendingRequests.map(item=><article className="ca-pending-row" key={item.id}><div><strong>{item.serviceName}</strong><p>{item.message.slice(0,130)}{item.message.length>130?"…":""}</p><small>Local reference: {item.id} · Not yet submitted</small></div><div className="ca-row-actions"><button type="button" style={secondary} onClick={()=>void retryCitizenOutbox()}>Retry</button><button type="button" className="ca-danger-button" onClick={()=>discardPending(item.id)}>Clear local copy</button></div></article>)}</div>}
    <div className="ca-drafts-block"><div className="ca-panel-heading"><div><span className="ca-eyebrow">SAVED ON THIS DEVICE</span><h3>Your enquiry drafts</h3></div><span className="ca-count">{draftIds.length}</span></div>
-    {draftIds.length?draftIds.map(id=>{const service=ministryServices.find(item=>item.id===id);const draft=enquiryDrafts[id];return <article className="ca-draft-row" key={id}><div><strong>{service?.name||"Ministry enquiry"}</strong><p>{draft.message?draft.message.slice(0,130)+(draft.message.length>130?"…":""):"Details started · not submitted"}</p><small>Not submitted · saved in this browser</small></div><button type="button" style={secondary} onClick={()=>openDraft(id)}>Continue →</button></article>;})
+    {draftIds.length?draftIds.map(id=>{const service=ministryServices.find(item=>item.id===id);const draft=enquiryDrafts[id];return <article className="ca-draft-row" key={id}><div><strong>{service?.name||"Ministry enquiry"}</strong><p>{draft.message?draft.message.slice(0,130)+(draft.message.length>130?"…":""):"Details started · not submitted"}</p><small>Not submitted · saved in this browser</small></div><div className="ca-row-actions"><button type="button" style={secondary} onClick={()=>openDraft(id)}>Continue →</button><button type="button" className="ca-danger-button" onClick={()=>clearDraft(id)}>Clear draft</button></div></article>;})
     :<p className="ca-muted">No enquiry drafts saved on this device.</p>}
    </div>
   </section>}
