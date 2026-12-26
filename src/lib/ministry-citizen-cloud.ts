@@ -48,24 +48,30 @@ export async function saveMinistryCitizenRequest(input: MinistryRequestInput): P
   if (!user || user.isAnonymous) throw new Error("Sign in with Google before submitting your Ministry enquiry.");
   const now = new Date().toISOString();
   const profileRef = doc(db, "citizens", user.uid);
-  const existingProfile = await getDoc(profileRef);
+  let existingProfile;
+  try { existingProfile = await getDoc(profileRef); }
+  catch (error) { throw describeFirestoreFailure("citizen profile read", error); }
   const existingProfileData = existingProfile.data();
   const existingCreatedAt = typeof existingProfileData?.createdAt === "string"
     ? existingProfileData.createdAt as string
     : now;
 
-  await setDoc(profileRef, {
-    uid: user.uid,
-    displayName: input.fullName.slice(0, 100),
-    email: input.email.slice(0, 254),
-    phone: input.phone.slice(0, 40),
-    preferredLanguage: input.preferredLanguage,
-    createdAt: existingCreatedAt,
-    updatedAt: now,
-  }, { merge: true });
+  try {
+    await setDoc(profileRef, {
+      uid: user.uid,
+      displayName: input.fullName.slice(0, 100),
+      email: input.email.slice(0, 254),
+      phone: input.phone.slice(0, 40),
+      preferredLanguage: input.preferredLanguage,
+      createdAt: existingCreatedAt,
+      updatedAt: now,
+    }, { merge: true });
+  } catch (error) { throw describeFirestoreFailure("citizen profile write", error); }
 
   const requestRef = doc(db, "serviceRequests", input.id);
-  const existingRequest = await getDoc(requestRef);
+  let existingRequest;
+  try { existingRequest = await getDoc(requestRef); }
+  catch (error) { throw describeFirestoreFailure("service request read", error); }
   const existingRequestData = existingRequest.data();
   if (existingRequest.exists() && existingRequestData?.citizenId === user.uid) return { uid: user.uid };
 
@@ -83,7 +89,8 @@ export async function saveMinistryCitizenRequest(input: MinistryRequestInput): P
     updatedAt: now,
     channel: "web",
   };
-  await setDoc(requestRef, request);
+  try { await setDoc(requestRef, request); }
+  catch (error) { throw describeFirestoreFailure("service request write", error); }
   return { uid: user.uid };
 }
 
@@ -111,21 +118,27 @@ export function syncMinistryCitizenOutbox(): Promise<{ synced: number; remaining
     if (!currentUser || currentUser.isAnonymous) return { synced: 0, remaining: readOutbox().length, error: "sign-in-required" };
     const queue = readOutbox();
     let synced = 0;
-    let errorCode: string | undefined;
+    let syncError: string | undefined;
     for (const item of queue) {
       try {
         await saveMinistryCitizenRequest(item);
         removeFromOutbox(item.id);
         synced += 1;
       } catch (error) {
-        errorCode = typeof error === "object" && error && "code" in error ? String(error.code) : "sync-failed";
+        syncError = error instanceof Error ? error.message : String(error);
         // Keep unsent requests locally. A later online event or explicit retry can try again.
         break;
       }
     }
-    return { synced, remaining: readOutbox().length, ...(errorCode ? { error: errorCode } : {}) };
+    return { synced, remaining: readOutbox().length, ...(syncError ? { error: syncError } : {}) };
   })().finally(() => { outboxSyncPromise = null; });
   return outboxSyncPromise;
+}
+
+function describeFirestoreFailure(stage: string, error: unknown): Error {
+  const code = typeof error === "object" && error !== null && "code" in error ? String((error as { code: unknown }).code) : "unknown-error";
+  const message = error instanceof Error ? error.message : String(error);
+  return new Error(`${stage} failed [${code}]: ${message}`);
 }
 
 function readOutbox(): MinistryRequestInput[] {

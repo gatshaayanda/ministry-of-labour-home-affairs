@@ -69,7 +69,7 @@ if (account.includes("saveMinistryCitizenRequest(")) {
   console.error("Citizen Account verification failed: use the local-first outbox, not a blocking direct Firestore write.");
   process.exit(1);
 }
-if (!cloud.includes("OUTBOX_KEY") || !cloud.includes("outboxSyncPromise") || !cloud.includes("export function loadPendingMinistryCitizenRequests()")) {
+if (!cloud.includes("OUTBOX_KEY") || !cloud.includes("outboxSyncPromise") || !cloud.includes("export function loadPendingMinistryCitizenRequests()") || !cloud.includes("describeFirestoreFailure") || !cloud.includes("citizen profile write") || !cloud.includes("service request write")) {
   console.error("Citizen Account verification failed: local request outbox and serial synchronisation must remain available.");
   process.exit(1);
 }
@@ -93,4 +93,5 @@ if (homepage.includes("Preparing your business identity")) {
   console.error("Ministry homepage verification failed: the legacy business identity loading screen must not be rendered.");
   process.exit(1);
 }
-console.log("Citizen Account verified: standalone Overview workspace, saved services, truthful activity, local-first enquiry outbox, cloud acknowledgement, and preserved draft/review journey.");
+if (!page.includes("Synchronisation diagnostic:") || !page.includes("retryCitizenOutbox()")) { console.error("Citizen Account verification failed: sync diagnostics are not surfaced."); process.exit(1); }
+console.log("Citizen Account verified: standalone Overview workspace, saved services, truthful activity, local-first outbox with surfaced Firestore sync diagnostics, cloud acknowledgement, and preserved draft/review journey.");

@@ -59,3 +59,11 @@ The public Ministry homepage remains the service-discovery entry point. The Citi
 - My services is the dedicated catalogue workspace. Keep its active service data, topic mappings, category filters, search, save behavior, service detail and enquiry preparation journey. Catalogue cards should show concise service descriptions; repeated standard guidance disclaimers belong in the service detail context, not appended as visual noise to every directory item.
 - This is a scoped UI refinement of the standalone `/account` route and its account stylesheet/verifier. Preserve homepage routes, cloud data/security, authentication, draft persistence, enquiry steps and PWA foundations.
 - Acceptance: Overview no longer renders public category cards or repeats “What do you need help with?” discovery copy; Overview changes meaningfully based on actual account data; My services retains full catalogue and search/filter/enquiry behavior; narrow mobile and desktop layouts have no overflow. Source verification/build is not visual QA.
+
+
+## Citizen enquiry synchronisation diagnostics (26 December 2026)
+
+- Keep the local-first outbox durable; an enquiry is not submitted until its Firestore write succeeds.
+- If a citizen profile or service request read/write fails, surface the operation stage, Firebase error code and SDK message in the Citizen Account alert for accurate diagnosis.
+- Explicit and online-triggered retries use the same surfaced diagnostic path.
+- Do not weaken access-control rules to mask a sync failure. Compare deployed rules and app Firebase project configuration before security changes.
