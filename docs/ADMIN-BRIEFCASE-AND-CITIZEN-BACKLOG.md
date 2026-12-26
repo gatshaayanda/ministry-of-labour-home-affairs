@@ -79,3 +79,12 @@ At the start of each future session, read this file and `AGENTS.md`. Inspect cur
 ## Staff account provisioning prerequisite
 
 The Briefcase now requires individual Google sign-in and a matching Firestore `admins/{Firebase Auth UID}` document with `role` set to `owner`, `admin` or `staff`. Provision this document out-of-band in the Firebase Console or trusted Admin SDK; client rules intentionally deny self-provisioning. Never reuse the legacy `the-plug-temporary-operations` UID. If the product owner's Google UID is not yet provisioned, staff sign-in will correctly be denied until that one-time setup is completed.
+
+
+## Current implementation findings — do not mark Admin complete yet
+
+- The Briefcase enquiry register now supports Received, Reviewing, Accepted and Closed, plus saving a staff response. A saved response is only stored in Firestore; citizen display and notifications remain deferred.
+- Shared operations-word authentication has been disabled. The gate now requires an individually provisioned Google UID in `admins/{uid}` and explicitly rejects the legacy shared `the-plug-temporary-operations` identity.
+- **Service catalogue integration remains a blocker:** the staff form writes `ministryServices`, while the standalone Citizen Account currently reads its service list from the static `MINISTRY_PRESET`. Therefore staff add/edit/archive is not yet proven to update the citizen-facing catalogue. Resolve this before Admin QA.
+- Firestore rules in the repository still grant request update/delete only to admins. The citizen-owned Received-only delete rule is a deferred C1 task and must be added with the citizen UI after Admin QA, then deployed to Firebase and tested. Do not tell the owner deletion is active yet.
+- As of this handoff, the latest commit's GitHub workflows are queued/in progress and Vercel has not surfaced a deployment for that exact SHA. Do not ask the owner to QA yet.
