@@ -726,3 +726,10 @@ The product owner approved a focused visual refinement of the standalone Citizen
 - Use WCAG 2.2, GOV.UK Design System, USWDS, Digital.gov and Nielsen Norman Group guidance as practical references. Recognition-over-recall, progressive disclosure, cognitive-load reduction, visual hierarchy, Gestalt grouping and Fitts’s law are design lenses—not claims of measured outcomes.
 - Verify the complete citizen task at 320–390px, 390–430px, tablet and desktop widths: sign-in panel, category selection, search/no-results recovery, service detail, draft entry, review/edit/continue, account empty/error/loading and signed-in history. Check keyboard/focus, contrast, touch targets, reduced motion and no overflow.
 - Source guards and build checks are not visual QA. Report browser/device rendering and interactions only when actually tested. Keep this scope to the standalone /account presentation and its account-scoped stylesheet, unless the owner separately approves otherwise.
+
+
+## Citizen Account workspace correction — 26 December 2026
+
+The approved Citizen Account model is now documented in docs/CITIZEN-ACCOUNT-WORKSPACE.md. This document supersedes the 23 December visual-refinement requirement that made the service catalogue the opening view. The standalone /account default must be the personal Overview workspace, with Overview / My services / Activity / Profile navigation. Keep the public homepage as the discovery entry point; Citizen Account is the returning citizen's place to continue.
+
+Preserve Steps 1–3 and the existing Google authentication and cloud enquiry-history loader. The directory remains accessible under My services, sourced from the active Ministry preset catalogue. Local drafts and locally saved services must be labelled as such; only cloud records returned for the signed-in user count as submitted enquiries. Do not invent appointment, notification, queue, status or identity-verification data. Follow docs/CITIZEN-ACCOUNT-WORKSPACE.md for the detailed data rules, interaction contract and acceptance criteria.
