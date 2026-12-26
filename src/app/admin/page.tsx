@@ -1,3 +1,3 @@
 import AdminGate from "@/app/admin/admin-gate";
-import PlugAdminDashboard from "@/components/PlugAdminDashboard";
-export default function AdminPage(){return <AdminGate><PlugAdminDashboard/></AdminGate>}
+import MinistryBriefcase from "@/app/admin/MinistryBriefcase";
+export default function AdminPage(){return <AdminGate><MinistryBriefcase/></AdminGate>}
