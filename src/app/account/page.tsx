@@ -1,10 +1,10 @@
 "use client";
-import "./citizen-account.css";
+import "../citizen-account.css";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
-import { loadMyMinistryRequests, saveMinistryCitizenRequest, signInCitizenWithGoogle, type MinistryCloudRequest } from "@/lib/ministry-citizen-cloud";
+import { loadMyMinistryRequests, loadPendingMinistryCitizenRequests, queueMinistryCitizenRequest, signInCitizenWithGoogle, syncMinistryCitizenOutbox, type MinistryCloudRequest } from "@/lib/ministry-citizen-cloud";
 import MINISTRY_PRESET from "@/lib/ministry-preset";
 
 const topics = ["Identity & life events", "Work & employment", "Immigration & permits", "Citizenship"];
@@ -20,6 +20,7 @@ export default function CitizenAccountPage() {
  const [user,setUser]=useState<{name:string;email:string}|null>(null);
  const [authReady,setAuthReady]=useState(false);
  const [requests,setRequests]=useState<Array<MinistryCloudRequest & {id:string}>>([]);
+ const [pendingRequests,setPendingRequests]=useState<Array<{id:string;serviceName:string;createdAt:string;message:string}>>([]);
  const [busy,setBusy]=useState(false),[error,setError]=useState("");
  const [section,setSection]=useState<AccountSection>("overview");
  const [topic,setTopic]=useState(topics[0]);
@@ -27,7 +28,7 @@ export default function CitizenAccountPage() {
  const [selectedServiceId,setSelectedServiceId]=useState<string|null>(null);
  const [enquiryDrafts,setEnquiryDrafts]=useState<Record<string,CitizenEnquiryDraft>>(()=>{try{const raw=typeof window!=="undefined"?window.localStorage.getItem(CITIZEN_DRAFTS_KEY):null;return raw?JSON.parse(raw) as Record<string,CitizenEnquiryDraft>:{};}catch{return {};}});
  const [savedServiceIds,setSavedServiceIds]=useState<string[]>(()=>{try{const raw=typeof window!=="undefined"?window.localStorage.getItem(CITIZEN_SAVED_SERVICES_KEY):null;const value=raw?JSON.parse(raw):[];return Array.isArray(value)?value.filter((id):id is string=>typeof id==="string"):[];}catch{return [];}});
- const [enquiryStage,setEnquiryStage]=useState<"editing"|"review"|"ready"|"submitted">("editing");
+ const [enquiryStage,setEnquiryStage]=useState<"editing"|"review"|"ready"|"queued"|"submitted">("editing");
  const [submittedReference,setSubmittedReference]=useState("");
  const ministryServices=MINISTRY_PRESET.data.services.filter(service=>service.active);
  const currentDraft=selectedServiceId?enquiryDrafts[selectedServiceId]||emptyDraft:emptyDraft;
@@ -47,11 +48,31 @@ export default function CitizenAccountPage() {
  useEffect(()=>{
   const selected=new URLSearchParams(window.location.search).get("topic");
   if(selected&&topics.includes(selected)){setTopic(selected);setSection("services");}
-  return onAuthStateChanged(auth,async current=>{
-   if(!current||current.isAnonymous){setUser(null);setRequests([]);setAuthReady(true);return;}
+  const refreshCitizenData=async()=>{
+   try{
+    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),Promise.resolve(loadPendingMinistryCitizenRequests())]);
+    setRequests(cloud);setPendingRequests(pending);
+   }catch{setError("Your enquiries could not be refreshed. Please try again.");}
+  };
+  const unsubscribe=onAuthStateChanged(auth,async current=>{
+   if(!current||current.isAnonymous){setUser(null);setRequests([]);setPendingRequests([]);setAuthReady(true);return;}
    setUser({name:current.displayName||"Citizen",email:current.email||""});
-   try{setRequests(await loadMyMinistryRequests());setError("");}catch{setError("Your enquiries could not be loaded. Please try again.");}finally{setAuthReady(true);}
+   try{
+    await refreshCitizenData();
+    if(navigator.onLine&&loadPendingMinistryCitizenRequests().length){
+     void syncMinistryCitizenOutbox().then(refreshCitizenData).catch(()=>setError("A saved enquiry is still waiting to synchronise."));
+    }
+    setError("");
+   }catch{setError("Your enquiries could not be loaded. Please try again.");}
+   finally{setAuthReady(true);}
   });
+  const onOnline=()=>{
+   if(auth.currentUser&&!auth.currentUser.isAnonymous){
+    void syncMinistryCitizenOutbox().then(refreshCitizenData).catch(()=>setError("A saved enquiry is still waiting to synchronise."));
+   }
+  };
+  window.addEventListener("online",onOnline);
+  return()=>{unsubscribe();window.removeEventListener("online",onOnline);};
  },[]);
  async function connect(){setBusy(true);setError("");try{await signInCitizenWithGoogle();}catch(e){setError(e instanceof Error?e.message:"Sign-in could not be completed.");}finally{setBusy(false);}}
  async function submitEnquiry(){
@@ -60,15 +81,24 @@ export default function CitizenAccountPage() {
   try{
    let currentUser=auth.currentUser;
    if(!currentUser||currentUser.isAnonymous)currentUser=await signInCitizenWithGoogle();
+   if(!currentUser.email)throw new Error("Your Google account did not provide an email address. Choose an account with an email address and try again.");
    const id=globalThis.crypto?.randomUUID?.()||`citizen-${Date.now()}-${Math.random().toString(36).slice(2,10)}`;
    const createdAt=new Date().toISOString();
-   await saveMinistryCitizenRequest({id,serviceId:selectedService.id,serviceName:selectedService.name,fullName:currentDraft.fullName,email:currentDraft.email,phone:currentDraft.phone,message:currentDraft.message,preferredLanguage:currentDraft.preferredLanguage,createdAt});
+   const cloudRequest={id,serviceId:selectedService.id,serviceName:selectedService.name,fullName:currentUser.displayName?.trim()||currentDraft.fullName,email:currentUser.email,phone:currentDraft.phone,message:currentDraft.message,preferredLanguage:currentDraft.preferredLanguage,createdAt};
+   // Persist locally first; Firebase synchronisation must never block the citizen journey.
+   queueMinistryCitizenRequest(cloudRequest);
    setSubmittedReference(id);
+   setPendingRequests(loadPendingMinistryCitizenRequests());
    setEnquiryDrafts(current=>{const next={...current};delete next[selectedService.id];return next;});
-   setRequests(await loadMyMinistryRequests());
-   setUser({name:currentUser.displayName||currentDraft.fullName,email:currentUser.email||currentDraft.email});
-   setEnquiryStage("submitted");
-  }catch(e){setError(e instanceof Error?e.message:"Your enquiry could not be submitted. Your draft has been kept so you can try again.");}
+   setUser({name:currentUser.displayName||currentDraft.fullName,email:currentUser.email});
+   setEnquiryStage("queued");
+   void syncMinistryCitizenOutbox().then(async()=>{
+    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),Promise.resolve(loadPendingMinistryCitizenRequests())]);
+    setRequests(cloud);setPendingRequests(pending);
+    if(!pending.some(item=>item.id===id))setEnquiryStage("submitted");
+    else setError("Your enquiry is saved on this device, but has not yet reached the Ministry system. It will retry when you're back online.");
+   }).catch(()=>setError("Your enquiry is saved on this device, but cloud synchronisation is still pending. It will retry when you're back online."));
+  }catch(e){setError(e instanceof Error?e.message:"Your enquiry could not be saved. Your draft has been kept so you can try again.");}
   finally{setBusy(false);}
  }
  const navItems:Array<{id:AccountSection;label:string}>=[{id:"overview",label:"Overview"},{id:"services",label:"My services"},{id:"activity",label:"Activity"},{id:"profile",label:"Profile"}];
@@ -114,8 +144,8 @@ export default function CitizenAccountPage() {
    {selectedService?<article className="ca-service-detail"><button type="button" className="ca-back-button" onClick={()=>{setSelectedServiceId(null);setEnquiryStage("editing");}}>← Back to {topic}</button>
     <div className="ca-service-detail-head"><div><span className="ca-eyebrow">{selectedService.industry}</span><h2>{selectedService.name}</h2></div><button type="button" style={secondary} onClick={()=>toggleSavedService(selectedService.id)}>{savedServiceIds.includes(selectedService.id)?"★ Saved":"☆ Save service"}</button></div>
     <p className="ca-service-description">{selectedService.description}</p><div className="ca-guidance-note"><strong>Before you continue</strong><p>This is Ministry service guidance and enquiry support. Check the responsible office for official requirements, fees and application decisions.</p></div>
-    <section className="ca-enquiry" aria-label="Current enquiry"><div className="ca-enquiry-heading"><span className="ca-eyebrow">MINISTRY ENQUIRY</span><h3>{enquiryStage==="submitted"?"Enquiry submitted": "Tell us what you need help with"}</h3><p>{enquiryStage==="submitted"?"Your enquiry has been saved to your signed-in account.":"Your draft is saved on this device until you submit it."}</p></div>
-     {enquiryStage==="submitted"?<div className="ca-submitted" role="status"><span className="ca-status">SUBMITTED</span><h3>Thank you. Your enquiry has been received.</h3><p>Your enquiry is now linked to your Google-signed-in Citizen Account. Keep this reference for your records:</p><strong className="ca-reference">{submittedReference}</strong><p>This acknowledgement confirms that the enquiry was saved. It is not an official application approval, fee receipt or eligibility decision.</p><div className="ca-form-actions"><button type="button" style={primary} onClick={()=>{setSection("activity");setSelectedServiceId(null);}}>View my activity →</button><button type="button" style={secondary} onClick={()=>openServiceDirectory()}>Browse another service</button></div></div>:enquiryStage!=="editing"?<div className="ca-review"><div className="ca-review-row"><span>Full name</span><strong>{currentDraft.fullName}</strong></div><div className="ca-review-row"><span>Email</span><strong>{currentDraft.email}</strong></div><div className="ca-review-row"><span>Phone</span><strong>{currentDraft.phone||"Not provided"}</strong></div><div className="ca-review-row"><span>Preferred language</span><strong>{currentDraft.preferredLanguage==="tn"?"Setswana":"English"}</strong></div><div className="ca-review-message"><span>Enquiry details</span><p>{currentDraft.message}</p></div>
+    <section className="ca-enquiry" aria-label="Current enquiry"><div className="ca-enquiry-heading"><span className="ca-eyebrow">MINISTRY ENQUIRY</span><h3>{enquiryStage==="submitted"?"Enquiry submitted":enquiryStage==="queued"?"Enquiry saved on this device":"Tell us what you need help with"}</h3><p>{enquiryStage==="submitted"?"Your enquiry has been saved to your signed-in account.":enquiryStage==="queued"?"Your enquiry is waiting for cloud synchronisation.":"Your draft is saved on this device until you submit it."}</p></div>
+     {enquiryStage==="submitted"?<div className="ca-submitted" role="status"><span className="ca-status">SUBMITTED</span><h3>Thank you. Your enquiry has been received.</h3><p>Your enquiry is now linked to your Google-signed-in Citizen Account. Keep this reference for your records:</p><strong className="ca-reference">{submittedReference}</strong><p>This acknowledgement confirms that the enquiry was saved to the Ministry service system. It is not an official application approval, fee receipt or eligibility decision.</p><div className="ca-form-actions"><button type="button" style={primary} onClick={()=>{setSection("activity");setSelectedServiceId(null);}}>View my activity →</button><button type="button" style={secondary} onClick={()=>openServiceDirectory()}>Browse another service</button></div></div>:enquiryStage==="queued"?<div className="ca-queued" role="status"><span className="ca-status ca-status-draft">SAVED ON THIS DEVICE · NOT YET SUBMITTED</span><h3>Your enquiry is safely saved here.</h3><p>It has not yet reached the Ministry service system. We’ll synchronise it when your connection is available. You can keep this reference for your records:</p><strong className="ca-reference">{submittedReference}</strong><div className="ca-form-actions"><button type="button" style={secondary} onClick={()=>{setSection("activity");setSelectedServiceId(null);}}>View activity →</button><button type="button" style={secondary} onClick={()=>void syncMinistryCitizenOutbox().then(async()=>{setRequests(await loadMyMinistryRequests());setPendingRequests(loadPendingMinistryCitizenRequests());})}>Retry synchronisation</button></div></div>:enquiryStage!=="editing"?<div className="ca-review"><div className="ca-review-row"><span>Full name</span><strong>{currentDraft.fullName}</strong></div><div className="ca-review-row"><span>Email</span><strong>{currentDraft.email}</strong></div><div className="ca-review-row"><span>Phone</span><strong>{currentDraft.phone||"Not provided"}</strong></div><div className="ca-review-row"><span>Preferred language</span><strong>{currentDraft.preferredLanguage==="tn"?"Setswana":"English"}</strong></div><div className="ca-review-message"><span>Enquiry details</span><p>{currentDraft.message}</p></div>
       <div className="ca-form-actions"><button type="button" style={secondary} onClick={()=>setEnquiryStage("editing")}>Edit details</button>{enquiryStage==="review"?<button type="button" style={primary} disabled={!currentDraft.fullName.trim()||!currentDraft.email.trim()||!currentDraft.message.trim()} onClick={()=>setEnquiryStage("ready")}>Continue to secure submission →</button>:<><button type="button" style={secondary} onClick={()=>setEnquiryStage("review")}>Back to review</button><button type="button" style={primary} disabled={busy} onClick={submitEnquiry}>{busy?"Submitting…":auth.currentUser&&!auth.currentUser.isAnonymous?"Submit enquiry securely":"Sign in with Google & submit"}</button></>}</div>
       <p className="ca-form-note">{enquiryStage==="ready"?"The next step securely signs you in with Google if needed, then submits this enquiry to your Citizen Account.":"Review your details before continuing. Nothing is submitted until you confirm below."}</p></div>
      :<form onSubmit={event=>{event.preventDefault();setEnquiryStage("review");}} className="ca-form">
@@ -134,7 +164,8 @@ export default function CitizenAccountPage() {
   {section==="activity"&&<section className="ca-panel ca-activity"><div className="ca-panel-heading"><div><span className="ca-eyebrow">YOUR MINISTRY RECORD</span><h2>Enquiries and drafts</h2><p>Submitted enquiries are retrieved from your signed-in account. Drafts remain on this device until you submit them.</p></div></div>
    {!user?<div className="ca-empty"><strong>Sign in to view your Ministry enquiries.</strong><p>Use the Google account you used when submitting an enquiry. Drafts saved on this device remain available below.</p><button type="button" style={primary} onClick={connect} disabled={busy}>{busy?"Connecting…":"Sign in with Google"}</button></div>
    :requests.length?<div className="ca-request-list">{requests.map(request=><article key={request.id}><div className="ca-request-top"><div><span className="ca-eyebrow">SUBMITTED ENQUIRY</span><h3>{request.serviceName}</h3></div><span className="ca-status">{request.status}</span></div><p>{request.message}</p><small>Reference: {request.id} · {new Date(request.createdAt).toLocaleDateString()}</small></article>)}</div>
-   :<div className="ca-empty"><strong>No submitted enquiries are linked to this account yet.</strong><p>When an enquiry is submitted while signed in, it will appear here.</p><button type="button" style={primary} onClick={()=>openServiceDirectory()}>Browse services →</button></div>}
+   :<div className="ca-empty"><strong>No submitted enquiries are linked to this account yet.</strong><p>When an enquiry is submitted while signed in, it will appear here. Locally saved requests are shown separately below until cloud synchronisation succeeds.</p><button type="button" style={primary} onClick={()=>openServiceDirectory()}>Browse services →</button></div>}
+   {user&&pendingRequests.length>0&&<div className="ca-pending-block"><div className="ca-panel-heading"><div><span className="ca-eyebrow">SAVED LOCALLY · NOT SUBMITTED</span><h3>Waiting to synchronise</h3><p>These enquiries are saved on this device. They are not yet in the Ministry service system.</p></div></div>{pendingRequests.map(item=><article className="ca-pending-row" key={item.id}><div><strong>{item.serviceName}</strong><p>{item.message.slice(0,130)}{item.message.length>130?"…":""}</p><small>Local reference: {item.id} · Not yet submitted</small></div><button type="button" style={secondary} onClick={()=>void syncMinistryCitizenOutbox().then(async()=>{setRequests(await loadMyMinistryRequests());setPendingRequests(loadPendingMinistryCitizenRequests());})}>Retry</button></article>)}</div>}
    <div className="ca-drafts-block"><div className="ca-panel-heading"><div><span className="ca-eyebrow">SAVED ON THIS DEVICE</span><h3>Your enquiry drafts</h3></div><span className="ca-count">{draftIds.length}</span></div>
     {draftIds.length?draftIds.map(id=>{const service=ministryServices.find(item=>item.id===id);const draft=enquiryDrafts[id];return <article className="ca-draft-row" key={id}><div><strong>{service?.name||"Ministry enquiry"}</strong><p>{draft.message?draft.message.slice(0,130)+(draft.message.length>130?"…":""):"Details started · not submitted"}</p><small>Not submitted · saved in this browser</small></div><button type="button" style={secondary} onClick={()=>openDraft(id)}>Continue →</button></article>;})
     :<p className="ca-muted">No enquiry drafts saved on this device.</p>}
