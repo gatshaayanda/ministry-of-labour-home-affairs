@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs";
 
 const account = readFileSync("src/app/account/page.tsx", "utf8");
+const accountCss = readFileSync("src/app/citizen-account.css", "utf8");
 const homepage = readFileSync("src/app/page.tsx", "utf8");
+const cloud = readFileSync("src/lib/ministry-citizen-cloud.ts", "utf8");
+
 const requiredAccountMarkers = [
   'export default function CitizenAccountPage',
-  'import "./citizen-account.css";',
+  'import "../citizen-account.css";',
   'const CITIZEN_DRAFTS_KEY = "ministry:citizen-enquiry-drafts:v1"',
   'const CITIZEN_SAVED_SERVICES_KEY = "ministry:citizen-saved-services:v1"',
   'type AccountSection = "overview"|"services"|"activity"|"profile"',
@@ -21,13 +24,18 @@ const requiredAccountMarkers = [
   'MINISTRY_PRESET.data.services.filter(service=>service.active)',
   'setSelectedServiceId(service.id)',
   'Search Ministry services',
-  'CURRENT ENQUIRY · STEP 1 OF 3',
+  'MINISTRY ENQUIRY',
   'Review enquiry →',
   'Edit details',
-  'Continue →',
+  'Continue to secure submission →',
   'enquiryStage==="ready"',
+  'enquiryStage==="queued"',
+  'enquiryStage==="submitted"',
   'loadMyMinistryRequests',
-  'Sign in with Google',
+  'loadPendingMinistryCitizenRequests',
+  'queueMinistryCitizenRequest(cloudRequest)',
+  'void syncMinistryCitizenOutbox()',
+  'SAVED LOCALLY · NOT SUBMITTED',
   'Your enquiry drafts',
   'Your account details',
   'It does not verify legal identity',
@@ -40,6 +48,18 @@ for (const marker of requiredAccountMarkers) {
 }
 if (/\bredirect\s*\(/.test(account)) {
   console.error("Citizen Account verification failed: /account must remain a standalone page, not a redirect.");
+  process.exit(1);
+}
+if (account.includes("saveMinistryCitizenRequest(")) {
+  console.error("Citizen Account verification failed: use the local-first outbox, not a blocking direct Firestore write.");
+  process.exit(1);
+}
+if (!cloud.includes("OUTBOX_KEY") || !cloud.includes("outboxSyncPromise") || !cloud.includes("export function loadPendingMinistryCitizenRequests()")) {
+  console.error("Citizen Account verification failed: local request outbox and serial synchronisation must remain available.");
+  process.exit(1);
+}
+if (!accountCss.includes(".ca-queued{") || !accountCss.includes(".ca-pending-block{")) {
+  console.error("Citizen Account verification failed: queued and pending-sync states need visible styling.");
   process.exit(1);
 }
 if (!homepage.includes('window.location.assign("/account?topic=" + encodeURIComponent(category))')) {
@@ -58,4 +78,4 @@ if (homepage.includes("Preparing your business identity")) {
   console.error("Ministry homepage verification failed: the legacy business identity loading screen must not be rendered.");
   process.exit(1);
 }
-console.log("Citizen Account verified: standalone Overview workspace, saved services, truthful activity, topic-aware directory, and preserved enquiry draft/review flow.");
+console.log("Citizen Account verified: standalone Overview workspace, saved services, truthful activity, local-first enquiry outbox, cloud acknowledgement, and preserved draft/review journey.");
