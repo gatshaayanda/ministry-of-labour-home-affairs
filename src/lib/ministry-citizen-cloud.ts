@@ -110,6 +110,10 @@ export function loadPendingMinistryCitizenRequests(): MinistryRequestInput[] {
   return readOutbox();
 }
 
+export function discardPendingMinistryCitizenRequest(id: string): void {
+  removeFromOutbox(id);
+}
+
 export function syncMinistryCitizenOutbox(): Promise<{ synced: number; remaining: number; error?: string }> {
   if (outboxSyncPromise) return outboxSyncPromise;
   outboxSyncPromise = (async () => {
