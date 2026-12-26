@@ -93,5 +93,5 @@ if (homepage.includes("Preparing your business identity")) {
   console.error("Ministry homepage verification failed: the legacy business identity loading screen must not be rendered.");
   process.exit(1);
 }
-if (!page.includes("Synchronisation diagnostic:") || !page.includes("retryCitizenOutbox()")) { console.error("Citizen Account verification failed: sync diagnostics are not surfaced."); process.exit(1); }
+if (!account.includes("Synchronisation diagnostic:") || !account.includes("retryCitizenOutbox()")) { console.error("Citizen Account verification failed: sync diagnostics are not surfaced."); process.exit(1); }
 console.log("Citizen Account verified: standalone Overview workspace, saved services, truthful activity, local-first outbox with surfaced Firestore sync diagnostics, cloud acknowledgement, and preserved draft/review journey.");
