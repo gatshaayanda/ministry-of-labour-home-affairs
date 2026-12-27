@@ -163,5 +163,5 @@ export default function MinistryServiceGuide({ services, onOpenCitizenAccount }:
       {open ? <X size={20}/> : <MessageCircle size={20}/>}
       <span>{open ? "Close guide" : "Need service help?"}</span>
     </button>
-  </div>;
+  </div></MinistryTranslationBoundary>;
 }
