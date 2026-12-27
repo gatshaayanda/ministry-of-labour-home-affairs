@@ -5,10 +5,11 @@ import Link from "next/link";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
 import { loadMyMinistryRequests, loadPendingMinistryCitizenRequests, discardPendingMinistryCitizenRequest, queueMinistryCitizenRequest, signInCitizenWithGoogle, syncMinistryCitizenOutbox, type MinistryCloudRequest } from "@/lib/ministry-citizen-cloud";
-import { loadMinistryServiceCatalogue, MINISTRY_CATEGORIES, MINISTRY_CATEGORY_DESCRIPTIONS, MINISTRY_BUNDLED_SERVICES, ministryServiceMatchesCategory, type MinistryCatalogueService } from "@/lib/ministry-service-catalogue";
+import { loadMinistryServiceCatalogue, MINISTRY_CATEGORIES, MINISTRY_CATEGORY_DESCRIPTIONS, MINISTRY_BUNDLED_SERVICES, ministryServiceMatchesCategory, type MinistryCatalogueService, type MinistryCategory } from "@/lib/ministry-service-catalogue";
 import { UserRound } from "lucide-react";
 
-const topics = [...MINISTRY_CATEGORIES];
+const topics: MinistryCategory[] = [...MINISTRY_CATEGORIES];
+function isMinistryCategory(value:string):value is MinistryCategory{return (MINISTRY_CATEGORIES as readonly string[]).includes(value);}
 const primary: React.CSSProperties = { background:"#2458e8", color:"#fff", border:"1px solid #2458e8", borderRadius:10, padding:"12px 16px", fontWeight:750, cursor:"pointer" };
 const secondary: React.CSSProperties = { background:"#fff", color:"#202b3c", border:"1px solid #cbd5e1", borderRadius:10, padding:"10px 13px", fontWeight:650, cursor:"pointer" };
 type CitizenEnquiryDraft = { fullName:string; email:string; phone:string; message:string; preferredLanguage:"en"|"tn" };
@@ -25,7 +26,7 @@ export default function CitizenAccountPage() {
  const [pendingRequests,setPendingRequests]=useState<Array<{id:string;serviceName:string;createdAt:string;message:string}>>([]);
  const [busy,setBusy]=useState(false),[error,setError]=useState("");
  const [section,setSection]=useState<AccountSection>("overview");
- const [topic,setTopic]=useState(topics[0]);
+ const [topic,setTopic]=useState<MinistryCategory>(topics[0]);
  const [serviceQuery,setServiceQuery]=useState("");
  const [selectedServiceId,setSelectedServiceId]=useState<string|null>(null);
  const [enquiryDrafts,setEnquiryDrafts]=useState<Record<string,CitizenEnquiryDraft>>(()=>{try{const raw=typeof window!=="undefined"?window.localStorage.getItem(CITIZEN_DRAFTS_KEY):null;return raw?JSON.parse(raw) as Record<string,CitizenEnquiryDraft>:{};}catch{return {};}});
@@ -37,7 +38,7 @@ export default function CitizenAccountPage() {
  useEffect(()=>{let live=true;void loadMinistryServiceCatalogue().then(services=>{if(live)setMinistryServices(services);});return()=>{live=false};},[]);
  const currentDraft=selectedServiceId?enquiryDrafts[selectedServiceId]||emptyDraft:emptyDraft;
  function updateCurrentDraft(field:keyof CitizenEnquiryDraft,value:string){if(!selectedServiceId)return;setEnquiryDrafts(current=>({...current,[selectedServiceId]:{...(current[selectedServiceId]||emptyDraft),[field]:value}}));}
- function openServiceDirectory(nextTopic?:string){if(nextTopic&&topics.includes(nextTopic))setTopic(nextTopic);setSelectedServiceId(null);setEnquiryStage("editing");setSection("services");}
+ function openServiceDirectory(nextTopic?:string){if(nextTopic&&isMinistryCategory(nextTopic))setTopic(nextTopic);setSelectedServiceId(null);setEnquiryStage("editing");setSection("services");}
  function openDraft(serviceId:string){const service=ministryServices.find(item=>item.id===serviceId);if(!service)return;setTopic(service.industry==="Employment Services"||service.industry==="Labour & Workplace"?topics[1]:service.industry==="Immigration & Citizenship"?(service.id==="imm-citizenship"?topics[3]:topics[2]):topics[0]);setSelectedServiceId(serviceId);setEnquiryStage("editing");setSection("services");}
  function toggleSavedService(serviceId:string){setSavedServiceIds(current=>current.includes(serviceId)?current.filter(id=>id!==serviceId):[...current,serviceId]);}
  function clearDraft(serviceId:string){
@@ -63,7 +64,7 @@ export default function CitizenAccountPage() {
  useEffect(()=>{if(enquiryStage==="queued"&&submittedReference&&requests.some(item=>item.id===submittedReference)&&!pendingRequests.some(item=>item.id===submittedReference))setEnquiryStage("submitted");},[enquiryStage,submittedReference,requests,pendingRequests]);
  useEffect(()=>{
   const selected=new URLSearchParams(window.location.search).get("topic");
-  if(selected&&topics.includes(selected)){setTopic(selected);setSection("services");}
+  if(selected&&isMinistryCategory(selected)){setTopic(selected);setSection("services");}
   const refreshCitizenData=async()=>{
    try{
     const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),Promise.resolve(loadPendingMinistryCitizenRequests())]);
