@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MessageCircle, X, Send, ArrowUpRight } from "lucide-react";
 import type { MinistryCatalogueService, MinistryCategory } from "@/lib/ministry-service-catalogue";
-import MinistryFeeDisplay from "@/components/MinistryFeeDisplay";\nimport MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";\nimport { useMinistryLanguage } from "@/lib/useMinistryLanguage";
+import MinistryFeeDisplay from "@/components/MinistryFeeDisplay";
+import MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";
+import { useMinistryLanguage } from "@/lib/useMinistryLanguage";
 import "@/app/ministry-service-guide.css";
 
 type GuideMessage = { id: string; from: "citizen" | "guide"; text: string; serviceId?: string; topic?: MinistryCategory };
