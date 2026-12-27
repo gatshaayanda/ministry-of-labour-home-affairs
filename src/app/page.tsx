@@ -1331,8 +1331,8 @@ export default function Home() {
         const cloudRequest: MinistryRequestInput = {
           id, serviceId: selectedServices[0].id, serviceName: serviceNames,
           fullName: authenticatedName, email: user.email, phone: whatsapp.trim(),
-          message: ("Topic: " + ministryCategory + "\n\n" + brief.trim() + (dueDate ? "\n\nPreferred appointment date (not confirmed): " + dueDate : "")).slice(0, 4000),
-          preferredLanguage: "en", createdAt,
+          message: ((language === "tn" ? "Setlhogo: " : "Topic: ") + (language === "tn" ? translateMinistryText(ministryCategory, "tn") : ministryCategory) + "\n\n" + brief.trim() + (dueDate ? "\n\n" + (language === "tn" ? "Letlha la kopano le le ratwang (ga le a netefadiwa): " : "Preferred appointment date (not confirmed): ") + dueDate : "")).slice(0, 4000),
+          preferredLanguage: language, createdAt,
         };
         await saveMinistryCitizenRequest(cloudRequest);
         const savedOrder: DemoOrder = { id, receiptNo: id, serviceId: cloudRequest.serviceId, serviceName: serviceNames, serviceItems: selectedServices.map(({id,name,price}) => ({id,name,price})), price: 0, dueDate, customerName: authenticatedName, email: user.email, whatsapp: whatsapp.trim(), notificationOptIn, brief: brief.trim(), status: "Submitted", createdAt, paymentStatus: "Unpaid", paidAmount: 0 };
@@ -1357,8 +1357,8 @@ export default function Home() {
           : code === "auth/popup-closed-by-user"
             ? "Google sign-in was closed before it finished. You can try again."
             : code === "auth/operation-not-allowed"
-              ? "Google sign-in is not enabled for this Firebase project yet."
-              : message || "The enquiry was not submitted. Check your connection and try again.";
+              ? "Google sign-in is unavailable right now. Please try again later."
+              : "Google sign-in could not be completed. Please try again.";
         setNotice(recovery + " Your entered details have been kept.");
       } finally { setIsSubmittingMinistryRequest(false); }
       return;
