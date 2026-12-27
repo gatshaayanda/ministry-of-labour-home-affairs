@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MessageCircle, X, Send, ArrowUpRight } from "lucide-react";
 import type { MinistryCatalogueService, MinistryCategory } from "@/lib/ministry-service-catalogue";
-import MinistryFeeDisplay from "@/components/MinistryFeeDisplay";
+import MinistryFeeDisplay from "@/components/MinistryFeeDisplay";\nimport MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";\nimport { useMinistryLanguage } from "@/lib/useMinistryLanguage";
 import "@/app/ministry-service-guide.css";
 
 type GuideMessage = { id: string; from: "citizen" | "guide"; text: string; serviceId?: string; topic?: MinistryCategory };
@@ -76,7 +76,7 @@ function createMessage(from: GuideMessage["from"], text: string, extra: Partial<
   return { id: `guide-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, from, text, ...extra };
 }
 
-export default function MinistryServiceGuide({ services, onOpenCitizenAccount }: Props) {
+export default function MinistryServiceGuide({ services, onOpenCitizenAccount }: Props) {\n  const [language] = useMinistryLanguage();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<GuideMessage[]>([
@@ -125,7 +125,7 @@ export default function MinistryServiceGuide({ services, onOpenCitizenAccount }:
     onOpenCitizenAccount(serviceId, topic);
   }
 
-  return <div className="ministry-guide-root">
+  return <MinistryTranslationBoundary language={language}><div className="ministry-guide-root">
     {open && <section className="ministry-guide-panel" id="ministry-service-guide-panel" role="dialog" aria-modal="false" aria-labelledby="ministry-guide-title" ref={panelRef}>
       <header className="ministry-guide-header">
         <div className="ministry-guide-mark" aria-hidden="true"><MessageCircle size={18}/></div>
@@ -134,7 +134,7 @@ export default function MinistryServiceGuide({ services, onOpenCitizenAccount }:
       </header>
       <div className="ministry-guide-thread" aria-live="polite" aria-relevant="additions text">
         {messages.map(message => <div className={`ministry-guide-message ${message.from === "citizen" ? "is-citizen" : "is-guide"}`} key={message.id}>
-          <p>{message.text}</p>
+          <p data-ministry-translate={message.from === "citizen" ? "false" : undefined}>{message.text}</p>
           {message.serviceId && (() => {
             const service = activeServices.find(item => item.id === message.serviceId);
             if (!service) return null;
