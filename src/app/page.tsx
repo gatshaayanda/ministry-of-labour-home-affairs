@@ -2,6 +2,7 @@
 
 import ServiceGuide from "@/app/ServiceGuide";
 import MinistryNewsPreview from "@/components/MinistryNewsPreview";
+import MinistryAnnouncementAlert from "@/components/MinistryAnnouncementAlert";
 import ServiceMediaPicker from "@/app/ServiceMediaPicker";
 import AnnouncementImagePicker from "@/app/AnnouncementImagePicker";
 import { useOfflineMediaSource } from "@/app/useOfflineMediaSource";
@@ -1563,7 +1564,7 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
 
     {view === "shop" && <>
       {isMinistryExperience && <>
-        <MinistryNewsPreview />
+        <MinistryAnnouncementAlert />
         <section className="sd-ministry-doors-section" aria-labelledby="ministry-doors-title">
           <div className="sd-wrap">
             <div className="sd-ministry-doors-heading">
@@ -1591,6 +1592,7 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
             </div>
           </div>
         </section>
+        <MinistryNewsPreview />
         <section className="sd-ministry-search-section" aria-labelledby="ministry-search-title">
           <div className="sd-wrap sd-ministry-search-inner">
             <div className="sd-ministry-search-copy">
