@@ -78,7 +78,8 @@ function createMessage(from: GuideMessage["from"], text: string, extra: Partial<
   return { id: `guide-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, from, text, ...extra };
 }
 
-export default function MinistryServiceGuide({ services, onOpenCitizenAccount }: Props) {\n  const [language] = useMinistryLanguage();
+export default function MinistryServiceGuide({ services, onOpenCitizenAccount }: Props) {
+  const [language] = useMinistryLanguage();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<GuideMessage[]>([
