@@ -99,3 +99,11 @@ The standalone Citizen Account My services catalogue now merges the bundled Mini
 - Homepage order: masthead, optional compact alert strip, compact editorial Ministry News feature, four task/category cards, search and full catalogue.
 - News Desk alert controls: article checkbox, info/urgent style and optional expiry date. Published articles only; unpublish or expiry removes alert. Dismissal is local to browser.
 - Owner QA should check publish/unpublish, expiry, dismiss/reload, article links, compact header, category navigation and no sample placeholders.
+
+
+## Citizen Account design continuity and shared catalogue — 27 December 2026
+- The standalone Citizen Account carries the homepage Ministry masthead and compact editorial heading treatment rather than a separate oversized decorative hero.
+- The four citizen categories retain the exact homepage labels and plain-language descriptions. The selected category is carried through `/account?topic=...`, highlighted in the account category cards and used as the service-directory heading and breadcrumb.
+- Service detail uses the selected citizen-facing category rather than exposing the internal industry label as the primary breadcrumb. Enquiry and account workflows remain unchanged.
+- Homepage and standalone Citizen Account use the shared `src/lib/ministry-service-catalogue.ts` loader and category mapping. The loader merges published/active Firestore `ministryServices` records over the bundled preset, excludes archived/draft/inactive records, and falls back to the bundled catalogue if Firestore is unavailable.
+- Verify on deployment that the Firestore public-read rule is active; compare homepage and account service names, categories, publication state and media after staff add/edit/archive. Firebase rules deployment and live Firestore verification remain separate from a GitHub source commit.

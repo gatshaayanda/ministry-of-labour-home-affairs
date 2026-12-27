@@ -11,6 +11,7 @@ import RacingWarmup from "@/app/games/racing-warmup";
 import ReceiptDocument from "@/app/ReceiptDocument";
 import AdminMoneyInsights from "@/app/AdminMoneyInsights";
 import MINISTRY_PRESET from "@/lib/ministry-preset";
+import { loadMinistryServiceCatalogue, MINISTRY_CATEGORY_GROUPS } from "@/lib/ministry-service-catalogue";
 import { loadMyMinistryRequests, saveMinistryCitizenRequest, signInCitizenWithGoogle, queueMinistryCitizenRequest, syncMinistryCitizenOutbox, type MinistryRequestInput } from "@/lib/ministry-citizen-cloud";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, FileText, Search, UserRound } from "lucide-react";
@@ -226,6 +227,7 @@ const brandColorOptions = [
 export default function Home() {
   const [data, setData] = useState<DemoData>(emptyData);
   const [sharedExample, setSharedExample] = useState<SharedExample | null>(null);
+  const [publishedMinistryServices, setPublishedMinistryServices] = useState<Service[] | null>(null);
   const [isSharedExampleWorkspace, setIsSharedExampleWorkspace] = useState(false);
   const [shareLink, setShareLink] = useState("");
   const [ready, setReady] = useState(false);
@@ -761,15 +763,21 @@ export default function Home() {
     return commitData(current => ({ ...current, services: current.services.map(item => item.id === service.id ? { ...item, active: !item.active } : item) }), `${service.name} ${service.active ? "hidden" : "visible"} in the demo.`);
   }
 
-  const activeServices = data.services.filter(service => service.active);
   const isMinistryExperience = sharedExample?.id === "ministry-labour-home-affairs-bw";
-  const ministryCategoryGroups: Record<string, string[]> = {
-    "Identity & life events": ["Identity & Civil Registration"],
-    "Work & employment": ["Employment Services", "Labour & Workplace"],
-    "Immigration & permits": ["Immigration & Citizenship"],
-    "Citizenship": ["Immigration & Citizenship"],
-  };
+  const activeServices = (isMinistryExperience && publishedMinistryServices ? publishedMinistryServices : data.services).filter(service => service.active);
+  const ministryCategoryGroups = MINISTRY_CATEGORY_GROUPS;
   const ministryCategories = Object.keys(ministryCategoryGroups);
+  useEffect(() => {
+    if (!isMinistryExperience) return;
+    let live = true;
+    void loadMinistryServiceCatalogue().then(services => {
+      if (live) setPublishedMinistryServices(services.map(service => ({
+        ...service,
+        mediaType: service.mediaType === "video" ? "video" as const : "image" as const,
+      })) as Service[]);
+    });
+    return () => { live = false; };
+  }, [isMinistryExperience]);
   const ministryPopularServices = [
     { id: "identity-omang", title: "Omang and civil records", detail: "Applications, renewals, replacements and record enquiries", category: "Identity & life events" },
     { id: "imm-passport", title: "Passport or permit", detail: "Travel documents and immigration guidance", category: "Immigration & citizenship" },

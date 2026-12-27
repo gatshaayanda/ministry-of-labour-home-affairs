@@ -46,3 +46,27 @@
 @media(max-width:480px){.ca-saved-overview-list>button{align-items:flex-start;flex-direction:column}.ca-saved-overview-list b{padding-top:2px}.ca-service-actions{justify-content:stretch}.ca-service-actions button{flex:1}.ca-service-list h3{font-size:19px}}
 
 .ca-row-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}.ca-danger-button{min-height:40px;padding:9px 12px;border:1px solid #e2b8b8;border-radius:9px;background:#fff;color:#9b2929;font:inherit;font-size:12px;font-weight:750;cursor:pointer}.ca-danger-button:hover{background:#fff5f5;border-color:#c97979}.ca-danger-button:focus-visible{outline:3px solid #d98a8a;outline-offset:3px}@media(max-width:480px){.ca-row-actions{width:100%;flex-wrap:wrap}.ca-row-actions button{flex:1 1 auto}}
+
+
+/* Ministry homepage continuity: compact masthead, editorial hierarchy and task cards */
+.ca-masthead{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:7px 0;margin:0 0 10px;border-bottom:1px solid #dce3db;background:rgba(255,255,255,.96);backdrop-filter:blur(12px)}
+.ca-brand{display:grid;gap:2px;min-width:0;color:#202b3c;text-decoration:none}
+.ca-brand small{color:#536174;font-size:9px;font-weight:850;letter-spacing:.13em}
+.ca-brand strong{font-size:14px;line-height:1.25;letter-spacing:-.02em}
+.ca-masthead-account{display:flex;align-items:center;gap:9px;flex:0 0 auto;color:#536174;font-size:9px;font-weight:850;letter-spacing:.1em}
+.ca-masthead-account i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#0b5137;color:#fff;font-style:normal}
+.citizen-account-shell .ca-hero{margin:8px 0 13px;padding:15px 2px 18px;border:0;border-bottom:1px solid var(--ca-line);border-radius:0;background:transparent;box-shadow:none}
+.citizen-account-shell .ca-hero:after,.citizen-account-shell .ca-hero-mark{display:none}
+.citizen-account-shell .ca-hero h1{margin:8px 0 8px;font-size:clamp(32px,5vw,46px);line-height:1.05}
+.citizen-account-shell .ca-hero p{font-size:15px;line-height:1.6}
+.citizen-account-shell .ca-nav{top:66px;border-radius:11px}
+.ca-topic-tabs button{display:grid;align-content:start;gap:7px;min-height:132px;padding:13px 14px;text-align:left;background:#fff}
+.ca-topic-tabs .ca-topic-number{color:#315d9a;font-size:10px;font-weight:850;letter-spacing:.12em}
+.ca-topic-tabs button strong{font-size:14px;line-height:1.35}
+.ca-topic-tabs button small{color:#536174;font-size:12px;line-height:1.45}
+.ca-topic-tabs button b{align-self:end;margin-top:auto;color:#2458e8;font-size:11px}
+.ca-topic-tabs button[aria-pressed=true]{background:#172b45;border-color:#172b45;color:#fff}
+.ca-topic-tabs button[aria-pressed=true] .ca-topic-number,.ca-topic-tabs button[aria-pressed=true] small,.ca-topic-tabs button[aria-pressed=true] b{color:#fff}
+.ca-topic-tabs button[aria-pressed=true] small{opacity:.88}
+.ca-topic-tabs button:focus-visible{outline:3px solid #78a1ff;outline-offset:3px}
+@media(max-width:480px){.ca-masthead{min-height:54px;gap:8px}.ca-brand small{font-size:8px}.ca-brand strong{font-size:12px}.ca-masthead-account{gap:6px;font-size:8px}.ca-masthead-account i{width:38px;height:38px}.citizen-account-shell .ca-nav{top:62px}.citizen-account-shell .ca-hero{padding:12px 1px 15px}.citizen-account-shell .ca-hero h1{font-size:34px}.ca-topic-tabs button{min-height:145px;padding:11px}}
