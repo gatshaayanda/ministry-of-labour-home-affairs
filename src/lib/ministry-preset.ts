@@ -157,6 +157,15 @@ const ministryServices = [
         "sourceTitle": "Government of Botswana — Civil Registration fee information",
         "sourceUrl": "https://www.gov.bw/taxonomy/term/95?page=2",
         "verifiedAt": "2026-12-28"
+      },
+      {
+        "id": "name-change-other-reasons",
+        "label": "Change of name for reasons other than marriage",
+        "kind": "fixed",
+        "amount": 100,
+        "sourceTitle": "Government of Botswana — Civil Registration, Change of Name service",
+        "sourceUrl": "https://gov.bw/taxonomy/term/95?page=1",
+        "verifiedAt": "2026-12-28"
       }
     ]
   },
@@ -168,7 +177,37 @@ const ministryServices = [
     "description": "Guidance on civil marriage registration, certificates and record enquiries.",
     "media": "",
     "mediaType": "image",
-    "active": true
+    "active": true,
+    "feeSchedule": [
+      {
+        "id": "marriage-property-instrument",
+        "label": "Marriage property instrument",
+        "kind": "fixed",
+        "amount": 20,
+        "sourceTitle": "Government of Botswana — Civil Registration, Marriage Registration and name-change fee listings",
+        "sourceUrl": "https://gov.bw/taxonomy/term/95?page=0",
+        "verifiedAt": "2026-12-28"
+      },
+      {
+        "id": "marriage-after-banns",
+        "label": "Marriage solemnisation after banns (normal)",
+        "kind": "fixed",
+        "amount": 40,
+        "sourceTitle": "Government of Botswana — Civil Registration, Marriage Registration and name-change fee listings",
+        "sourceUrl": "https://gov.bw/taxonomy/term/95?page=0",
+        "verifiedAt": "2026-12-28"
+      },
+      {
+        "id": "marriage-special-license",
+        "label": "Special marriage licence and solemnisation",
+        "kind": "fixed",
+        "amount": 190,
+        "details": "P150 special licence plus P40 solemnisation.",
+        "sourceTitle": "Government of Botswana — Civil Registration, Marriage Registration and name-change fee listings",
+        "sourceUrl": "https://gov.bw/taxonomy/term/95?page=0",
+        "verifiedAt": "2026-12-28"
+      }
+    ]
   },
   {
     "id": "identity-death",
@@ -911,6 +950,49 @@ const ministryServices = [
         "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
         "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
+      },
+      {
+        "id": "imm-consultant-registration",
+        "label": "Immigration consultant certificate — registration application",
+        "kind": "fixed",
+        "amount": 5000,
+        "details": "Non-refundable application fee.",
+        "effectiveFrom": "2026-04-02",
+        "sourceTitle": "Botswana e-Laws — Immigration (Consultants) Amendment Regulations, SI 47 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/047.pdf",
+        "verifiedAt": "2026-12-28"
+      },
+      {
+        "id": "imm-consultant-renewal",
+        "label": "Immigration consultant certificate — renewal",
+        "kind": "fixed",
+        "amount": 3000,
+        "details": "Application submitted three months before certificate expiry.",
+        "effectiveFrom": "2026-04-02",
+        "sourceTitle": "Botswana e-Laws — Immigration (Consultants) Amendment Regulations, SI 47 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/047.pdf",
+        "verifiedAt": "2026-12-28"
+      },
+      {
+        "id": "imm-consultant-late-renewal",
+        "label": "Immigration consultant certificate — late renewal charge",
+        "kind": "fixed",
+        "amount": 4000,
+        "details": "Additional fee if renewal is made within three months after expiry. After more than three months, the application is treated as a new registration (P5,000).",
+        "effectiveFrom": "2026-04-02",
+        "sourceTitle": "Botswana e-Laws — Immigration (Consultants) Amendment Regulations, SI 47 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/047.pdf",
+        "verifiedAt": "2026-12-28"
+      },
+      {
+        "id": "imm-consultant-appeal",
+        "label": "Immigration consultant — appeal to the Minister",
+        "kind": "fixed",
+        "amount": 1500,
+        "effectiveFrom": "2026-04-02",
+        "sourceTitle": "Botswana e-Laws — Immigration (Consultants) Amendment Regulations, SI 47 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/047.pdf",
+        "verifiedAt": "2026-12-28"
       }
     ]
   },
@@ -1197,29 +1279,7 @@ const ministryServices = [
     "description": "Guidance for registered societies and community organisations seeking information about records, updates and compliance.",
     "media": "",
     "mediaType": "image",
-    "active": true,
-    "feeSchedule": [
-      {
-        "id": "society-association-church-compliance",
-        "label": "Society registration — associations and churches",
-        "kind": "fixed",
-        "amount": 500,
-        "details": "Non-refundable fee.",
-        "sourceTitle": "Government of Botswana — Societies Registration service",
-        "sourceUrl": "https://gov.bw/taxonomy/term/133?page=1",
-        "verifiedAt": "2026-12-28"
-      },
-      {
-        "id": "society-other-compliance",
-        "label": "Society registration — all other societies",
-        "kind": "fixed",
-        "amount": 250,
-        "details": "Non-refundable fee.",
-        "sourceTitle": "Government of Botswana — Societies Registration service",
-        "sourceUrl": "https://gov.bw/taxonomy/term/133?page=1",
-        "verifiedAt": "2026-12-28"
-      }
-    ]
+    "active": true
   },
   {
     "id": "libraries",
