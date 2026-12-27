@@ -1,0 +1,19 @@
+.mf-summary{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .65rem;margin-top:.8rem;padding:.65rem .8rem;border:1px solid var(--ministry-line,#d8d9d7);border-radius:.7rem;background:var(--ministry-paper,#fff);color:var(--ministry-ink,#14253c)}
+.mf-summary-label{font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ministry-muted,#465568)}
+.mf-summary strong{font-size:.95rem;font-weight:750;color:var(--ministry-ink,#14253c)}
+.mf-summary small{flex-basis:100%;font-size:.75rem;color:var(--ministry-muted,#465568)}
+.mf-detail{margin:1.1rem 0;padding:1rem;border:1px solid var(--ministry-line,#d8d9d7);border-radius:.85rem;background:var(--ministry-paper,#fff);color:var(--ministry-ink,#14253c)}
+.mf-detail-heading{margin-bottom:.85rem}
+.mf-detail-heading h3{margin:.25rem 0 0;font-size:1.15rem;line-height:1.3;color:var(--ministry-ink,#14253c)}
+.mf-section+.mf-section{margin-top:1rem}
+.mf-section h4{margin:0 0 .55rem;font-size:.82rem;font-weight:800;color:var(--ministry-ink,#14253c)}
+.mf-rows{display:grid;gap:.55rem}
+.mf-row{padding:.75rem;border:1px solid var(--ministry-line,#d8d9d7);border-radius:.65rem;background:var(--ministry-surface,#f7f7f4)}
+.mf-row-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}
+.mf-row-heading strong{font-size:.88rem;line-height:1.4;color:var(--ministry-ink,#14253c)}
+.mf-row-heading b{flex-shrink:0;font-size:.88rem;font-weight:800;color:var(--ministry-ink,#14253c);text-align:right}
+.mf-row p{margin:.35rem 0 0;font-size:.78rem;line-height:1.5;color:var(--ministry-muted,#465568)}
+.mf-row-meta{display:flex;flex-wrap:wrap;gap:.35rem .75rem;margin-top:.55rem;font-size:.7rem;line-height:1.45;color:var(--ministry-muted,#465568)}
+.mf-row-meta a{color:var(--ministry-blue,#173f78);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.mf-upcoming{padding-top:.85rem;border-top:1px solid var(--ministry-line,#d8d9d7)}
+@media(max-width:520px){.mf-detail{padding:.75rem;margin:.85rem 0}.mf-row{padding:.65rem}.mf-row-heading{gap:.45rem}.mf-row-heading strong,.mf-row-heading b{font-size:.82rem}.mf-row-meta{font-size:.68rem}}
