@@ -1,0 +1,4 @@
+.ministry-language-toggle{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid #b9c5d2;border-radius:999px;background:#fff;color:#173b69}
+.ministry-language-toggle button{display:grid;place-items:center;min-width:2.1rem;min-height:1.9rem;padding:.35rem .45rem;border:1px solid transparent;border-radius:999px;background:transparent;color:#173b69;font:800 .68rem/1 ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+.ministry-language-toggle button[aria-pressed="true"]{border-color:#173b69;background:#173b69;color:#fff}
+.ministry-language-toggle button:focus-visible{outline:3px solid #8bb9f4;outline-offset:2px}
