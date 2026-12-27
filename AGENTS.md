@@ -1,3 +1,38 @@
+# Ministry OS — binding product-owner execution rules
+
+These Ministry OS rules take precedence over inherited portfolio/Iteration 13 instructions wherever they conflict. Ministry OS is the product being built; the product owner controls scope and sequence. Work one layer at a time, preserve existing accepted behavior, and do not introduce unrelated changes.
+
+## Product presentation and operating standard
+
+- The Ministry OS citizen and staff experience is to look and feel like the Ministry's institutional service system: official in presentation, clear, useful, polished and mobile-friendly.
+- Do not add front-end prototype labels, "awaiting approval" banners, disclaimers, artificial demo/prototype separation, or other caveat-led presentation.
+- Preserve the current working citizen enquiry submissions, Citizen Account, Ministry Briefcase and its existing demo access, Firebase data paths, CRUD, service catalogue and PWA behavior unless the current task explicitly scopes a change.
+- Use the actual current implementation and repository state as evidence. Do not describe functionality as live/connected if it has not been verified; do not treat documentation as proof of runtime behavior.
+- The exact accepted recovery point is commit `fe4b6bb547a4327dfa11262c2863a8d11c6a9ef7` on `golden/ministry-os-2026-12-27`. Keep that branch unchanged.
+
+## Mandatory owner-directed work order
+
+Complete and verify each layer before moving to the next. The numeric labels are intentionally in this order:
+
+0. Protect the exact golden baseline and correct documentation to describe Ministry OS and its actual current system.
+5. Rendered visual finishing and QA: mobile, desktop, accessibility and interactions.
+2. Fee/pricing presentation: staff fee records and citizen-facing service fees must derive from the same data; verify amounts, categories and effective dates from authoritative Botswana government sources.
+1. Ministry chat guide: visible, useful, mobile-friendly and connected to real Ministry service and enquiry journeys.
+4. Setswana: complete bilingual citizen journey, including offline and enquiry states.
+3. Offline enquiry outbox: durable, identity-safe, duplicate-resistant submission, synchronization and recovery.
+6. Production-readiness boundary: **deferred until the product owner explicitly directs this layer.** Do not initiate it beforehand.
+
+Do not reorder, skip ahead, combine unrelated work, independently redefine requirements, or start layer 6 without explicit owner instruction. If a layer encounters an implementation blocker, report the concrete blocker and preserve the work order.
+
+## Recovery/change process
+
+- Before a substantial change, inspect the current `main` commit, protected golden branch, relevant source and project instructions.
+- Keep diffs tightly scoped to the active layer. Never reset or wholesale overwrite `main` to recover from a regression.
+- Push scoped changes to `main` as requested and verify the resulting SHA and available CI. Report build/CI, deployment and rendered/browser/device QA separately and honestly.
+- Offline PWA comparison is required after the ordered work reaches the relevant point: inspect Ministry OS and `gatshaayanda/purepress` implementations directly, including worker/cache logic, offline paths, identity handling, submission queue, duplicate protection and reconnect recovery. Do not infer parity from prose alone.
+
+---
+
 
 
 # Ministry OS — December 2026 direction and product-owner handoff
