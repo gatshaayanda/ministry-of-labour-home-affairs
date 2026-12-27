@@ -24,7 +24,8 @@ const CITIZEN_SAVED_SERVICES_KEY = "ministry:citizen-saved-services:v1";
 const emptyDraft:CitizenEnquiryDraft = {fullName:"",email:"",phone:"",message:"",preferredLanguage:"en"};
 const serviceCardDescription=(description:string)=>description.replace(/\s*This is guidance and enquiry support only; it is not an official government fee or confirmation of an application outcome\.?/gi,"").trim();
 
-export default function CitizenAccountPage() {\n const [language] = useMinistryLanguage();
+export default function CitizenAccountPage() {
+ const [language] = useMinistryLanguage();
  const [user,setUser]=useState<{name:string;email:string}|null>(null);
  const [authReady,setAuthReady]=useState(false);
  const [requests,setRequests]=useState<Array<MinistryCloudRequest & {id:string}>>([]);
@@ -42,7 +43,8 @@ export default function CitizenAccountPage() {\n const [language] = useMinistryL
  const [ministryServices,setMinistryServices]=useState<MinistryService[]>(MINISTRY_BUNDLED_SERVICES);
  useEffect(()=>{let live=true;void loadMinistryServiceCatalogue().then(services=>{if(live)setMinistryServices(services);});return()=>{live=false};},[]);
  const currentDraft=selectedServiceId?enquiryDrafts[selectedServiceId]||emptyDraft:emptyDraft;
- function updateCurrentDraft(field:keyof CitizenEnquiryDraft,value:string){if(!selectedServiceId)return;setEnquiryDrafts(current=>({...current,[selectedServiceId]:{...(current[selectedServiceId]||emptyDraft),[field]:value}}));}\n useEffect(()=>{if(!selectedServiceId)return;setEnquiryDrafts(current=>({...current,[selectedServiceId]:{...(current[selectedServiceId]||emptyDraft),preferredLanguage:language}}));},[language,selectedServiceId]);
+ function updateCurrentDraft(field:keyof CitizenEnquiryDraft,value:string){if(!selectedServiceId)return;setEnquiryDrafts(current=>({...current,[selectedServiceId]:{...(current[selectedServiceId]||emptyDraft),[field]:value}}));}
+ useEffect(()=>{if(!selectedServiceId)return;setEnquiryDrafts(current=>({...current,[selectedServiceId]:{...(current[selectedServiceId]||emptyDraft),preferredLanguage:language}}));},[language,selectedServiceId]);
  function openServiceDirectory(nextTopic?:string){if(nextTopic&&isMinistryCategory(nextTopic))setTopic(nextTopic);setSelectedServiceId(null);setEnquiryStage("editing");setSection("services");}
  function openDraft(serviceId:string){const service=ministryServices.find(item=>item.id===serviceId);if(!service)return;setTopic(service.industry==="Employment Services"||service.industry==="Labour & Workplace"?topics[1]:service.industry==="Immigration & Citizenship"?(service.id==="imm-citizenship"?topics[3]:topics[2]):topics[0]);setSelectedServiceId(serviceId);setEnquiryStage("editing");setSection("services");}
  function toggleSavedService(serviceId:string){setSavedServiceIds(current=>current.includes(serviceId)?current.filter(id=>id!==serviceId):[...current,serviceId]);}
