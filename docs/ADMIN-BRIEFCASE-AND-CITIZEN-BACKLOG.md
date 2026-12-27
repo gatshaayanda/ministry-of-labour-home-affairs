@@ -93,3 +93,9 @@ The Briefcase now requires individual Google sign-in and a matching Firestore `a
 ## Follow-up implementation — 26 December 2026
 
 The standalone Citizen Account My services catalogue now merges the bundled Ministry preset with staff-managed Firestore `ministryServices` records. Published/active records override the matching preset; archived/draft/inactive records are excluded; Firestore failure leaves the bundled catalogue available. The `ministryServices` Firestore rule was changed to allow public reads because this collection contains public service-directory content, while all writes remain admin-only. This rules change must still be deployed to Firebase before the live catalogue can be verified. Confirm the public homepage directory separately; the integration just added is for the standalone `/account` catalogue.
+
+
+## Homepage concise design and announcement behavior — 27 December 2026
+- Homepage order: optional compact alert strip, four task/category cards, compact Ministry News card, search and full catalogue.
+- News Desk alert controls: article checkbox, info/urgent style and optional expiry date. Published articles only; unpublish or expiry removes alert. Dismissal is local to browser.
+- Owner QA should check publish/unpublish, expiry, dismiss/reload, article links, compact header, category navigation and no sample placeholders.
