@@ -754,7 +754,7 @@ The active next workstream is finishing and owner-QA'ing the Ministry Briefcase 
 
 
 ### Citizen homepage concise redesign + newsroom alerts — 27 December 2026
-- Four citizen-recognition category cards remain the primary service discovery flow, followed by search and catalogue.
-- The former large three-article homepage news block is replaced by a conditional alert strip; routine Ministry News is a compact News Centre card after the category cards.
+- Homepage order is: masthead → optional urgent/informational announcement strip → compact editorial Ministry News feature → four citizen-recognition category cards → service search and catalogue.
+- Ministry News is placed near the top so citizens see updates promptly, but remains a restrained single-story feature rather than a large feed; service discovery remains the main task.
 - News Desk can flag a published article as an informational or urgent homepage alert with optional expiry. Citizen dismissal is browser-local; unpublishing or expiry removes it for everyone. No sample alerts are rendered.
 - Compact sticky header retains direct Citizen Account icon navigation. Verify exact commit CI, live deployment and mobile behavior before owner QA.
