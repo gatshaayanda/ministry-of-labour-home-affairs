@@ -153,7 +153,7 @@ export default function CitizenAccountPage() {
    {!user&&<p className="ca-signin-note">Signing in with Google provides account access only; it is not legal identity verification.</p>}
   </>}
   {section==="services"&&<section className="ca-panel ca-directory">
-   <div className="ca-panel-heading"><div><span className="ca-eyebrow">MINISTRY SERVICE DIRECTORY</span><h2>Services in {topic}.</h2><p>{MINISTRY_CATEGORY_DESCRIPTIONS[topic]} Browse the published service guide and save useful services for quick access.</p></div></div>
+   <div className="ca-panel-heading"><div><span className="ca-eyebrow">MINISTRY SERVICE DIRECTORY</span><p>{MINISTRY_CATEGORY_DESCRIPTIONS[topic]} Browse the published service guide and save useful services for quick access.</p></div></div>
    {savedServices.length>0&&<div className="ca-saved-strip"><strong>Saved by you</strong><div>{savedServices.map(service=><button type="button" key={service.id} onClick={()=>openDraft(service.id)}>{service.name} →</button>)}</div></div>}
    <div className="ca-topic-tabs" aria-label="Service categories">{topics.map((item,index)=><button key={item} type="button" onClick={()=>{setTopic(item);setSelectedServiceId(null);setEnquiryStage("editing");setServiceQuery("");}} aria-pressed={topic===item}><span className="ca-topic-number">0{index+1}</span><strong>{item}</strong><small>{MINISTRY_CATEGORY_DESCRIPTIONS[item]}</small><b>{topic===item?"Selected":"Explore services →"}</b></button>)}</div>
    <label className="ca-search">Search Ministry services<input type="search" value={serviceQuery} onChange={event=>setServiceQuery(event.target.value)} placeholder="Try Omang, passport, birth, wages…" /></label>
