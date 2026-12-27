@@ -202,5 +202,5 @@ export default function CitizenAccountPage() {\n const [language] = useMinistryL
 
    <MinistryServiceGuide services={ministryServices} onOpenCitizenAccount={(serviceId,nextTopic)=>{if(serviceId){openDraft(serviceId);}else{openServiceDirectory(nextTopic);}}}/>
   <footer className="ca-footer"><span>MINISTRY OF LABOUR AND HOME AFFAIRS · BOTSWANA</span><p>Google sign-in confirms access to this account; it is not proof of legal identity or eligibility. Official applications and decisions remain with the responsible authorities.</p><Link href="/">Return to Ministry OS →</Link></footer>
- </div></main>;
+ </div></main></MinistryTranslationBoundary>;
 }
