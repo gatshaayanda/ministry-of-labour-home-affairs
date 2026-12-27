@@ -2,14 +2,14 @@
 
 import type { MinistryFeeRecord } from "@/lib/ministry-fees";
 import { formatMinistryFee, resolveMinistryFeeSchedule, summarizeMinistryFees } from "@/lib/ministry-fees";
-import "@/app/ministry-fees.css";
+import "@/app/ministry-fees.css";\nimport MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";\nimport { useMinistryLanguage } from "@/lib/useMinistryLanguage";
 
 export default function MinistryFeeDisplay({ feeSchedule, variant = "detail" }: { feeSchedule?: MinistryFeeRecord[]; variant?: "compact" | "detail" }) {
-  if (!feeSchedule?.length) return null;
+  const [language] = useMinistryLanguage();\n  if (!feeSchedule?.length) return null;
   const sections = resolveMinistryFeeSchedule(feeSchedule);
   const summary = summarizeMinistryFees(feeSchedule);
   if (variant === "compact") {
-    return <div className="mf-summary" aria-label="Service fee information">
+    return <MinistryTranslationBoundary language={language}><div className="mf-summary" aria-label="Service fee information">
       <span className="mf-summary-label">Fee</span>
       <strong>{summary}</strong>
       {sections.upcoming[0] && <small>New rates from {sections.upcoming[0].effectiveFrom}</small>}
@@ -26,7 +26,7 @@ export default function MinistryFeeDisplay({ feeSchedule, variant = "detail" }: 
       </div>
     </div>
   </article>);
-  return <section className="mf-detail" aria-labelledby="ministry-fee-title">
+  return <MinistryTranslationBoundary language={language}><section className="mf-detail" aria-labelledby="ministry-fee-title">
     <header className="mf-detail-heading"><span className="mf-summary-label">SERVICE FEES</span><h3 id="ministry-fee-title">Fees and charges</h3></header>
     {sections.current.length > 0 && <div className="mf-section"><h4>Current rates</h4><div className="mf-rows">{renderRows(sections.current)}</div></div>}
     {sections.upcoming.length > 0 && <div className="mf-section mf-upcoming"><h4>Upcoming rates</h4><div className="mf-rows">{renderRows(sections.upcoming)}</div></div>}
