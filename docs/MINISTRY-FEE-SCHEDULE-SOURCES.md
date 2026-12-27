@@ -32,7 +32,7 @@
 
 ## Passport services
 
-- **Current standard rates through 31 December 2026:** Government of Botswana passport application page, https://gov.bw/immigration/botswana-passport-application?page=1 — age 18+ P260, ages 16–17 P260, ages 0–15 P100. Current Emergency Travel Document P12: https://gov.bw/taxonomy/term/69?page=6
+- **Current standard rates through 31 December 2026:** Government of Botswana passport application page, https://gov.bw/immigration/botswana-passport-application?page=1 — age 18+ P260, ages 16–17 P260, ages 0–15 P100. Current Emergency Travel Document P12: https://gov.bw/taxonomy/term/96?page=1
 - **Current lost/stolen replacement component through 31 December 2026:** Botswana Parliament Hansard (13 November 2025), https://www.parliament.gov.bw/documents/DAILY-HANSARD--13-NOVEMBER-2025---SONA-Meeting--1st-Meeting-of-the-13th-Parliament_03_46_25_09_12_2025.pdf — records the P1,000 replacement penalty component in addition to the P260 passport issue fee (P1,260 total).
 - **Revised fee amounts:** Botswana Daily News (BOPA), “Passport Costs Lead to Fee Increase” (29 October 2026), https://dailynews.gov.bw/news-detail/93898 — ordinary passport P400, under-16 passport P200, official passport P600, diplomatic passport P800, Emergency Travel Document P100, lost/stolen/soiled e-passport replacement P2,000.
 - **Effective date:** 1 January 2027. Ministry postponement announcement carried by Botswana Daily News (BOPA), 3 November 2026: https://dailynews.gov.bw/news-detail/93950. The source amounts and the implementation date are recorded separately in the fee schedule.
@@ -44,7 +44,8 @@
 - **Source:** Botswana e-Laws, Immigration (Amendment) Regulations, SI 122 of 2026, published 28 August 2026: https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/122.pdf
 - **Recorded application rates:** employee residence permit P1,500; investor residence permit P2,500; employee work permit P2,000; investor work permit P3,000.
 - **Renewal rates:** employee residence P1,500; investor residence P2,500; employee work P3,000; investor work P3,000.
-- **Other recorded rates:** permanent residence P6,000; variation residence/permanent residence P1,000 and work permit P3,000; certificate of exemption P5,000; replacement permit/exemption certificate P2,000; appeal against permit refusal P1,500; appeal against exemption certificate rejection P1,500; late renewal penalty P500 plus P20 per continuing day, up to six months.
+- **Other recorded rates:** permanent residence P6,000; variation residence/permanent residence P1,000 and work permit P3,000; Immigration certificate of exemption P5,000; replacement permit/Immigration exemption certificate P2,000; appeal against permit refusal P1,500; appeal against Immigration exemption certificate rejection P1,500; late renewal penalty P500 plus P20 per continuing day, up to six months.
+- **Separate Labour service:** Labour Exemption Certificate for Permanent Residents is P3,000 per applicant on the Government of Botswana Labour Administration page, https://gov.bw/taxonomy/term/133?page=1. This is distinct from the P5,000 Immigration certificate-of-exemption application under SI 122.
 - **Effective:** 28 August 2026.
 
 ### Visa services
@@ -78,8 +79,9 @@ Society registration fee records are not reused for the separate Society Complia
 ### Trade unions, employers’ organisations and recruiter licensing
 
 - **Source:** Botswana e-Laws, Employment and Labour Relations Regulations, SI 129 of 2026, published 31 August 2026: https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/129.pdf
-- **Effective:** 31 August 2026.
+- **Published:** 31 August 2026. **Effective with the Employment and Labour Relations Act:** 1 September 2026.
 - **Recorded Schedule 2:** registration of trade union/federation/employers’ organisation P1,000; change of name free; change of constitution/rules P10 per word; registration of amended constitution P10 per word; notice of change in officers free; recruiter licence Type A P10,000 / Type B P15,000; renewals A P10,000 / B P15,000; recruiter permit A P200 / B P350; renewals A P200 / B P350.
+- The older Government of Botswana Labour Administration listing at https://gov.bw/taxonomy/term/133?page=1 shows legacy union fees (P10 registration, P1 per word and P1 for officer changes). The newer SI 129 of 2026 fee schedule supersedes those older amounts.
 
 ### Public libraries and archives
 
