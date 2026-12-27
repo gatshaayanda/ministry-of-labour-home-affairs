@@ -3,7 +3,8 @@
 import ServiceGuide from "@/app/ServiceGuide";
 import MinistryNewsPreview from "@/components/MinistryNewsPreview";
 import MinistryAnnouncementAlert from "@/components/MinistryAnnouncementAlert";
-import MinistryFeeDisplay from "@/components/MinistryFeeDisplay";\nimport MinistryServiceGuide from "@/components/MinistryServiceGuide";
+import MinistryFeeDisplay from "@/components/MinistryFeeDisplay";
+import MinistryServiceGuide from "@/components/MinistryServiceGuide";
 import type { MinistryFeeRecord } from "@/lib/ministry-fees";
 import ServiceMediaPicker from "@/app/ServiceMediaPicker";
 import AnnouncementImagePicker from "@/app/AnnouncementImagePicker";
