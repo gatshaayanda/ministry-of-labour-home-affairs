@@ -1,7 +1,8 @@
 "use client";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
-import MINISTRY_PRESET from "@/lib/ministry-preset";\nimport type { MinistryFeeRecord } from "@/lib/ministry-fees";
+import MINISTRY_PRESET from "@/lib/ministry-preset";
+import type { MinistryFeeRecord } from "@/lib/ministry-fees";
 
 export type MinistryCatalogueService = (typeof MINISTRY_PRESET.data.services)[number] & { feeSchedule?: MinistryFeeRecord[]; feeType?: "none" | "fixed" | "varies"; feeAmount?: number | string; feeDescription?: string; feeSource?: string };
 export const MINISTRY_CATEGORIES = ["Identity & life events","Work & employment","Immigration & permits","Citizenship"] as const;
