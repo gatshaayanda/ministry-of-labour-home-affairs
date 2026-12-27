@@ -101,7 +101,7 @@ export default function CitizenAccountPage() {
   window.addEventListener("online",onOnline);
   return()=>{unsubscribe();window.removeEventListener("online",onOnline);};
  },[]);
- async function connect(){setBusy(true);setError("");try{await signInCitizenWithGoogle();}catch(e){setError(e instanceof Error?e.message:"Sign-in could not be completed.");}finally{setBusy(false);}}
+ async function connect(){setBusy(true);setError("");try{await signInCitizenWithGoogle();}catch(e){setError("Sign-in could not be completed.");}finally{setBusy(false);}}
  async function retryCitizenOutbox(){
   setError("");
   try{
@@ -109,7 +109,7 @@ export default function CitizenAccountPage() {
    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),Promise.resolve(loadPendingMinistryCitizenRequests())]);
    setRequests(cloud);setPendingRequests(pending);
    if(result.remaining>0)setError(result.error?`Synchronisation diagnostic: ${result.error}`:"Your enquiry is still queued locally. Synchronisation has not completed.");
-  }catch(e){setError(e instanceof Error?e.message:"Synchronisation failed with an unknown error.");}
+  }catch(e){setError("Synchronisation failed with an unknown error.");}
  }
  async function submitEnquiry(){
   if(!selectedService||!selectedServiceId)return;
@@ -133,8 +133,8 @@ export default function CitizenAccountPage() {
     setRequests(cloud);setPendingRequests(pending);
     if(!pending.some(item=>item.id===id))setEnquiryStage("submitted");
     else setError(result.error?`Synchronisation diagnostic: ${result.error}`:"Your enquiry is saved on this device, but has not yet reached the Ministry system. It will retry when you're back online.");
-   }).catch(e=>setError(e instanceof Error?e.message:"Your enquiry is saved on this device, but cloud synchronisation is still pending."));
-  }catch(e){setError(e instanceof Error?e.message:"Your enquiry could not be saved. Your draft has been kept so you can try again.");}
+   }).catch(e=>setError("Your enquiry is saved on this device, but cloud synchronisation is still pending."));
+  }catch(e){setError("Your enquiry could not be saved. Your draft has been kept so you can try again.");}
   finally{setBusy(false);}
  }
  const navItems:Array<{id:AccountSection;label:string}>=[{id:"overview",label:"Overview"},{id:"services",label:"My services"},{id:"activity",label:"Activity"},{id:"profile",label:"Profile"}];
