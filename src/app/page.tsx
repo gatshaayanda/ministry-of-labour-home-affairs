@@ -3,7 +3,7 @@
 import ServiceGuide from "@/app/ServiceGuide";
 import MinistryNewsPreview from "@/components/MinistryNewsPreview";
 import MinistryAnnouncementAlert from "@/components/MinistryAnnouncementAlert";
-import MinistryFeeDisplay from "@/components/MinistryFeeDisplay";
+import MinistryFeeDisplay from "@/components/MinistryFeeDisplay";\nimport MinistryServiceGuide from "@/components/MinistryServiceGuide";
 import type { MinistryFeeRecord } from "@/lib/ministry-fees";
 import ServiceMediaPicker from "@/app/ServiceMediaPicker";
 import AnnouncementImagePicker from "@/app/AnnouncementImagePicker";
@@ -13,7 +13,7 @@ import RacingWarmup from "@/app/games/racing-warmup";
 import ReceiptDocument from "@/app/ReceiptDocument";
 import AdminMoneyInsights from "@/app/AdminMoneyInsights";
 import MINISTRY_PRESET from "@/lib/ministry-preset";
-import { loadMinistryServiceCatalogue, MINISTRY_CATEGORY_GROUPS } from "@/lib/ministry-service-catalogue";
+import { loadMinistryServiceCatalogue, MINISTRY_CATEGORY_GROUPS, type MinistryCatalogueService } from "@/lib/ministry-service-catalogue";
 import { loadMyMinistryRequests, saveMinistryCitizenRequest, signInCitizenWithGoogle, queueMinistryCitizenRequest, syncMinistryCitizenOutbox, type MinistryRequestInput } from "@/lib/ministry-citizen-cloud";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
@@ -1575,7 +1575,7 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
       onOpenAccount={() => { setView("account"); setNotice(""); }}
       onOpenAdmin={openAdminGuide}
       onOpenStorefront={() => { setView("shop"); setNotice(""); }}
-    />}
+    />}\n    {isMinistryExperience && view === "shop" && <MinistryServiceGuide services={activeServices as MinistryCatalogueService[]} onOpenCitizenAccount={(serviceId, topic) => { window.location.assign(serviceId ? "/account?service=" + encodeURIComponent(serviceId) + "&topic=" + encodeURIComponent(topic || "") : "/account?topic=" + encodeURIComponent(topic || "")); }} />}
 
 
     {view === "shop" && <>
