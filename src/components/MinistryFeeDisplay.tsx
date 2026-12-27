@@ -30,5 +30,5 @@ export default function MinistryFeeDisplay({ feeSchedule, variant = "detail" }: 
     <header className="mf-detail-heading"><span className="mf-summary-label">SERVICE FEES</span><h3 id="ministry-fee-title">Fees and charges</h3></header>
     {sections.current.length > 0 && <div className="mf-section"><h4>Current rates</h4><div className="mf-rows">{renderRows(sections.current)}</div></div>}
     {sections.upcoming.length > 0 && <div className="mf-section mf-upcoming"><h4>Upcoming rates</h4><div className="mf-rows">{renderRows(sections.upcoming)}</div></div>}
-  </section>;
+  </section></MinistryTranslationBoundary>;
 }
