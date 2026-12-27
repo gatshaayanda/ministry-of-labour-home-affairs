@@ -55,7 +55,7 @@ export default function CitizenAccountPage() {
  }
  useEffect(()=>{try{window.localStorage.setItem(CITIZEN_DRAFTS_KEY,JSON.stringify(enquiryDrafts));}catch{}},[enquiryDrafts]);
  useEffect(()=>{try{window.localStorage.setItem(CITIZEN_SAVED_SERVICES_KEY,JSON.stringify(savedServiceIds));}catch{}},[savedServiceIds]);
- const topicServices=ministryServices.filter(service=>ministryServiceMatchesCategory(service,topic));
+ const topicServices=ministryServices;
  const visibleServices=topicServices.filter(service=>(service.name+" "+service.description).toLowerCase().includes(serviceQuery.trim().toLowerCase()));
  const selectedService=ministryServices.find(service=>service.id===selectedServiceId);
  const draftIds=useMemo(()=>Object.keys(enquiryDrafts).filter(id=>{const d=enquiryDrafts[id];return !!d&&(!!d.fullName||!!d.email||!!d.phone||!!d.message);}),[enquiryDrafts]);
@@ -153,9 +153,9 @@ export default function CitizenAccountPage() {
    {!user&&<p className="ca-signin-note">Signing in with Google provides account access only; it is not legal identity verification.</p>}
   </>}
   {section==="services"&&<section className="ca-panel ca-directory">
-   <div className="ca-panel-heading"><div><span className="ca-eyebrow">MINISTRY SERVICE DIRECTORY</span><p>{MINISTRY_CATEGORY_DESCRIPTIONS[topic]} Browse the published service guide and save useful services for quick access.</p></div></div>
+   <div className="ca-panel-heading"><div><span className="ca-eyebrow">MINISTRY SERVICE DIRECTORY</span><p>Browse the published Ministry service guide, search across services and save useful services for quick access.</p></div></div>
    {savedServices.length>0&&<div className="ca-saved-strip"><strong>Saved by you</strong><div>{savedServices.map(service=><button type="button" key={service.id} onClick={()=>openDraft(service.id)}>{service.name} →</button>)}</div></div>}
-   <div className="ca-topic-tabs" aria-label="Service categories">{topics.map((item,index)=><button key={item} type="button" onClick={()=>{setTopic(item);setSelectedServiceId(null);setEnquiryStage("editing");setServiceQuery("");}} aria-pressed={topic===item}><span className="ca-topic-number">0{index+1}</span><strong>{item}</strong><small>{MINISTRY_CATEGORY_DESCRIPTIONS[item]}</small><b>{topic===item?"Selected":"Explore services →"}</b></button>)}</div>
+   
    <label className="ca-search">Search Ministry services<input type="search" value={serviceQuery} onChange={event=>setServiceQuery(event.target.value)} placeholder="Try Omang, passport, birth, wages…" /></label>
    {selectedService?<article className="ca-service-detail"><button type="button" className="ca-back-button" onClick={()=>{setSelectedServiceId(null);setEnquiryStage("editing");}}>← Back to {topic}</button>
     <div className="ca-service-detail-head"><div><span className="ca-eyebrow">{topic.toUpperCase()} / SERVICE GUIDANCE</span><h2>{selectedService.name}</h2></div><button type="button" style={secondary} onClick={()=>toggleSavedService(selectedService.id)}>{savedServiceIds.includes(selectedService.id)?"★ Saved":"☆ Save service"}</button></div>
