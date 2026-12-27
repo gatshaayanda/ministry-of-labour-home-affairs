@@ -2,10 +2,13 @@
 
 import type { MinistryFeeRecord } from "@/lib/ministry-fees";
 import { formatMinistryFee, resolveMinistryFeeSchedule, summarizeMinistryFees } from "@/lib/ministry-fees";
-import "@/app/ministry-fees.css";\nimport MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";\nimport { useMinistryLanguage } from "@/lib/useMinistryLanguage";
+import "@/app/ministry-fees.css";
+import MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";
+import { useMinistryLanguage } from "@/lib/useMinistryLanguage";
 
 export default function MinistryFeeDisplay({ feeSchedule, variant = "detail" }: { feeSchedule?: MinistryFeeRecord[]; variant?: "compact" | "detail" }) {
-  const [language] = useMinistryLanguage();\n  if (!feeSchedule?.length) return null;
+  const [language] = useMinistryLanguage();
+  if (!feeSchedule?.length) return null;
   const sections = resolveMinistryFeeSchedule(feeSchedule);
   const summary = summarizeMinistryFees(feeSchedule);
   if (variant === "compact") {
