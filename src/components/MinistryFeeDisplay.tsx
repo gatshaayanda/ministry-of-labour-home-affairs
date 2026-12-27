@@ -16,7 +16,7 @@ export default function MinistryFeeDisplay({ feeSchedule, variant = "detail" }: 
       <span className="mf-summary-label">Fee</span>
       <strong>{summary}</strong>
       {sections.upcoming[0] && <small>New rates from {sections.upcoming[0].effectiveFrom}</small>}
-    </div>;
+    </div></MinistryTranslationBoundary>;
   }
   const renderRows = (rows: MinistryFeeRecord[]) => rows.map(row => <article className="mf-row" key={row.id}>
     <div className="mf-row-main">
