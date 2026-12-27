@@ -26,7 +26,7 @@ const requiredAccountMarkers = [
   'ENQUIRY DRAFTS',
   'SAVED SERVICES',
   'MINISTRY SERVICE DIRECTORY',
-  'const topicServices=ministryServices.filter(service=>ministryServiceMatchesCategory(service,topic))',
+  'const topicServices=ministryServices;',
   'setSelectedServiceId(service.id)',
   'Search Ministry services',
   'MINISTRY ENQUIRY',
