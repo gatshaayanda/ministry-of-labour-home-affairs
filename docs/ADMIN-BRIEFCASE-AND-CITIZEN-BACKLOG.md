@@ -107,3 +107,16 @@ The standalone Citizen Account My services catalogue now merges the bundled Mini
 - Service detail uses the selected citizen-facing category rather than exposing the internal industry label as the primary breadcrumb. Enquiry and account workflows remain unchanged.
 - Homepage and standalone Citizen Account use the shared `src/lib/ministry-service-catalogue.ts` loader and category mapping. The loader merges published/active Firestore `ministryServices` records over the bundled preset, excludes archived/draft/inactive records, and falls back to the bundled catalogue if Firestore is unavailable.
 - Verify on deployment that the Firestore public-read rule is active; compare homepage and account service names, categories, publication state and media after staff add/edit/archive. Firebase rules deployment and live Firestore verification remain separate from a GitHub source commit.
+
+
+## Product-owner decision update — Ministry Briefcase demo access and design — 27 December 2026
+
+The approved direction is now [docs/MINISTRY-BRIEFCASE-DESIGN-DIRECTION.md](./MINISTRY-BRIEFCASE-DESIGN-DIRECTION.md). This update supersedes the earlier requirement that Google sign-in be the only immediate demonstration path.
+
+- Demo access must work end-to-end for the Briefcase using clearly labelled synthetic demo records.
+- The owner authorizes narrowly scoped demo access/rules changes if needed, not blanket public access to live citizen/staff collections.
+- Keep `citizens`, `serviceRequests`, `appointments`, `queueEntries`, `staffTasks`, `referrals`, `auditLogs`, `citizenNotifications` and `admins` protected from unauthenticated demo access.
+- Prefer an isolated demo namespace with narrowly scoped authorization. If an app-visible demo password/flag cannot be securely distinguished by Firestore rules, use constrained Firebase Anonymous Authentication or a separate demo Firebase project. Never trust a client-side flag as a security boundary.
+- Future official staff authentication may be Google or another Ministry-approved provider; do not couple the Briefcase workflows to Google alone.
+- The Briefcase design direction is Data-dominant with Quiet/Civic Editorial continuity, and its four work areas are Overview, Citizen enquiries, Service directory and Newsroom.
+- No implementation or live Firebase rules deployment is implied by this documentation commit. Inspect current source and deployed rules before implementation.
