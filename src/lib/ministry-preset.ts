@@ -274,7 +274,6 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 260,
         "details": "Current rate up to 31 December 2026.",
-        "effectiveFrom": "2026-01-01",
         "effectiveTo": "2026-12-31",
         "sourceTitle": "Government of Botswana — Botswana Passport Application",
         "sourceUrl": "https://gov.bw/immigration/botswana-passport-application?page=1",
@@ -286,7 +285,6 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 100,
         "details": "Current rate up to 31 December 2026.",
-        "effectiveFrom": "2026-01-01",
         "effectiveTo": "2026-12-31",
         "sourceTitle": "Government of Botswana — Botswana Passport Application",
         "sourceUrl": "https://gov.bw/immigration/botswana-passport-application?page=1",
@@ -298,7 +296,6 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 260,
         "details": "Current rate up to 31 December 2026.",
-        "effectiveFrom": "2026-01-01",
         "effectiveTo": "2026-12-31",
         "sourceTitle": "Government of Botswana — Botswana Passport Application",
         "sourceUrl": "https://gov.bw/immigration/botswana-passport-application?page=1",
@@ -354,10 +351,9 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 12,
         "details": "Current rate.",
-        "effectiveFrom": "2026-01-01",
         "effectiveTo": "2026-12-31",
-        "sourceTitle": "Government of Botswana — Electronic Emergency Travel Document",
-        "sourceUrl": "https://gov.bw/taxonomy/term/69?page=6",
+        "sourceTitle": "Government of Botswana — Electronic Emergency Travel Document service",
+        "sourceUrl": "https://gov.bw/taxonomy/term/96?page=1",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -388,7 +384,6 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 1260,
         "details": "Existing P1,000 replacement penalty plus P260 ordinary passport issue fee, as recorded in Parliament; current through 31 December 2026.",
-        "effectiveFrom": "2025-11-13",
         "effectiveTo": "2026-12-31",
         "sourceTitle": "Botswana Parliament Hansard — existing lost-passport fee components",
         "sourceUrl": "https://www.parliament.gov.bw/documents/DAILY-HANSARD--13-NOVEMBER-2025---SONA-Meeting--1st-Meeting-of-the-13th-Parliament_03_46_25_09_12_2025.pdf",
@@ -585,6 +580,16 @@ const ministryServices = [
         "effectiveFrom": "2026-08-28",
         "sourceTitle": "Botswana e-Laws — Immigration Regulations, SI 122 of 2026 (consolidated)",
         "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "verifiedAt": "2026-12-28"
+      },
+      {
+        "id": "labour-exemption-pr-resident",
+        "label": "Labour exemption certificate for permanent residents (per applicant)",
+        "kind": "fixed",
+        "amount": 3000,
+        "details": "Department of Labour service; distinct from the Immigration certificate of exemption application fee.",
+        "sourceTitle": "Government of Botswana — Labour Exemption Certificates for Permanent Residents",
+        "sourceUrl": "https://gov.bw/taxonomy/term/133?page=1",
         "verifiedAt": "2026-12-28"
       }
     ]
@@ -1061,7 +1066,7 @@ const ministryServices = [
         "label": "Routine or spot labour inspection",
         "kind": "free",
         "details": "Government of Botswana service listing specifies no cost.",
-        "sourceTitle": "Government of Botswana — Societies Registration service",
+        "sourceTitle": "Government of Botswana — Labour Inspection service",
         "sourceUrl": "https://gov.bw/taxonomy/term/133?page=1",
         "verifiedAt": "2026-12-28"
       }
@@ -1112,7 +1117,7 @@ const ministryServices = [
         "label": "Registration of trade union, federation or employers’ organisation",
         "kind": "fixed",
         "amount": 1000,
-        "effectiveFrom": "2026-08-31",
+        "effectiveFrom": "2026-09-01",
         "sourceTitle": "Botswana e-Laws — Employment and Labour Relations Regulations, SI 129 of 2026",
         "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/129.pdf",
         "verifiedAt": "2026-12-28"
@@ -1121,7 +1126,7 @@ const ministryServices = [
         "id": "union-change-name",
         "label": "Change of name",
         "kind": "free",
-        "effectiveFrom": "2026-08-31",
+        "effectiveFrom": "2026-09-01",
         "sourceTitle": "Botswana e-Laws — Employment and Labour Relations Regulations, SI 129 of 2026",
         "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/129.pdf",
         "verifiedAt": "2026-12-28"
@@ -1132,7 +1137,7 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 10,
         "details": "Per word.",
-        "effectiveFrom": "2026-08-31",
+        "effectiveFrom": "2026-09-01",
         "sourceTitle": "Botswana e-Laws — Employment and Labour Relations Regulations, SI 129 of 2026",
         "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/129.pdf",
         "verifiedAt": "2026-12-28"
@@ -1143,7 +1148,7 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 10,
         "details": "Per word.",
-        "effectiveFrom": "2026-08-31",
+        "effectiveFrom": "2026-09-01",
         "sourceTitle": "Botswana e-Laws — Employment and Labour Relations Regulations, SI 129 of 2026",
         "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/129.pdf",
         "verifiedAt": "2026-12-28"
@@ -1152,7 +1157,7 @@ const ministryServices = [
         "id": "union-change-officers",
         "label": "Notice of change in officers",
         "kind": "free",
-        "effectiveFrom": "2026-08-31",
+        "effectiveFrom": "2026-09-01",
         "sourceTitle": "Botswana e-Laws — Employment and Labour Relations Regulations, SI 129 of 2026",
         "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/129.pdf",
         "verifiedAt": "2026-12-28"
@@ -1162,7 +1167,7 @@ const ministryServices = [
         "label": "Recruiter licence — Type A",
         "kind": "fixed",
         "amount": 10000,
-        "effectiveFrom": "2026-08-31",
+        "effectiveFrom": "2026-09-01",
         "sourceTitle": "Botswana e-Laws — Employment and Labour Relations Regulations, SI 129 of 2026",
         "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/129.pdf",
         "verifiedAt": "2026-12-28"
@@ -1172,7 +1177,7 @@ const ministryServices = [
         "label": "Recruiter licence — Type B",
         "kind": "fixed",
         "amount": 15000,
-        "effectiveFrom": "2026-08-31",
+        "effectiveFrom": "2026-09-01",
         "sourceTitle": "Botswana e-Laws — Employment and Labour Relations Regulations, SI 129 of 2026",
         "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/129.pdf",
         "verifiedAt": "2026-12-28"
@@ -1182,7 +1187,7 @@ const ministryServices = [
         "label": "Renewal of recruiter licence — Type A",
         "kind": "fixed",
         "amount": 10000,
-        "effectiveFrom": "2026-08-31",
+        "effectiveFrom": "2026-09-01",
         "sourceTitle": "Botswana e-Laws — Employment and Labour Relations Regulations, SI 129 of 2026",
         "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/129.pdf",
         "verifiedAt": "2026-12-28"
@@ -1192,7 +1197,7 @@ const ministryServices = [
         "label": "Renewal of recruiter licence — Type B",
         "kind": "fixed",
         "amount": 15000,
-        "effectiveFrom": "2026-08-31",
+        "effectiveFrom": "2026-09-01",
         "sourceTitle": "Botswana e-Laws — Employment and Labour Relations Regulations, SI 129 of 2026",
         "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/129.pdf",
         "verifiedAt": "2026-12-28"
@@ -1202,7 +1207,7 @@ const ministryServices = [
         "label": "Recruiter permit — Type A",
         "kind": "fixed",
         "amount": 200,
-        "effectiveFrom": "2026-08-31",
+        "effectiveFrom": "2026-09-01",
         "sourceTitle": "Botswana e-Laws — Employment and Labour Relations Regulations, SI 129 of 2026",
         "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/129.pdf",
         "verifiedAt": "2026-12-28"
@@ -1212,7 +1217,7 @@ const ministryServices = [
         "label": "Recruiter permit — Type B",
         "kind": "fixed",
         "amount": 350,
-        "effectiveFrom": "2026-08-31",
+        "effectiveFrom": "2026-09-01",
         "sourceTitle": "Botswana e-Laws — Employment and Labour Relations Regulations, SI 129 of 2026",
         "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/129.pdf",
         "verifiedAt": "2026-12-28"
@@ -1222,7 +1227,7 @@ const ministryServices = [
         "label": "Renewal of recruiter permit — Type A",
         "kind": "fixed",
         "amount": 200,
-        "effectiveFrom": "2026-08-31",
+        "effectiveFrom": "2026-09-01",
         "sourceTitle": "Botswana e-Laws — Employment and Labour Relations Regulations, SI 129 of 2026",
         "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/129.pdf",
         "verifiedAt": "2026-12-28"
@@ -1232,7 +1237,7 @@ const ministryServices = [
         "label": "Renewal of recruiter permit — Type B",
         "kind": "fixed",
         "amount": 350,
-        "effectiveFrom": "2026-08-31",
+        "effectiveFrom": "2026-09-01",
         "sourceTitle": "Botswana e-Laws — Employment and Labour Relations Regulations, SI 129 of 2026",
         "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/129.pdf",
         "verifiedAt": "2026-12-28"
