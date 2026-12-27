@@ -5,7 +5,7 @@ import Link from "next/link";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
 import { loadMyMinistryRequests, loadPendingMinistryCitizenRequests, discardPendingMinistryCitizenRequest, queueMinistryCitizenRequest, signInCitizenWithGoogle, syncMinistryCitizenOutbox, type MinistryCloudRequest } from "@/lib/ministry-citizen-cloud";
-import { loadMinistryServiceCatalogue, MINISTRY_CATEGORIES, MINISTRY_CATEGORY_DESCRIPTIONS, ministryServiceMatchesCategory, type MinistryCatalogueService } from "@/lib/ministry-service-catalogue";
+import { loadMinistryServiceCatalogue, MINISTRY_CATEGORIES, MINISTRY_CATEGORY_DESCRIPTIONS, MINISTRY_BUNDLED_SERVICES, ministryServiceMatchesCategory, type MinistryCatalogueService } from "@/lib/ministry-service-catalogue";
 import { UserRound } from "lucide-react";
 
 const topics = [...MINISTRY_CATEGORIES];
@@ -33,7 +33,7 @@ export default function CitizenAccountPage() {
  const [enquiryStage,setEnquiryStage]=useState<"editing"|"review"|"ready"|"queued"|"submitted">("editing");
  const [submittedReference,setSubmittedReference]=useState("");
  type MinistryService=MinistryCatalogueService;
- const [ministryServices,setMinistryServices]=useState<MinistryService[]>([]);
+ const [ministryServices,setMinistryServices]=useState<MinistryService[]>(MINISTRY_BUNDLED_SERVICES);
  useEffect(()=>{let live=true;void loadMinistryServiceCatalogue().then(services=>{if(live)setMinistryServices(services);});return()=>{live=false};},[]);
  const currentDraft=selectedServiceId?enquiryDrafts[selectedServiceId]||emptyDraft:emptyDraft;
  function updateCurrentDraft(field:keyof CitizenEnquiryDraft,value:string){if(!selectedServiceId)return;setEnquiryDrafts(current=>({...current,[selectedServiceId]:{...(current[selectedServiceId]||emptyDraft),[field]:value}}));}

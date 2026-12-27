@@ -24,8 +24,10 @@ export function ministryServiceMatchesCategory(service:Pick<MinistryCatalogueSer
  return (MINISTRY_CATEGORY_GROUPS[category]||[]).includes(service.industry||"");
 }
 /** Shared published catalogue for the public homepage and Citizen Account. */
+export const MINISTRY_BUNDLED_SERVICES = MINISTRY_PRESET.data.services.filter(service=>service.active);
+
 export async function loadMinistryServiceCatalogue():Promise<MinistryCatalogueService[]> {
- const fallback=MINISTRY_PRESET.data.services.filter(service=>service.active);
+ const fallback=MINISTRY_BUNDLED_SERVICES;
  try {
   const snapshot=await getDocs(collection(db,"ministryServices"));
   const merged=new Map<string,MinistryCatalogueService>();
