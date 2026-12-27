@@ -657,6 +657,20 @@ const entries: Array<[string, string]> = [
   ["Tell us what assistance you need", "Re bolelele thuso e o e tlhokang"],
   ["I agree to receive updates about this enquiry", "Ke dumela go amogela dikitsiso ka potso eno"],
   ["Sending…", "E a romelwa…"],
+  ["Sign-in could not be completed.", "Go tsena ga go a kgona go felela."],
+  ["Your enquiry is saved on this device, but cloud synchronisation is still pending.", "Potso ya gago e bolokilwe mo sedirisiweng seno, mme go romelwa kwa cloud go sa ntse go emetse."],
+  ["Select at least one Ministry service area.", "Tlhopha setlhopha se le sengwe sa tirelo ya Lefapha."],
+  ["Add your name and a short description of the help you need.", "Tsenya leina la gago le tlhaloso e khutshwane ya thuso e o e tlhokang."],
+  ["Choose today or a future date for your appointment preference.", "Tlhopha gompieno kgotsa letlha la mo isagong la kopano e o e ratang."],
+  ["Opening Google sign-in. Your enquiry will only be submitted after sign-in and the secure save both succeed.", "Go bulwa go tsena ka Google. Potso ya gago e tla romelwa fela fa o sena go tsena mme polokelo e e sireletsegileng e atlega."],
+  ["Your entered details have been kept.", "Dintlha tse o di tsentseng di bolokilwe."],
+  ["Google sign-in was blocked. Allow pop-ups for this site, then submit again.", "Go tsena ka Google go thibetswe. Letla pop-ups tsa site eno, mme o romele gape."],
+  ["Google sign-in was closed before it finished. You can try again.", "Go tsena ka Google go tswetswe pele go fela. O ka leka gape."],
+  ["Google sign-in is unavailable right now. Please try again later.", "Go tsena ka Google ga go teng jaanong. Tsweetswee leka moragonyana."],
+  ["Google sign-in could not be completed. Please try again.", "Go tsena ka Google ga go a kgona go felela. Tsweetswee leka gape."],
+  ["Your Google account did not provide an email address. Choose a Google account with an email address and try again.", "Akhaonto ya gago ya Google ga e a naya imeile. Tlhopha akhaonto ya Google e e nang le imeile mme o leke gape."],
+  ["Citizen enquiry submitted ·", "Potso ya moagi e rometswe ·"],
+  ["Citizen request received ·", "Kopo ya moagi e amogetswe ·"],
 ];
 
 const translations: Record<string, string> = Object.fromEntries(entries);
