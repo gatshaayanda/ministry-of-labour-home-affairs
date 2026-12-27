@@ -751,3 +751,10 @@ The active next workstream is finishing and owner-QA'ing the Ministry Briefcase 
 ### Service catalogue integration update — 26 December 2026
 - `/account` My services now merges the static Ministry preset with Firestore `ministryServices` entries written by the Briefcase. Published/active records are shown; draft/archived/inactive records are excluded. If Firestore is unavailable, the bundled catalogue remains available.
 - `firestore.rules` now allows public reads of the Ministry service catalogue (public guidance only); writes remain admin-only. Deploy this rules file to the Ministry Firebase project before live QA. Verify the public homepage separately; the new merge is currently scoped to `/account`.
+
+
+### Citizen homepage concise redesign + newsroom alerts — 27 December 2026
+- Four citizen-recognition category cards remain the primary service discovery flow, followed by search and catalogue.
+- The former large three-article homepage news block is replaced by a conditional alert strip; routine Ministry News is a compact News Centre card after the category cards.
+- News Desk can flag a published article as an informational or urgent homepage alert with optional expiry. Citizen dismissal is browser-local; unpublishing or expiry removes it for everyone. No sample alerts are rendered.
+- Compact sticky header retains direct Citizen Account icon navigation. Verify exact commit CI, live deployment and mobile behavior before owner QA.
