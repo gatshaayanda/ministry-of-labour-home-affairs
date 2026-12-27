@@ -90,6 +90,15 @@ const ministryServices = [
         "sourceTitle": "Botswana Daily News (BOPA) — revised Omang fees",
         "sourceUrl": "https://dailynews.gov.bw/news-detail/93289",
         "verifiedAt": "2026-12-28"
+      },
+      {
+        "id": "omang-late-initial",
+        "label": "Late first-time Omang registration penalty",
+        "kind": "varies",
+        "details": "Penalty is assessed for late registration; the published maximum is P500.",
+        "sourceTitle": "Government of Botswana — Omang application and registration fees",
+        "sourceUrl": "https://gov.bw/taxonomy/term/95?page=1",
+        "verifiedAt": "2026-12-28"
       }
     ]
   },
@@ -263,8 +272,8 @@ const ministryServices = [
         "amount": 400,
         "details": "Revised fee. Implementation was postponed to 1 January 2027.",
         "effectiveFrom": "2027-01-01",
-        "sourceTitle": "Botswana Daily News (BOPA) — passport fees and implementation postponement",
-        "sourceUrl": "https://dailynews.gov.bw/news-detail/93950",
+        "sourceTitle": "Botswana Daily News (BOPA) — revised passport fee amounts",
+        "sourceUrl": "https://dailynews.gov.bw/news-detail/93898",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -274,8 +283,8 @@ const ministryServices = [
         "amount": 200,
         "details": "Revised fee. Implementation was postponed to 1 January 2027.",
         "effectiveFrom": "2027-01-01",
-        "sourceTitle": "Botswana Daily News (BOPA) — passport fees and implementation postponement",
-        "sourceUrl": "https://dailynews.gov.bw/news-detail/93950",
+        "sourceTitle": "Botswana Daily News (BOPA) — revised passport fee amounts",
+        "sourceUrl": "https://dailynews.gov.bw/news-detail/93898",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -332,6 +341,18 @@ const ministryServices = [
         "effectiveFrom": "2027-01-01",
         "sourceTitle": "Botswana Daily News (BOPA) — revised passport fee amounts",
         "sourceUrl": "https://dailynews.gov.bw/news-detail/93898",
+        "verifiedAt": "2026-12-28"
+      },
+      {
+        "id": "passport-lost-current",
+        "label": "Lost or stolen passport replacement (through 31 Dec 2026)",
+        "kind": "fixed",
+        "amount": 1260,
+        "details": "Existing P1,000 replacement penalty plus P260 ordinary passport issue fee, as recorded in Parliament; current through 31 December 2026.",
+        "effectiveFrom": "2025-11-13",
+        "effectiveTo": "2026-12-31",
+        "sourceTitle": "Botswana Parliament Hansard — existing lost-passport fee components",
+        "sourceUrl": "https://www.parliament.gov.bw/documents/DAILY-HANSARD--13-NOVEMBER-2025---SONA-Meeting--1st-Meeting-of-the-13th-Parliament_03_46_25_09_12_2025.pdf",
         "verifiedAt": "2026-12-28"
       }
     ]
@@ -504,6 +525,28 @@ const ministryServices = [
         "sourceTitle": "Botswana e-Laws — Immigration Amendment Regulations, SI 122 of 2026",
         "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/122.pdf",
         "verifiedAt": "2026-12-28"
+      },
+      {
+        "id": "exemption-certificate-application",
+        "label": "Certificate of exemption application",
+        "kind": "fixed",
+        "amount": 5000,
+        "details": "Non-refundable application fee.",
+        "effectiveFrom": "2026-08-28",
+        "sourceTitle": "Botswana e-Laws — Immigration Amendment Regulations, SI 122 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/122.pdf",
+        "verifiedAt": "2026-12-28"
+      },
+      {
+        "id": "permit-late-renewal-penalty",
+        "label": "Late permit renewal penalty",
+        "kind": "fixed",
+        "amount": 500,
+        "details": "P500 fine plus P20 for each continuing day of the offence, up to six months.",
+        "effectiveFrom": "2026-08-28",
+        "sourceTitle": "Botswana e-Laws — Immigration Regulations, SI 122 of 2026 (consolidated)",
+        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "verifiedAt": "2026-12-28"
       }
     ]
   },
@@ -655,8 +698,8 @@ const ministryServices = [
         "kind": "free",
         "details": "Gratis under Schedule 3.",
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -665,8 +708,8 @@ const ministryServices = [
         "kind": "free",
         "details": "Gratis under Schedule 3.",
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -675,8 +718,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 300,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -685,8 +728,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 500,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -695,8 +738,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 1000,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -705,8 +748,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 1500,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -715,8 +758,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 2000,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -725,8 +768,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 1500,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -735,8 +778,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 3000,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -745,8 +788,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 500,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -755,8 +798,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 1000,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -765,8 +808,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 1000,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -775,8 +818,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 1500,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -785,8 +828,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 2500,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -795,8 +838,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 300,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -805,8 +848,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 500,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -815,8 +858,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 700,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -825,8 +868,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 1000,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -835,8 +878,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 500,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -845,8 +888,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 1000,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -855,8 +898,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 2500,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -865,8 +908,8 @@ const ministryServices = [
         "kind": "fixed",
         "amount": 1500,
         "effectiveFrom": "2026-05-22",
-        "sourceTitle": "Botswana e-Laws — Immigration Visa Amendment Regulations, SI 71 of 2026",
-        "sourceUrl": "https://elaws.gov.bw/subsidiary-legislation/immigration-subsidiary-legislation/",
+        "sourceTitle": "Botswana e-Laws — Immigration (Visa) Amendment Regulations, SI 71 of 2026",
+        "sourceUrl": "https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/071.pdf",
         "verifiedAt": "2026-12-28"
       }
     ]
