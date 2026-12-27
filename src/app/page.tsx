@@ -1352,7 +1352,6 @@ export default function Home() {
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (error) {
         const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
-        const message = error instanceof Error ? error.message : "";
         const recovery = code === "auth/popup-blocked"
           ? "Google sign-in was blocked. Allow pop-ups for this site, then submit again."
           : code === "auth/popup-closed-by-user"
