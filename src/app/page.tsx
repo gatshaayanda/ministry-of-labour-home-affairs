@@ -2,7 +2,9 @@
 
 import ServiceGuide from "@/app/ServiceGuide";
 import MinistryNewsPreview from "@/components/MinistryNewsPreview";
-import MinistryAnnouncementAlert from "@/components/MinistryAnnouncementAlert";\nimport MinistryFeeDisplay from "@/components/MinistryFeeDisplay";\nimport type { MinistryFeeRecord } from "@/lib/ministry-fees";
+import MinistryAnnouncementAlert from "@/components/MinistryAnnouncementAlert";
+import MinistryFeeDisplay from "@/components/MinistryFeeDisplay";
+import type { MinistryFeeRecord } from "@/lib/ministry-fees";
 import ServiceMediaPicker from "@/app/ServiceMediaPicker";
 import AnnouncementImagePicker from "@/app/AnnouncementImagePicker";
 import { useOfflineMediaSource } from "@/app/useOfflineMediaSource";
