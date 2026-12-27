@@ -758,3 +758,8 @@ The active next workstream is finishing and owner-QA'ing the Ministry Briefcase 
 - Ministry News is placed near the top so citizens see updates promptly, but remains a restrained single-story feature rather than a large feed; service discovery remains the main task.
 - News Desk can flag a published article as an informational or urgent homepage alert with optional expiry. Citizen dismissal is browser-local; unpublishing or expiry removes it for everyone. No sample alerts are rendered.
 - Compact sticky header retains direct Citizen Account icon navigation. Verify exact commit CI, live deployment and mobile behavior before owner QA.
+
+
+## Ministry Briefcase design and demo-access direction — 27 December 2026
+
+The product-owner-approved visual, information-architecture, cross-surface integration and demo-access contract is documented in [docs/MINISTRY-BRIEFCASE-DESIGN-DIRECTION.md](./docs/MINISTRY-BRIEFCASE-DESIGN-DIRECTION.md). Read it before any further Briefcase redesign or demo/Firebase work. It supersedes older notes that require Google sign-in as the only immediate demonstration path. Demo access must be operational using isolated synthetic demo data; it must not gain access to genuine citizen or staff records. Do not grant blanket public Firestore access. The future approved staff identity provider remains replaceable behind the staff access boundary.
