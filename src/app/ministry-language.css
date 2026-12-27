@@ -2,3 +2,13 @@
 .ministry-language-toggle button{display:grid;place-items:center;min-width:2.1rem;min-height:1.9rem;padding:.35rem .45rem;border:1px solid transparent;border-radius:999px;background:transparent;color:#173b69;font:800 .68rem/1 ui-sans-serif,system-ui,sans-serif;cursor:pointer}
 .ministry-language-toggle button[aria-pressed="true"]{border-color:#173b69;background:#173b69;color:#fff}
 .ministry-language-toggle button:focus-visible{outline:3px solid #8bb9f4;outline-offset:2px}
+
+.ministry-news-language-nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.8rem}
+.ministry-news-language-nav .ministry-news-article-top{margin:0}
+.ministry-news-setswana-fields{display:grid;gap:1rem;margin:1rem 0;padding:1rem;border:1px solid #cbd5e1;border-radius:.8rem;background:#f7f8fa}
+.ministry-news-setswana-fields legend{padding:0 .45rem;font-size:.78rem;font-weight:800;color:#173b69}
+.ministry-news-setswana-fields label{display:grid;gap:.45rem;font-size:.78rem;font-weight:750;color:#14253c}
+.ministry-news-setswana-fields input,.ministry-news-setswana-fields textarea{width:100%;min-width:0;padding:.65rem .75rem;border:1px solid #aebdce;border-radius:.55rem;background:#fff;color:#14253c;font:inherit;font-size:.85rem}
+.ministry-news-setswana-fields textarea{min-height:6rem;resize:vertical}
+.ministry-news-setswana-fields input:focus,.ministry-news-setswana-fields textarea:focus{outline:2px solid #235a9c;outline-offset:1px}
+@media(max-width:520px){.ministry-news-language-nav{align-items:flex-start;flex-wrap:wrap}}
