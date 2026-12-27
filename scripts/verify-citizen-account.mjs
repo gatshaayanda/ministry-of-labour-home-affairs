@@ -4,6 +4,7 @@ const account = readFileSync("src/app/account/page.tsx", "utf8");
 const accountCss = readFileSync("src/app/citizen-account.css", "utf8");
 const homepage = readFileSync("src/app/page.tsx", "utf8");
 const cloud = readFileSync("src/lib/ministry-citizen-cloud.ts", "utf8");
+const catalogue = readFileSync("src/lib/ministry-service-catalogue.ts", "utf8");
 
 const requiredAccountMarkers = [
   'export default function CitizenAccountPage',
@@ -25,7 +26,7 @@ const requiredAccountMarkers = [
   'ENQUIRY DRAFTS',
   'SAVED SERVICES',
   'MINISTRY SERVICE DIRECTORY',
-  'MINISTRY_PRESET.data.services.filter(service=>service.active)',
+  'const topicServices=ministryServices.filter(service=>ministryServiceMatchesCategory(service,topic))',
   'setSelectedServiceId(service.id)',
   'Search Ministry services',
   'MINISTRY ENQUIRY',
@@ -67,6 +68,10 @@ if (/\bredirect\s*\(/.test(account)) {
 }
 if (account.includes("saveMinistryCitizenRequest(")) {
   console.error("Citizen Account verification failed: use the local-first outbox, not a blocking direct Firestore write.");
+  process.exit(1);
+}
+if (!catalogue.includes("MINISTRY_PRESET.data.services.filter(service=>service.active)") || !catalogue.includes("export const MINISTRY_BUNDLED_SERVICES") || !account.includes("MINISTRY_BUNDLED_SERVICES")) {
+  console.error("Citizen Account verification failed: shared published service catalogue must supply the active bundled services.");
   process.exit(1);
 }
 if (!cloud.includes("OUTBOX_KEY") || !cloud.includes("outboxSyncPromise") || !cloud.includes("export function loadPendingMinistryCitizenRequests()") || !cloud.includes("describeFirestoreFailure") || !cloud.includes("citizen profile write") || !cloud.includes("service request write")) {

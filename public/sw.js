@@ -51,8 +51,8 @@ self.addEventListener("notificationclick", (event) => {
   }));
 });
 
-const CACHE_VERSION = "ministry-os-shell-v3";
-const MEDIA_CACHE = "ministry-os-media-v3";
+const CACHE_VERSION = "ministry-os-shell-v4";
+const MEDIA_CACHE = "ministry-os-media-v4";
 const SHELL_CACHE = CACHE_VERSION;
 const STATIC_LIMIT = 100;
 const PUBLIC_PAGE_LIMIT = 12;

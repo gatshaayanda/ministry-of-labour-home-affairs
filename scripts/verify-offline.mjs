@@ -18,8 +18,8 @@ const check = (condition, message) => { if (!condition) failures.push(message); 
 
 const shellCache = sw.match(/const CACHE_VERSION = "([^"]+)"/)?.[1];
 const mediaCache = sw.match(/const MEDIA_CACHE = "([^"]+)"/)?.[1];
-check(shellCache === "ministry-os-shell-v3", "Ministry must use its own versioned app-shell cache, separate from Iteration 13");
-check(mediaCache === "ministry-os-media-v3", "Ministry must use its own versioned media cache");
+check(shellCache === "ministry-os-shell-v4", "Ministry must use its own versioned app-shell cache, separate from Iteration 13");
+check(mediaCache === "ministry-os-media-v4", "Ministry must use its own versioned media cache");
 check(page.includes('caches.open("' + shellCache + '")'), "the connectivity indicator must inspect the exact Ministry shell cache");
 check(sw.includes('const required = path === "/" || path === "/offline"') && sw.includes("if (required) throw error;"), "home and offline fallback must be stored successfully before the service worker can install");
 check(sw.includes("const criticalAssets = [...discovered]") && sw.includes("Required app-shell asset returned") && sw.includes("await shell.put(request, response);"), "Next.js JavaScript and CSS must be precached before installation succeeds");
