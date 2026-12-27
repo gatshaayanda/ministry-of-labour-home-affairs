@@ -87,9 +87,10 @@ export default function MinistryServiceGuide({ services, onOpenCitizenAccount }:
   const launcherRef = useRef<HTMLButtonElement>(null);
   const activeServices = useMemo(() => services.filter(service => service.active !== false), [services]);
 
+  const wasOpen = useRef(false);
   useEffect(() => {
-    if (open) inputRef.current?.focus();
-    else launcherRef.current?.focus();
+    if (open) { inputRef.current?.focus(); wasOpen.current = true; }
+    else if (wasOpen.current) { launcherRef.current?.focus(); wasOpen.current = false; }
   }, [open]);
 
   useEffect(() => {
@@ -106,9 +107,11 @@ export default function MinistryServiceGuide({ services, onOpenCitizenAccount }:
     if (!text) return;
     const userMessage = createMessage("citizen", text);
     const match = resolveService(text, activeServices);
+    const normalizedTopic = text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    const matchedTopic = categories.find(category => normalizedTopic.includes(category.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim()));
     const response = match
       ? createMessage("guide", `This looks like the right service: ${match.name}. I’ve included the service information and any published fee schedule below.`, { serviceId: match.id })
-      : createMessage("guide", "I couldn’t match that to one specific service. You can browse the Ministry service catalogue by topic below.", { topic: categories.find(category => text.toLowerCase().includes(category.toLowerCase())) });
+      : createMessage("guide", "I couldn’t match that to one specific service. You can browse the Ministry service catalogue by topic below.", { topic: matchedTopic });
     setMessages(current => [...current, userMessage, response]);
     setInput("");
   }
