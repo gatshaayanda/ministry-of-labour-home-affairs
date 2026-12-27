@@ -8,6 +8,9 @@ import { loadMyMinistryRequests, loadPendingMinistryCitizenRequests, discardPend
 import { loadMinistryServiceCatalogue, MINISTRY_CATEGORIES, MINISTRY_CATEGORY_DESCRIPTIONS, MINISTRY_BUNDLED_SERVICES, type MinistryCatalogueService, type MinistryCategory } from "@/lib/ministry-service-catalogue";
 import { UserRound } from "lucide-react";
 import MinistryFeeDisplay from "@/components/MinistryFeeDisplay";
+import MinistryLanguageToggle from "@/components/MinistryLanguageToggle";
+import MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";
+import { useMinistryLanguage } from "@/lib/useMinistryLanguage";
 import MinistryServiceGuide from "@/components/MinistryServiceGuide";
 
 const topics: MinistryCategory[] = [...MINISTRY_CATEGORIES];
@@ -21,7 +24,7 @@ const CITIZEN_SAVED_SERVICES_KEY = "ministry:citizen-saved-services:v1";
 const emptyDraft:CitizenEnquiryDraft = {fullName:"",email:"",phone:"",message:"",preferredLanguage:"en"};
 const serviceCardDescription=(description:string)=>description.replace(/\s*This is guidance and enquiry support only; it is not an official government fee or confirmation of an application outcome\.?/gi,"").trim();
 
-export default function CitizenAccountPage() {
+export default function CitizenAccountPage() {\n const [language] = useMinistryLanguage();
  const [user,setUser]=useState<{name:string;email:string}|null>(null);
  const [authReady,setAuthReady]=useState(false);
  const [requests,setRequests]=useState<Array<MinistryCloudRequest & {id:string}>>([]);
@@ -39,7 +42,7 @@ export default function CitizenAccountPage() {
  const [ministryServices,setMinistryServices]=useState<MinistryService[]>(MINISTRY_BUNDLED_SERVICES);
  useEffect(()=>{let live=true;void loadMinistryServiceCatalogue().then(services=>{if(live)setMinistryServices(services);});return()=>{live=false};},[]);
  const currentDraft=selectedServiceId?enquiryDrafts[selectedServiceId]||emptyDraft:emptyDraft;
- function updateCurrentDraft(field:keyof CitizenEnquiryDraft,value:string){if(!selectedServiceId)return;setEnquiryDrafts(current=>({...current,[selectedServiceId]:{...(current[selectedServiceId]||emptyDraft),[field]:value}}));}
+ function updateCurrentDraft(field:keyof CitizenEnquiryDraft,value:string){if(!selectedServiceId)return;setEnquiryDrafts(current=>({...current,[selectedServiceId]:{...(current[selectedServiceId]||emptyDraft),[field]:value}}));}\n useEffect(()=>{if(!selectedServiceId)return;setEnquiryDrafts(current=>({...current,[selectedServiceId]:{...(current[selectedServiceId]||emptyDraft),preferredLanguage:language}}));},[language,selectedServiceId]);
  function openServiceDirectory(nextTopic?:string){if(nextTopic&&isMinistryCategory(nextTopic))setTopic(nextTopic);setSelectedServiceId(null);setEnquiryStage("editing");setSection("services");}
  function openDraft(serviceId:string){const service=ministryServices.find(item=>item.id===serviceId);if(!service)return;setTopic(service.industry==="Employment Services"||service.industry==="Labour & Workplace"?topics[1]:service.industry==="Immigration & Citizenship"?(service.id==="imm-citizenship"?topics[3]:topics[2]):topics[0]);setSelectedServiceId(serviceId);setEnquiryStage("editing");setSection("services");}
  function toggleSavedService(serviceId:string){setSavedServiceIds(current=>current.includes(serviceId)?current.filter(id=>id!==serviceId):[...current,serviceId]);}
@@ -134,8 +137,8 @@ export default function CitizenAccountPage() {
  }
  const navItems:Array<{id:AccountSection;label:string}>=[{id:"overview",label:"Overview"},{id:"services",label:"My services"},{id:"activity",label:"Activity"},{id:"profile",label:"Profile"}];
 
- return <main className="citizen-account-shell"><div className="ca-frame">
-  <header className="ca-masthead"><Link href="/" className="ca-brand" aria-label="Ministry of Labour and Home Affairs home"><small>REPUBLIC OF BOTSWANA</small><strong>Ministry of Labour and Home Affairs</strong></Link><div className="ca-masthead-account"><span>CITIZEN ACCOUNT</span><i aria-hidden="true"><UserRound size={19}/></i></div></header>
+ return <MinistryTranslationBoundary language={language}><main className="citizen-account-shell"><div className="ca-frame">
+  <header className="ca-masthead"><Link href="/" className="ca-brand" aria-label="Ministry of Labour and Home Affairs home"><small>REPUBLIC OF BOTSWANA</small><strong>Ministry of Labour and Home Affairs</strong></Link><MinistryLanguageToggle/><div className="ca-masthead-account"><span>CITIZEN ACCOUNT</span><i aria-hidden="true"><UserRound size={19}/></i></div></header>
   <header className="ca-hero"><div className="ca-hero-copy"><div className="ca-eyebrow">{section==="services"?"MINISTRY SERVICES / "+topic.toUpperCase():section==="overview"?"CITIZEN ACCOUNT / BOTSWANA":section==="activity"?"CITIZEN ACCOUNT / ACTIVITY":"CITIZEN ACCOUNT / PROFILE"}</div><h1>{section==="overview"?(user?"Dumela, "+user.name.split(" ")[0]+".":"Your Ministry account."):section==="services"?(selectedService?selectedService.name+".":topic+"."):section==="activity"?"Your activity.":"Your profile."}</h1><p>{section==="overview"?"A personal place to continue your Ministry enquiries, keep useful services close and find your next step.":section==="services"?(selectedService?"Read the service guidance and prepare an enquiry when you are ready.":MINISTRY_CATEGORY_DESCRIPTIONS[topic]):section==="activity"?"See the enquiries connected to your account and drafts saved on this device.":"Your signed-in account details and the information used to contact you."}</p></div></header>
   <nav className="ca-nav" aria-label="Citizen account sections">{navItems.map(item=><button key={item.id} type="button" className={section===item.id?"is-active":""} aria-current={section===item.id?"page":undefined} onClick={()=>{setSection(item.id);setSelectedServiceId(null);}}>{item.label}</button>)}</nav>
   {error&&<p className="ca-alert" role="alert">{error}</p>}
