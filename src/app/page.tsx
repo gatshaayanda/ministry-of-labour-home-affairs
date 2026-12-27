@@ -13,6 +13,8 @@ import AdminMoneyInsights from "@/app/AdminMoneyInsights";
 import MINISTRY_PRESET from "@/lib/ministry-preset";
 import { loadMinistryServiceCatalogue, MINISTRY_CATEGORY_GROUPS } from "@/lib/ministry-service-catalogue";
 import { loadMyMinistryRequests, saveMinistryCitizenRequest, signInCitizenWithGoogle, queueMinistryCitizenRequest, syncMinistryCitizenOutbox, type MinistryRequestInput } from "@/lib/ministry-citizen-cloud";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "@/lib/firebase/client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, FileText, Search, UserRound } from "lucide-react";
@@ -233,10 +235,13 @@ export default function Home() {
   const [shareLink, setShareLink] = useState("");
   const [ready, setReady] = useState(false);
   const [online, setOnline] = useState(true);
+  const [citizenSignedIn, setCitizenSignedIn] = useState(false);
   const [offlineShellReady, setOfflineShellReady] = useState(false);
   const [view, setView] = useState<"shop" | "account" | "login" | "admin">("shop");
   const [launchingBriefcase, setLaunchingBriefcase] = useState(false);
   const [demoJourney, setDemoJourney] = useState<string[]>(["Storefront preview"]);
+
+  useEffect(() => onAuthStateChanged(auth, user => setCitizenSignedIn(Boolean(user && !user.isAnonymous))), []);
 
   function recordDemoJourney(action: string) {
     setDemoJourney(current => current.includes(action) ? current : [...current, action]);
@@ -1556,7 +1561,7 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
       </div>
       </>}
     {pendingConfirm?.kind === "overwrite-business" && <div className="sd-confirm-backdrop" onClick={() => setPendingConfirm(null)}><section className="sd-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="sd-onboarding-overwrite-title" aria-describedby="sd-onboarding-overwrite-description" onClick={event => event.stopPropagation()}><span className="sd-kicker">CONFIRM ACTION</span><h2 id="sd-onboarding-overwrite-title">Replace the saved business?</h2><p id="sd-onboarding-overwrite-description">This replaces the current business name, colours, currency and products / services. Its saved customer requests, messages and owner notes on this device will also be cleared. This cannot be undone.</p><div className="sd-confirm-actions"><button type="button" className="sd-button sd-outline" autoFocus onClick={() => setPendingConfirm(null)}>Keep existing setup</button><button type="button" className="sd-button sd-primary" onClick={() => { setPendingConfirm(null); completeBusinessIdentity(true); }}>Replace and create</button></div></section></div>}</section> : <>
-    <header className="sd-header" aria-label="Ministry navigation"><div className="sd-wrap sd-nav"><button className="sd-brand" onClick={() => { setView("shop"); setNotice(""); window.scrollTo({top:0,behavior:"smooth"}); }} aria-label="Ministry of Labour and Home Affairs home"><span className="sd-brand-copy"><small>REPUBLIC OF BOTSWANA</small><strong>Ministry of Labour and Home Affairs</strong></span></button><nav aria-label="Citizen account"><button type="button" className={"sd-account-nav" + (view === "account" ? " is-current" : "")} aria-label="Citizen account" title="Citizen account" aria-current={view === "account" ? "page" : undefined} onClick={() => { recordDemoJourney("Citizen account opened"); recordActivity("account", "Citizen account opened"); window.location.assign("/account"); }}><UserRound size={21} aria-hidden="true"/>{data.orders.length > 0 && <span className="sd-count" aria-label={`${data.orders.length} enquiries`}>{data.orders.length}</span>}</button></nav></div></header>
+    <header className="sd-header" aria-label="Ministry navigation"><div className="sd-wrap sd-nav"><button className="sd-brand" onClick={() => { setView("shop"); setNotice(""); window.scrollTo({top:0,behavior:"smooth"}); }} aria-label="Ministry of Labour and Home Affairs home"><span className="sd-brand-copy"><small>REPUBLIC OF BOTSWANA</small><strong>Ministry of Labour and Home Affairs</strong></span></button><nav aria-label="Citizen account"><button type="button" className={"sd-account-nav" + (view === "account" ? " is-current" : "")} aria-label="Citizen account" title="Citizen account" aria-current={view === "account" ? "page" : undefined} onClick={() => { recordDemoJourney("Citizen account opened"); recordActivity("account", "Citizen account opened"); window.location.assign("/account"); }}><UserRound size={21} aria-hidden="true"/>{(isMinistryExperience ? citizenSignedIn : data.orders.length > 0) && data.orders.length > 0 && <span className="sd-count" aria-label={`${data.orders.length} enquiries`}>{data.orders.length}</span>}</button></nav></div></header>
 
     {!isMinistryExperience && view !== "login" && <ServiceGuide
       view={view === "admin" ? "admin" : view === "account" ? "account" : "shop"}
