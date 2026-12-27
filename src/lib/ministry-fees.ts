@@ -40,14 +40,14 @@ export function formatMinistryFee(record: MinistryFeeRecord): string {
 export function summarizeMinistryFees(schedule: MinistryFeeRecord[] | undefined, today?: string): string {
   const { current, upcoming } = resolveMinistryFeeSchedule(schedule, today);
   if (current.length === 1) return formatMinistryFee(current[0]);
-  if (current.length > 1) {
-    const fixedAmounts = current.filter(row => row.kind === "fixed" && typeof row.amount === "number").map(row => row.amount!);
-    if (fixedAmounts.length === current.length) {
-      const min = Math.min(...fixedAmounts);
-      const max = Math.max(...fixedAmounts);
-      return min === max ? formatMinistryFee(current[0]) : `From ${new Intl.NumberFormat("en-BW", { style: "currency", currency: "BWP", maximumFractionDigits: 2 }).format(min)}`;
-    }
-    return "Fee schedule";
+  const fixedAmounts = current.filter(row => row.kind === "fixed" && typeof row.amount === "number" && Number.isFinite(row.amount)).map(row => row.amount!);
+  if (fixedAmounts.length) {
+    const min = Math.min(...fixedAmounts);
+    const max = Math.max(...fixedAmounts);
+    const amount = `P${new Intl.NumberFormat("en-BW", { maximumFractionDigits: 2 }).format(min)}`;
+    return min === max && current.length === fixedAmounts.length ? amount : `From ${amount}`;
   }
-  return upcoming.length ? `Changes ${upcoming[0].effectiveFrom}` : "";
+  if (current.length && current.every(row => row.kind === "free")) return "No fee";
+  if (current.length && current.every(row => row.kind === "varies")) return "Varies";
+  return upcoming.length ? `Changes ${upcoming[0].effectiveFrom}` : current.length ? "Fee schedule" : "";
 }
