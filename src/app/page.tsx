@@ -1576,7 +1576,8 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
       onOpenAccount={() => { setView("account"); setNotice(""); }}
       onOpenAdmin={openAdminGuide}
       onOpenStorefront={() => { setView("shop"); setNotice(""); }}
-    />}\n    {isMinistryExperience && view === "shop" && <MinistryServiceGuide services={activeServices as MinistryCatalogueService[]} onOpenCitizenAccount={(serviceId, topic) => { window.location.assign(serviceId ? "/account?service=" + encodeURIComponent(serviceId) + "&topic=" + encodeURIComponent(topic || "") : "/account?topic=" + encodeURIComponent(topic || "")); }} />}
+    />}
+    {isMinistryExperience && view === "shop" && <MinistryServiceGuide services={activeServices as MinistryCatalogueService[]} onOpenCitizenAccount={(serviceId, topic) => { window.location.assign(serviceId ? "/account?service=" + encodeURIComponent(serviceId) + "&topic=" + encodeURIComponent(topic || "") : "/account?topic=" + encodeURIComponent(topic || "")); }} />}
 
 
     {view === "shop" && <>
