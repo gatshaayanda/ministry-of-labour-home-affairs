@@ -4,16 +4,20 @@ import {useEffect,useState} from "react";
 import {collection,getDocs,query,where} from "firebase/firestore";
 import {ArrowRight,Newspaper} from "lucide-react";
 import {db} from "@/lib/firebase/client";
-type Article={id:string;slug:string;title:string;summary:string;category:string;publishedAt?:{toDate?:()=>Date}|string;status:string};
+import MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";
+import {useMinistryLanguage} from "@/lib/useMinistryLanguage";
+import {translateMinistryText} from "@/lib/ministry-i18n";
+type Article={id:string;slug:string;title:string;titleSetswana?:string;summary:string;summarySetswana?:string;category:string;categorySetswana?:string;publishedAt?:{toDate?:()=>Date}|string;status:string};
 function dateValue(value:Article["publishedAt"]){if(!value)return 0;const date=typeof value==="string"?new Date(value):value.toDate?.();return date&&!Number.isNaN(date.getTime())?date.getTime():0}
 function dateLabel(value:Article["publishedAt"]){if(!value)return "Latest updates";const date=typeof value==="string"?new Date(value):value.toDate?.();return date&&!Number.isNaN(date.getTime())?new Intl.DateTimeFormat("en-BW",{day:"numeric",month:"short",year:"numeric"}).format(date):"Recently published"}
 export default function MinistryNewsPreview(){
+ const[language]=useMinistryLanguage();
  const[article,setArticle]=useState<Article|null>(null);
  useEffect(()=>{let active=true;void getDocs(query(collection(db,"ministryNews"),where("status","==","published"))).then(snapshot=>{if(!active)return;setArticle(snapshot.docs.map(doc=>({id:doc.id,...doc.data()} as Article)).sort((a,b)=>dateValue(b.publishedAt)-dateValue(a.publishedAt))[0]||null)}).catch(()=>{if(active)setArticle(null)});return()=>{active=false}},[]);
- return <section className="ministry-news-card-section" aria-labelledby="ministry-news-card-title"><div className="ministry-news-card-wrap">
+ return <MinistryTranslationBoundary language={language}><section className="ministry-news-card-section" aria-labelledby="ministry-news-card-title"><div className="ministry-news-card-wrap">
   <div className="ministry-news-card-mark" aria-hidden="true"><Newspaper size={24}/></div>
   <div className="ministry-news-card-copy"><span className="ministry-news-card-kicker">NEWS &amp; ANNOUNCEMENTS</span><h2 id="ministry-news-card-title">Ministry News</h2>
-  {article?<><p className="ministry-news-card-meta">{article.category||"MINISTRY UPDATE"} · {dateLabel(article.publishedAt)}</p><p className="ministry-news-card-latest">{article.title}</p><p>{article.summary}</p><Link href={`/news/${article.slug}`} className="ministry-news-card-link">Read latest update <ArrowRight size={16}/></Link></>:<p>Read official announcements, public notices and updates from the Ministry.</p>}
+  {article?<><p className="ministry-news-card-meta">{language==="tn"?(article.categorySetswana||translateMinistryText(article.category||"MINISTRY UPDATE","tn")):(article.category||"MINISTRY UPDATE")} · {dateLabel(article.publishedAt)}</p><p className="ministry-news-card-latest">{language==="tn"?(article.titleSetswana||translateMinistryText(article.title,"tn")):article.title}</p><p>{language==="tn"?(article.summarySetswana||translateMinistryText(article.summary,"tn")):article.summary}</p><Link href={`/news/${article.slug}`} className="ministry-news-card-link">Read latest update <ArrowRight size={16}/></Link></>:<p>Read official announcements, public notices and updates from the Ministry.</p>}
   </div><Link href="/news" className="ministry-news-card-all">Visit News Centre <ArrowRight size={16}/></Link>
- </div></section>;
+ </div></section></MinistryTranslationBoundary>;
 }
