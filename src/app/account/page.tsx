@@ -6,7 +6,8 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
 import { loadMyMinistryRequests, loadPendingMinistryCitizenRequests, discardPendingMinistryCitizenRequest, queueMinistryCitizenRequest, signInCitizenWithGoogle, syncMinistryCitizenOutbox, type MinistryCloudRequest } from "@/lib/ministry-citizen-cloud";
 import { loadMinistryServiceCatalogue, MINISTRY_CATEGORIES, MINISTRY_CATEGORY_DESCRIPTIONS, MINISTRY_BUNDLED_SERVICES, type MinistryCatalogueService, type MinistryCategory } from "@/lib/ministry-service-catalogue";
-import { UserRound } from "lucide-react";\nimport MinistryFeeDisplay from "@/components/MinistryFeeDisplay";
+import { UserRound } from "lucide-react";
+import MinistryFeeDisplay from "@/components/MinistryFeeDisplay";
 
 const topics: MinistryCategory[] = [...MINISTRY_CATEGORIES];
 function isMinistryCategory(value:string):value is MinistryCategory{return (MINISTRY_CATEGORIES as readonly string[]).includes(value);}
