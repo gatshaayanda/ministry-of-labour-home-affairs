@@ -2,7 +2,7 @@
 
 import ServiceGuide from "@/app/ServiceGuide";
 import MinistryNewsPreview from "@/components/MinistryNewsPreview";
-import MinistryAnnouncementAlert from "@/components/MinistryAnnouncementAlert";
+import MinistryAnnouncementAlert from "@/components/MinistryAnnouncementAlert";\nimport MinistryFeeDisplay from "@/components/MinistryFeeDisplay";\nimport type { MinistryFeeRecord } from "@/lib/ministry-fees";
 import ServiceMediaPicker from "@/app/ServiceMediaPicker";
 import AnnouncementImagePicker from "@/app/AnnouncementImagePicker";
 import { useOfflineMediaSource } from "@/app/useOfflineMediaSource";
@@ -19,7 +19,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, FileText, Search, UserRound } from "lucide-react";
 
-type Service = { id: string; name: string; industry?: string; price: number; description: string; media: string; mediaType: "image" | "video"; active: boolean; custom?: boolean };
+type Service = { id: string; name: string; industry?: string; price: number; description: string; media: string; mediaType: "image" | "video"; active: boolean; custom?: boolean; feeSchedule?: MinistryFeeRecord[]; feeType?: "none" | "fixed" | "varies"; feeAmount?: number | string; feeDescription?: string; feeSource?: string };
 type DemoOrder = { id: string; serviceId: string; serviceName: string; serviceItems?: { id: string; name: string; price: number }[]; price: number; dueDate: string; customerName: string; email: string; whatsapp?: string; notificationOptIn?: boolean; brief: string; status: string; createdAt: string; statusUpdatedAt?: string; messages?: AccountMessage[]; paymentStatus?: "Unpaid" | "Partially paid (demo)" | "Paid (demo)"; originalPrice?: number; quotedPrice?: number; discountAmount?: number; discountCode?: string; paidAmount?: number; paidAt?: string; receiptNo?: string; isTest?: boolean; completedAt?: string };
 type DemoEvent = { id: string; kind: "visit" | "service" | "account" | "request" | "completed" | "payment" | "reward" | "shift-start" | "shift-end" | "session-expired"; label: string; at: string; test?: boolean };
 type DiscountClaim = { id: string; email: string; code: string; amount: number; lapTime: number; createdAt: string; status: "Available" | "Redeemed" };
@@ -1684,7 +1684,7 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
                 {service.media&&service.mediaType==="video"?<StoreVideoPreview src={service.media} />:service.media?<StoreMediaImage src={service.media} alt={service.name+" preview"} />:null}
                 {service.media&&service.mediaType==="video"&&<span className="sd-service-media-badge">VIDEO PREVIEW</span>}
               </div>
-              <div className="sd-service-info">{service.industry && <div className="sd-service-meta"><span>{service.industry}</span></div>}<div className="sd-service-title"><h3>{service.name}</h3><strong>{money(service.price)}</strong></div><p>{service.description}</p><button className="sd-order-button" onClick={()=>beginOrder(service)}>Select service <span aria-hidden="true">↗</span></button></div>
+              <div className="sd-service-info">{service.industry && <div className="sd-service-meta"><span>{service.industry}</span></div>}<div className="sd-service-title"><h3>{service.name}</h3>{!isMinistryExperience&&<strong>{money(service.price)}</strong>}</div><p>{service.description}</p>{isMinistryExperience&&<MinistryFeeDisplay feeSchedule={service.feeSchedule} variant="compact" />}<button className="sd-order-button" onClick={()=>beginOrder(service)}>Select service <span aria-hidden="true">↗</span></button></div>
             </article>) : <div className="sd-store-empty"><span aria-hidden="true">🛍️</span><strong>Something is being prepared.</strong><p>Products and services will appear here when the business publishes its catalogue.</p></div>}
           </div>
         </>}
