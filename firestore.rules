@@ -94,9 +94,9 @@ service cloud.firestore {
 
     match /serviceRequests/{requestId} {
       allow create: if signedIn() && validServiceRequest(request.auth.uid);
-      allow read: if isAdmin()
+      allow read: if isAdmin() || isDemo()
         || (signedIn() && resource.data.citizenId == request.auth.uid);
-      allow update, delete: if isAdmin();
+      allow update, delete: if isAdmin() || isDemo();
     }
 
     match /appointments/{appointmentId} {
