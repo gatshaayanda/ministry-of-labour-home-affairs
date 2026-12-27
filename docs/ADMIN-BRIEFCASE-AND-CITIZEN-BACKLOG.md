@@ -96,6 +96,6 @@ The standalone Citizen Account My services catalogue now merges the bundled Mini
 
 
 ## Homepage concise design and announcement behavior — 27 December 2026
-- Homepage order: optional compact alert strip, four task/category cards, compact Ministry News card, search and full catalogue.
+- Homepage order: masthead, optional compact alert strip, compact editorial Ministry News feature, four task/category cards, search and full catalogue.
 - News Desk alert controls: article checkbox, info/urgent style and optional expiry date. Published articles only; unpublish or expiry removes alert. Dismissal is local to browser.
 - Owner QA should check publish/unpublish, expiry, dismiss/reload, article links, compact header, category navigation and no sample placeholders.
