@@ -41,3 +41,4 @@ Use the repository's current package scripts and CI workflow. Inspect their actu
 - [GOLDEN-BASELINE.md](./GOLDEN-BASELINE.md): exact recovery SHA, protected branch, scoped sequence and recovery rules.
 - [docs/README.md](./docs/README.md): documentation index.
 - [docs/PWA-FOUNDATION.md](./docs/PWA-FOUNDATION.md): reusable PWA contract; apply it by inspecting Ministry OS's actual implementation rather than assuming inherited baseline content is accurate.
+- [docs/MINISTRY-FEE-SCHEDULE-SOURCES.md](./docs/MINISTRY-FEE-SCHEDULE-SOURCES.md): source-verified fee amounts, categories, effective dates and source register.
