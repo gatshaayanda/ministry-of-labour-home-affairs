@@ -19,6 +19,17 @@
 - **Recorded:** Birth registration within 60 days and death registration within 30 days are free. Late registration is P5 per month, capped at P100 (births after 60 days; deaths after 30 days). Register inspection P20; certified copy of a register entry P20; surname/forename alteration P10.
 - The consolidated e-Laws schedule also lists first-issued certificates as free, register inspection and certified copies at P20, and surname/forename alteration at P10: https://elaws.gov.bw/subsidiary-legislation/births-and-deaths-registration-subsidiary-legislation/
 
+### Marriage registration and certificates
+
+- **Source:** Government of Botswana Civil Registration listings, https://gov.bw/taxonomy/term/95?page=0
+- **Recorded:** Marriage property instrument P20; solemnisation after banns (normal) P40; special marriage licence plus solemnisation P190 (P150 + P40).
+- The public service fee listing states these amounts; no effective date is shown on that listing, so the fee records retain source verification date without an inferred commencement date.
+
+### Change of name
+
+- **Source:** Government of Botswana, Civil Registration / Change of Name service, https://gov.bw/taxonomy/term/95?page=1
+- **Recorded:** Change of name for reasons other than marriage P100. This is added to the Birth Registration & Certificates service record because the public service catalogue groups civil-record corrections there.
+
 ## Passport services
 
 - **Current standard rates through 31 December 2026:** Government of Botswana passport application page, https://gov.bw/immigration/botswana-passport-application?page=1 — age 18+ P260, ages 16–17 P260, ages 0–15 P100. Current Emergency Travel Document P12: https://gov.bw/taxonomy/term/69?page=6
@@ -42,6 +53,13 @@
 - **Effective:** 22 May 2026.
 - **Recorded Schedule 3:** Diplomatic and official visas gratis; employment visa single entry up to 3 months P300 / multiple up to 3 months P500; business visa single up to 3 months P1,000 / multiple up to 3 months P1,500 / multiple 6 months to 1 year P2,000; investment visa multiple up to 6 months P1,500 / multiple up to 5 years P3,000; tourist visa single up to 1 month P500 / multiple up to 3 months P1,000; visitor visa single up to 3 months P1,000 / multiple up to 3 months P1,500 / dependent multiple over 3 months to 2 years P2,500; undergraduate study visa single P300 / multiple P500; graduate study visa single P700 / multiple P1,000; transit visa single up to 3 months P500 / multiple up to 3 months P1,000 / tour operator or transporter multiple up to 3 years P2,500; emergency visa P1,500.
 
+### Immigration consultant registration
+
+- **Source:** Botswana e-Laws, Immigration (Consultants) (Amendment) Regulations, SI 47 of 2026, published 2 April 2026: https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/047.pdf
+- **Effective:** 2 April 2026.
+- **Recorded:** Registration application P5,000; certificate renewal P3,000; late renewal additional P4,000 when submitted within three months after expiry; after more than three months the application is treated as new registration at P5,000; appeal to the Minister P1,500.
+- These records are included with Immigration & Border Services under clear labels; the fee labels distinguish consultant registration from citizen visa fees.
+
 ### Citizenship services
 
 - **Source:** Botswana e-Laws, Citizenship (Amendment) Regulations, SI 135 of 2026, published 11 September 2026: https://elaws.gov.bw/PDF/Bulletin/2026subsidiarypdf/135.pdf
@@ -54,6 +72,8 @@
 
 - **Source:** Government of Botswana, Societies Registration service: https://gov.bw/taxonomy/term/133?page=1
 - **Recorded:** associations and churches P500; all other societies P250. Fees are non-refundable. The government service page is the fee source; SI 62 of 2026 changes procedural language and does not replace the fee schedule.
+
+Society registration fee records are not reused for the separate Society Compliance & Records service; the published government service page specifies the registration fee categories, not a fee for compliance/records changes.
 
 ### Trade unions, employers’ organisations and recruiter licensing
 
