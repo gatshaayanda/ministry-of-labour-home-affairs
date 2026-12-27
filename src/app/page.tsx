@@ -5,6 +5,9 @@ import MinistryNewsPreview from "@/components/MinistryNewsPreview";
 import MinistryAnnouncementAlert from "@/components/MinistryAnnouncementAlert";
 import MinistryFeeDisplay from "@/components/MinistryFeeDisplay";
 import MinistryServiceGuide from "@/components/MinistryServiceGuide";
+import MinistryLanguageToggle from "@/components/MinistryLanguageToggle";
+import MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";
+import { useMinistryLanguage } from "@/lib/useMinistryLanguage";
 import type { MinistryFeeRecord } from "@/lib/ministry-fees";
 import ServiceMediaPicker from "@/app/ServiceMediaPicker";
 import AnnouncementImagePicker from "@/app/AnnouncementImagePicker";
@@ -231,6 +234,7 @@ const brandColorOptions = [
 ];
 
 export default function Home() {
+  const [language] = useMinistryLanguage();
   const [data, setData] = useState<DemoData>(emptyData);
   const [sharedExample, setSharedExample] = useState<SharedExample | null>(null);
   const [publishedMinistryServices, setPublishedMinistryServices] = useState<Service[] | null>(null);
@@ -1489,7 +1493,7 @@ export default function Home() {
   const isAccountView = view === "account";
   const isLoginView = view === "login";
   const isAdminView = view === "admin";
-return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--studio-accent-secondary": secondaryColor, "--studio-accent-highlight": highlightColor, "--studio-accent-ink": accentInk(themeColor), "--studio-accent-text": accentText(themeColor) } as React.CSSProperties}>
+return <MinistryTranslationBoundary language={isMinistryExperience ? language : "en"}><main className="serviceDemo" style={{ "--studio-accent": themeColor, "--studio-accent-secondary": secondaryColor, "--studio-accent-highlight": highlightColor, "--studio-accent-ink": accentInk(themeColor), "--studio-accent-text": accentText(themeColor) } as React.CSSProperties}>
     {!identityReady || !ready || !businessNameReady ? null : !identityComplete && !isLoginView ? <section className="sd-identity-onboarding">
       <div className="sd-identity-onboarding-top"><span>ITERATION13 / BUSINESS OS</span><span>{identityEditing ? "BUSINESS IDENTITY" : "SETUP · STORE · ACCOUNT · BRIEFCASE"}</span></div>
       {!setupPathChosen && !identityEditing ? <section className="sd-identity-entry" aria-labelledby="sd-identity-entry-title">
@@ -1564,7 +1568,7 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
       </div>
       </>}
     {pendingConfirm?.kind === "overwrite-business" && <div className="sd-confirm-backdrop" onClick={() => setPendingConfirm(null)}><section className="sd-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="sd-onboarding-overwrite-title" aria-describedby="sd-onboarding-overwrite-description" onClick={event => event.stopPropagation()}><span className="sd-kicker">CONFIRM ACTION</span><h2 id="sd-onboarding-overwrite-title">Replace the saved business?</h2><p id="sd-onboarding-overwrite-description">This replaces the current business name, colours, currency and products / services. Its saved customer requests, messages and owner notes on this device will also be cleared. This cannot be undone.</p><div className="sd-confirm-actions"><button type="button" className="sd-button sd-outline" autoFocus onClick={() => setPendingConfirm(null)}>Keep existing setup</button><button type="button" className="sd-button sd-primary" onClick={() => { setPendingConfirm(null); completeBusinessIdentity(true); }}>Replace and create</button></div></section></div>}</section> : <>
-    <header className="sd-header" aria-label="Ministry navigation"><div className="sd-wrap sd-nav"><button className="sd-brand" onClick={() => { setView("shop"); setNotice(""); window.scrollTo({top:0,behavior:"smooth"}); }} aria-label="Ministry of Labour and Home Affairs home"><span className="sd-brand-copy"><small>REPUBLIC OF BOTSWANA</small><strong>Ministry of Labour and Home Affairs</strong></span></button><nav aria-label="Citizen account"><button type="button" className={"sd-account-nav" + (view === "account" ? " is-current" : "")} aria-label="Citizen account" title="Citizen account" aria-current={view === "account" ? "page" : undefined} onClick={() => { recordDemoJourney("Citizen account opened"); recordActivity("account", "Citizen account opened"); window.location.assign("/account"); }}><UserRound size={21} aria-hidden="true"/>{(isMinistryExperience ? citizenSignedIn : data.orders.length > 0) && data.orders.length > 0 && <span className="sd-count" aria-label={`${data.orders.length} enquiries`}>{data.orders.length}</span>}</button></nav></div></header>
+    <header className="sd-header" aria-label="Ministry navigation"><div className="sd-wrap sd-nav"><button className="sd-brand" onClick={() => { setView("shop"); setNotice(""); window.scrollTo({top:0,behavior:"smooth"}); }} aria-label="Ministry of Labour and Home Affairs home"><span className="sd-brand-copy"><small>REPUBLIC OF BOTSWANA</small><strong>Ministry of Labour and Home Affairs</strong></span></button>{isMinistryExperience && <MinistryLanguageToggle/>}<nav aria-label="Citizen account"><button type="button" className={"sd-account-nav" + (view === "account" ? " is-current" : "")} aria-label="Citizen account" title="Citizen account" aria-current={view === "account" ? "page" : undefined} onClick={() => { recordDemoJourney("Citizen account opened"); recordActivity("account", "Citizen account opened"); window.location.assign("/account"); }}><UserRound size={21} aria-hidden="true"/>{(isMinistryExperience ? citizenSignedIn : data.orders.length > 0) && data.orders.length > 0 && <span className="sd-count" aria-label={`${data.orders.length} enquiries`}>{data.orders.length}</span>}</button></nav></div></header>
 
     {!isMinistryExperience && view !== "login" && <ServiceGuide
       view={view === "admin" ? "admin" : view === "account" ? "account" : "shop"}
@@ -1874,5 +1878,5 @@ return <main className="serviceDemo" style={{ "--studio-accent": themeColor, "--
     {notice && <div className="sd-toast-region"><div className={"sd-toast" + (/^(Choose|Add |Enter |The browser|Local demo storage|Could not save)/i.test(notice) ? " is-error" : " is-success")} role={/^(Choose|Add |Enter |The browser|Local demo storage|Could not save)/i.test(notice) ? "alert" : "status"}><span className="sd-toast-mark" aria-hidden="true">{/^(Choose|Add |Enter |The browser|Local demo storage|Could not save)/i.test(notice) ? "!" : "✓"}</span><p>{notice}</p><button type="button" aria-label="Dismiss message" onClick={() => setNotice("")}>×</button></div></div>}
     </>}
     </>}
-  </main>;
+  </main></MinistryTranslationBoundary>;
 }
