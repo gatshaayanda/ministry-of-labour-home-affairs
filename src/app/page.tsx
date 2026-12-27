@@ -9,6 +9,7 @@ import MinistryServiceGuide from "@/components/MinistryServiceGuide";
 import MinistryLanguageToggle from "@/components/MinistryLanguageToggle";
 import MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";
 import { useMinistryLanguage } from "@/lib/useMinistryLanguage";
+import { translateMinistryText } from "@/lib/ministry-i18n";
 import type { MinistryFeeRecord } from "@/lib/ministry-fees";
 import ServiceMediaPicker from "@/app/ServiceMediaPicker";
 import AnnouncementImagePicker from "@/app/AnnouncementImagePicker";
