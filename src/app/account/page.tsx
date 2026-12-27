@@ -8,6 +8,7 @@ import { loadMyMinistryRequests, loadPendingMinistryCitizenRequests, discardPend
 import { loadMinistryServiceCatalogue, MINISTRY_CATEGORIES, MINISTRY_CATEGORY_DESCRIPTIONS, MINISTRY_BUNDLED_SERVICES, type MinistryCatalogueService, type MinistryCategory } from "@/lib/ministry-service-catalogue";
 import { UserRound } from "lucide-react";
 import MinistryFeeDisplay from "@/components/MinistryFeeDisplay";
+import MinistryServiceGuide from "@/components/MinistryServiceGuide";
 
 const topics: MinistryCategory[] = [...MINISTRY_CATEGORIES];
 function isMinistryCategory(value:string):value is MinistryCategory{return (MINISTRY_CATEGORIES as readonly string[]).includes(value);}
@@ -64,8 +65,11 @@ export default function CitizenAccountPage() {
  const latestRequest=requests[0];
  useEffect(()=>{if(enquiryStage==="queued"&&submittedReference&&requests.some(item=>item.id===submittedReference)&&!pendingRequests.some(item=>item.id===submittedReference))setEnquiryStage("submitted");},[enquiryStage,submittedReference,requests,pendingRequests]);
  useEffect(()=>{
-  const selected=new URLSearchParams(window.location.search).get("topic");
+  const params=new URLSearchParams(window.location.search);
+  const selected=params.get("topic");
   if(selected&&isMinistryCategory(selected)){setTopic(selected);setSection("services");}
+  const requestedService=params.get("service");
+  if(requestedService)openDraft(requestedService);
   const refreshCitizenData=async()=>{
    try{
     const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),Promise.resolve(loadPendingMinistryCitizenRequests())]);
@@ -193,6 +197,7 @@ export default function CitizenAccountPage() {
    {!authReady?<p className="ca-muted">Checking your sign-in…</p>:user?<><div className="ca-profile-card"><span className="ca-avatar">{user.name.slice(0,1).toUpperCase()}</span><div><strong>{user.name}</strong><span>{user.email}</span><small>Signed in with Google</small></div></div><div className="ca-profile-note"><strong>About this account</strong><p>Your Google account provides access to enquiries linked to this sign-in. It does not verify legal identity, citizenship, eligibility or an official Ministry record.</p></div><button type="button" style={secondary} onClick={()=>signOut(auth)}>Sign out</button></>:<div className="ca-empty"><strong>Sign in to access your account.</strong><p>Your profile details are shown here after Google sign-in. You can still browse public Ministry services without an account.</p><button type="button" style={primary} onClick={connect} disabled={busy}>{busy?"Connecting…":"Sign in with Google"}</button></div>}
   </section>}
 
+   <MinistryServiceGuide services={ministryServices} onOpenCitizenAccount={(serviceId,nextTopic)=>{if(serviceId){openDraft(serviceId);}else{openServiceDirectory(nextTopic);}}}/>
   <footer className="ca-footer"><span>MINISTRY OF LABOUR AND HOME AFFAIRS · BOTSWANA</span><p>Google sign-in confirms access to this account; it is not proof of legal identity or eligibility. Official applications and decisions remain with the responsible authorities.</p><Link href="/">Return to Ministry OS →</Link></footer>
  </div></main>;
 }
