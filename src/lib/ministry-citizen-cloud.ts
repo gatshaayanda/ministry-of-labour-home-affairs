@@ -23,8 +23,134 @@ export type MinistryCloudRequest = Omit<MinistryRequestInput, "id"> & {
   channel: "web";
 };
 
-const OUTBOX_KEY = "ministry:citizen-request-outbox:v1";
-let outboxSyncPromise: Promise<{ synced: number; remaining: number; error?: string }> | null = null;
+const LEGACY_OUTBOX_KEY = "ministry:citizen-request-outbox:v1";
+const OUTBOX_DB_NAME = "ministry-citizen-outbox-v1";
+const OUTBOX_DB_VERSION = 1;
+const OUTBOX_STORE = "requests";
+const MAX_OUTBOX_REQUESTS = 100;
+type StoredMinistryRequest = {
+  key: string;
+  uid: string;
+  kind: "citizen-enquiry";
+  request: MinistryRequestInput;
+  queuedAt: string;
+  updatedAt: string;
+  attempts: number;
+  lastError?: string;
+};
+const outboxSyncPromises = new Map<string, Promise<{ synced: number; remaining: number; error?: string }>>();
+
+function openMinistryOutboxDb(): Promise<IDBDatabase> {
+  if (typeof window === "undefined" || !("indexedDB" in window)) return Promise.reject(new Error("This device cannot save an enquiry for later."));
+  return new Promise((resolve, reject) => {
+    const request = window.indexedDB.open(OUTBOX_DB_NAME, OUTBOX_DB_VERSION);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(OUTBOX_STORE)) database.createObjectStore(OUTBOX_STORE, { keyPath: "key" });
+    };
+    request.onsuccess = () => {
+      const database = request.result;
+      database.onversionchange = () => database.close();
+      resolve(database);
+    };
+    request.onerror = () => reject(request.error ?? new Error("Your saved enquiries could not be opened on this device."));
+  });
+}
+
+async function outboxTransaction<T>(mode: IDBTransactionMode, operation: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  const database = await openMinistryOutboxDb();
+  try {
+    return await new Promise<T>((resolve, reject) => {
+      const transaction = database.transaction(OUTBOX_STORE, mode);
+      const request = operation(transaction.objectStore(OUTBOX_STORE));
+      let result!: T;
+      let settled = false;
+      const fail = (error: unknown) => {
+        if (settled) return;
+        settled = true;
+        reject(error instanceof Error ? error : new Error("Your saved enquiries could not be updated."));
+      };
+      request.onsuccess = () => { result = request.result; };
+      request.onerror = () => fail(request.error ?? new Error("Your saved enquiries could not be updated."));
+      transaction.oncomplete = () => {
+        if (settled) return;
+        settled = true;
+        resolve(result);
+      };
+      transaction.onerror = () => fail(transaction.error ?? new Error("Your saved enquiries could not be updated."));
+      transaction.onabort = () => fail(transaction.error ?? new Error("Your saved enquiries could not be updated."));
+    });
+  } finally {
+    database.close();
+  }
+}
+
+function outboxRecordKey(uid: string, id: string) {
+  return `${uid}:${id}`;
+}
+
+async function getOutboxRecords(uid: string): Promise<StoredMinistryRequest[]> {
+  const records = await outboxTransaction<StoredMinistryRequest[]>("readonly", store => store.getAll());
+  return records.filter(record => record?.uid === uid && record.kind === "citizen-enquiry").sort((a, b) => a.queuedAt.localeCompare(b.queuedAt));
+}
+
+async function getOutboxRecord(uid: string, id: string) {
+  return outboxTransaction<StoredMinistryRequest | undefined>("readonly", store => store.get(outboxRecordKey(uid, id)));
+}
+
+async function putOutboxRecord(record: StoredMinistryRequest) {
+  await outboxTransaction<IDBValidKey>("readwrite", store => store.put(record));
+}
+
+async function deleteOutboxRecord(uid: string, id: string) {
+  await outboxTransaction<undefined>("readwrite", store => store.delete(outboxRecordKey(uid, id)));
+}
+
+function isMinistryRequestInput(value: unknown): value is MinistryRequestInput {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Partial<MinistryRequestInput>;
+  return typeof item.id === "string" && typeof item.serviceId === "string" &&
+    typeof item.serviceName === "string" && typeof item.fullName === "string" &&
+    typeof item.email === "string" && typeof item.phone === "string" &&
+    typeof item.message === "string" && (item.preferredLanguage === "en" || item.preferredLanguage === "tn") &&
+    typeof item.createdAt === "string";
+}
+
+async function migrateLegacyOutbox(uid: string, email: string | null) {
+  if (!email || typeof window === "undefined") return;
+  try {
+    const raw = window.localStorage.getItem(LEGACY_OUTBOX_KEY);
+    if (!raw) return;
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return;
+    const matching = parsed.filter((item): item is MinistryRequestInput =>
+      isMinistryRequestInput(item) && item.email.trim().toLowerCase() === email.trim().toLowerCase());
+    if (!matching.length) return;
+    const movedIds = new Set<string>();
+    for (const request of matching) {
+      const existing = await getOutboxRecord(uid, request.id);
+      if (!existing) {
+        const now = new Date().toISOString();
+        await putOutboxRecord({ key: outboxRecordKey(uid, request.id), uid, kind: "citizen-enquiry", request, queuedAt: request.createdAt || now, updatedAt: now, attempts: 0 });
+      }
+      movedIds.add(request.id);
+    }
+    const remaining = parsed.filter(item => !isMinistryRequestInput(item) || !movedIds.has(item.id) || item.email.trim().toLowerCase() !== email.trim().toLowerCase());
+    if (remaining.length) window.localStorage.setItem(LEGACY_OUTBOX_KEY, JSON.stringify(remaining));
+    else window.localStorage.removeItem(LEGACY_OUTBOX_KEY);
+  } catch {
+    // Keep legacy data untouched if migration cannot be completed safely.
+  }
+}
+
+async function requestPersistentStorageBestEffort() {
+  if (typeof navigator === "undefined" || !navigator.storage?.persist) return;
+  try {
+    if (!(await navigator.storage.persisted?.())) await navigator.storage.persist();
+  } catch {
+    // IndexedDB remains usable even when the browser declines persistent storage.
+  }
+}
 
 export async function signInCitizenWithGoogle(): Promise<User> {
   const provider = new GoogleAuthProvider();
@@ -43,9 +169,10 @@ export async function signInCitizenWithGoogle(): Promise<User> {
   return (await signInWithPopup(auth, provider)).user;
 }
 
-export async function saveMinistryCitizenRequest(input: MinistryRequestInput): Promise<{ uid: string }> {
+export async function saveMinistryCitizenRequest(input: MinistryRequestInput, expectedUid?: string): Promise<{ uid: string }> {
   const user = auth.currentUser;
   if (!user || user.isAnonymous) throw new Error("Sign in with Google before submitting your Ministry enquiry.");
+  if (expectedUid && user.uid !== expectedUid) throw new Error("Sign in to the Citizen Account that saved this enquiry.");
   const now = new Date().toISOString();
   const profileRef = doc(db, "citizens", user.uid);
   let existingProfile;
@@ -73,7 +200,11 @@ export async function saveMinistryCitizenRequest(input: MinistryRequestInput): P
   try { existingRequest = await getDoc(requestRef); }
   catch (error) { throw describeFirestoreFailure("service request read", error); }
   const existingRequestData = existingRequest.data();
-  if (existingRequest.exists() && existingRequestData?.citizenId === user.uid) return { uid: user.uid };
+  if (existingRequest.exists()) {
+    if (existingRequestData?.citizenId === user.uid) return { uid: user.uid };
+    throw new Error("This enquiry reference is already linked to another Citizen Account.");
+  }
+  if (auth.currentUser?.uid !== user.uid) throw new Error("The signed-in Citizen Account changed before this enquiry could be sent.");
 
   const request: MinistryCloudRequest = {
     citizenId: user.uid,
@@ -94,66 +225,85 @@ export async function saveMinistryCitizenRequest(input: MinistryRequestInput): P
   return { uid: user.uid };
 }
 
-export function queueMinistryCitizenRequest(input: MinistryRequestInput): void {
-  try {
-    const raw = window.localStorage.getItem(OUTBOX_KEY);
-    const queue = raw ? JSON.parse(raw) as MinistryRequestInput[] : [];
-    const safeQueue = Array.isArray(queue) ? queue.filter(item => item && typeof item.id === "string") : [];
-    if (!safeQueue.some(item => item.id === input.id)) safeQueue.push(input);
-    window.localStorage.setItem(OUTBOX_KEY, JSON.stringify(safeQueue.slice(-100)));
-  } catch {
-    throw new Error("This browser could not save the request for later synchronisation.");
+export async function queueMinistryCitizenRequest(input: MinistryRequestInput, expectedUid?: string): Promise<void> {
+  const currentUser = auth.currentUser;
+  const uid = expectedUid ?? (currentUser && !currentUser.isAnonymous ? currentUser.uid : "local");
+  if (uid !== "local" && (!currentUser || currentUser.isAnonymous || currentUser.uid !== uid)) {
+    throw new Error("Sign in to the Citizen Account that will send this enquiry.");
   }
+  const existing = await getOutboxRecord(uid, input.id);
+  if (existing) {
+    if (JSON.stringify(existing.request) !== JSON.stringify(input)) throw new Error("This enquiry reference is already used for different details.");
+    return;
+  }
+  const queue = await getOutboxRecords(uid);
+  if (queue.length >= MAX_OUTBOX_REQUESTS) throw new Error("Your saved enquiry list is full. Send or remove a saved enquiry before adding another.");
+  const now = new Date().toISOString();
+  await putOutboxRecord({
+    key: outboxRecordKey(uid, input.id),
+    uid,
+    kind: "citizen-enquiry",
+    request: input,
+    queuedAt: input.createdAt || now,
+    updatedAt: now,
+    attempts: 0,
+  });
+  await requestPersistentStorageBestEffort();
 }
 
-export function loadPendingMinistryCitizenRequests(): MinistryRequestInput[] {
-  return readOutbox();
+export async function loadPendingMinistryCitizenRequests(expectedUid?: string): Promise<MinistryRequestInput[]> {
+  const currentUser = auth.currentUser;
+  const uid = expectedUid ?? (currentUser && !currentUser.isAnonymous ? currentUser.uid : undefined);
+  if (!uid || uid === "local" || !currentUser || currentUser.isAnonymous || currentUser.uid !== uid) return [];
+  await migrateLegacyOutbox(uid, currentUser.email);
+  return (await getOutboxRecords(uid)).map(record => record.request);
 }
 
-export function discardPendingMinistryCitizenRequest(id: string): void {
-  removeFromOutbox(id);
+export async function discardPendingMinistryCitizenRequest(id: string, expectedUid?: string): Promise<void> {
+  const currentUser = auth.currentUser;
+  const uid = expectedUid ?? currentUser?.uid;
+  if (!uid || !currentUser || currentUser.isAnonymous || currentUser.uid !== uid) return;
+  await deleteOutboxRecord(uid, id);
 }
 
 export function syncMinistryCitizenOutbox(): Promise<{ synced: number; remaining: number; error?: string }> {
-  if (outboxSyncPromise) return outboxSyncPromise;
-  outboxSyncPromise = (async () => {
-    if (typeof navigator !== "undefined" && !navigator.onLine) return { synced: 0, remaining: readOutbox().length, error: "offline" };
-    const currentUser = auth.currentUser;
-    if (!currentUser || currentUser.isAnonymous) return { synced: 0, remaining: readOutbox().length, error: "sign-in-required" };
-    const queue = readOutbox();
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.isAnonymous) {
+    return getOutboxRecords("local").then(records => ({ synced: 0, remaining: records.length, error: "sign-in-required" }));
+  }
+  const uid = currentUser.uid;
+  const existing = outboxSyncPromises.get(uid);
+  if (existing) return existing;
+  const sync = (async () => {
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      return { synced: 0, remaining: (await getOutboxRecords(uid)).length, error: "offline" };
+    }
+    await migrateLegacyOutbox(uid, currentUser.email);
+    const queue = await getOutboxRecords(uid);
     let synced = 0;
     let syncError: string | undefined;
-    for (const item of queue) {
+    for (const record of queue) {
+      if (auth.currentUser?.uid !== uid) {
+        syncError = "identity-changed";
+        break;
+      }
       try {
-        await saveMinistryCitizenRequest(item);
-        removeFromOutbox(item.id);
+        await saveMinistryCitizenRequest(record.request, uid);
+        await deleteOutboxRecord(uid, record.request.id);
         synced += 1;
       } catch (error) {
         syncError = error instanceof Error ? error.message : String(error);
-        // Keep unsent requests locally. A later online event or explicit retry can try again.
+        await putOutboxRecord({ ...record, attempts: record.attempts + 1, updatedAt: new Date().toISOString(), lastError: syncError.slice(0, 240) }).catch(() => undefined);
         break;
       }
     }
-    return { synced, remaining: readOutbox().length, ...(syncError ? { error: syncError } : {}) };
-  })().finally(() => { outboxSyncPromise = null; });
-  return outboxSyncPromise;
-}
-
-function describeFirestoreFailure(stage: string, error: unknown): Error {
-  const code = typeof error === "object" && error !== null && "code" in error ? String((error as { code: unknown }).code) : "unknown-error";
-  const message = error instanceof Error ? error.message : String(error);
-  return new Error(`${stage} failed [${code}]: ${message}`);
-}
-
-function readOutbox(): MinistryRequestInput[] {
-  try {
-    const value = JSON.parse(window.localStorage.getItem(OUTBOX_KEY) || "[]");
-    return Array.isArray(value) ? value.filter(item => item && typeof item.id === "string") as MinistryRequestInput[] : [];
-  } catch { return []; }
-}
-
-function removeFromOutbox(id: string): void {
-  try { window.localStorage.setItem(OUTBOX_KEY, JSON.stringify(readOutbox().filter(item => item.id !== id))); } catch {}
+    return { synced, remaining: (await getOutboxRecords(uid)).length, ...(syncError ? { error: syncError } : {}) };
+  })();
+  const tracked = sync.finally(() => {
+    if (outboxSyncPromises.get(uid) === tracked) outboxSyncPromises.delete(uid);
+  });
+  outboxSyncPromises.set(uid, tracked);
+  return tracked;
 }
 
 export async function loadMyMinistryRequests(): Promise<Array<MinistryCloudRequest & { id: string }>> {
