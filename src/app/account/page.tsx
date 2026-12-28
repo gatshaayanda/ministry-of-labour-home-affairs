@@ -78,13 +78,17 @@ export default function CitizenAccountPage() {
   const requestedService=params.get("service");
   if(requestedService)openDraft(requestedService);
   const refreshCitizenData=async()=>{
+   const uid=auth.currentUser?.uid;
+   if(!uid||auth.currentUser?.isAnonymous)return;
    try{
-    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),loadPendingMinistryCitizenRequests()]);
+    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),loadPendingMinistryCitizenRequests(uid)]);
+    if(auth.currentUser?.uid!==uid)return;
     setRequests(cloud);setPendingRequests(pending);
-   }catch{setError("Your enquiries could not be refreshed. Please try again.");}
+   }catch{if(auth.currentUser?.uid===uid)setError("Your enquiries could not be refreshed. Please try again.");}
   };
   const unsubscribe=onAuthStateChanged(auth,async current=>{
    if(!current||current.isAnonymous){setUser(null);setRequests([]);setPendingRequests([]);setAuthReady(true);return;}
+   setRequests([]);setPendingRequests([]);setAuthReady(false);
    setUser({name:current.displayName||"Citizen",email:current.email||""});
    try{
     await refreshCitizenData();
@@ -107,10 +111,13 @@ export default function CitizenAccountPage() {
  },[]);
  async function connect(){setBusy(true);setError("");try{await signInCitizenWithGoogle();}catch(e){setError("Sign-in could not be completed.");}finally{setBusy(false);}}
  async function retryCitizenOutbox(){
+  const uid=auth.currentUser?.uid;
+  if(!uid||auth.currentUser?.isAnonymous)return;
   setError("");
   try{
    const result=await syncMinistryCitizenOutbox();
-   const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),loadPendingMinistryCitizenRequests()]);
+   const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),loadPendingMinistryCitizenRequests(uid)]);
+   if(auth.currentUser?.uid!==uid)return;
    setRequests(cloud);setPendingRequests(pending);
    if(result.remaining>0){if(result.error&&result.error!=="offline"&&result.error!=="sign-in-required")console.error("Ministry citizen outbox sync failed",result.error);setError(result.error==="offline"?"Your enquiry is saved on this device. Reconnect to send it.":result.error==="sign-in-required"?"Sign in to send your saved enquiry.":"Your enquiry is still saved on this device. Please retry when your connection is ready.");}
   }catch(e){setError("Your enquiry is still saved on this device. Please try sending it again.");}
