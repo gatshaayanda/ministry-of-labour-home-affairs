@@ -1289,3 +1289,17 @@ html,body{background:#f4f6fa;color:var(--ministry-ink)}body{font-family:Inter,"S
  .serviceDemo .sd-header .sd-brand-copy strong{font-size:12px}
  .serviceDemo .sd-header .sd-brand-copy small{font-size:8px;letter-spacing:.08em}
 }
+
+
+/* Citizen Games Room entry card */
+.ministry-games-card-section{padding:18px 0;background:#fbfaf7}
+.ministry-games-card-wrap{display:flex;align-items:center;gap:14px;width:min(1160px,calc(100% - 32px));margin:0 auto;padding:18px;border:1px solid #d9e1e8;border-radius:16px;background:#fff;color:#202b3c;box-shadow:0 6px 18px #202b3c08}
+.ministry-games-card-mark{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:12px;background:#edf2f4;font-size:23px}
+.ministry-games-card-copy{flex:1;min-width:0}
+.ministry-games-card-kicker{font-size:9px;font-weight:900;letter-spacing:.12em;color:#315b87}
+.ministry-games-card-copy h2{margin:4px 0;font:700 19px/1.25 Georgia,"Times New Roman",serif;color:#202b3c}
+.ministry-games-card-copy p{margin:4px 0;color:#536174;font-size:12px;line-height:1.55}
+.ministry-games-card-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;padding:11px 13px;border:1px solid #d6e0ea;border-radius:10px;color:#2458e8;font-size:12px;font-weight:850}
+.ministry-games-card-link:hover{background:#edf2f8;border-color:#9eb5d1}
+.ministry-games-card-link:focus-visible{outline:3px solid #2458e8;outline-offset:3px}
+@media(max-width:640px){.ministry-games-card-wrap{align-items:flex-start;flex-wrap:wrap;width:calc(100% - 24px);padding:13px}.ministry-games-card-mark{width:40px;height:40px}.ministry-games-card-copy{flex-basis:calc(100% - 55px)}.ministry-games-card-link{margin-left:54px}}
