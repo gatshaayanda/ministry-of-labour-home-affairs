@@ -2,7 +2,7 @@
 import "../citizen-account.css";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { onAuthStateChanged, signOut } from "firebase/auth";
+import { getRedirectResult, onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
 import { loadMyMinistryRequests, loadPendingMinistryCitizenRequests, discardPendingMinistryCitizenRequest, queueMinistryCitizenRequest, signInCitizenWithGoogle, syncMinistryCitizenOutbox, type MinistryCloudRequest } from "@/lib/ministry-citizen-cloud";
 import { loadMinistryServiceCatalogue, MINISTRY_CATEGORIES, MINISTRY_CATEGORY_DESCRIPTIONS, MINISTRY_BUNDLED_SERVICES, type MinistryCatalogueService, type MinistryCategory } from "@/lib/ministry-service-catalogue";
@@ -72,6 +72,9 @@ export default function CitizenAccountPage() {
  const latestRequest=requests[0];
  useEffect(()=>{if(enquiryStage==="queued"&&submittedReference&&requests.some(item=>item.id===submittedReference)&&!pendingRequests.some(item=>item.id===submittedReference))setEnquiryStage("submitted");},[enquiryStage,submittedReference,requests,pendingRequests]);
  useEffect(()=>{
+  // Complete Firebase Google redirect sign-in after returning from the provider.
+  // onAuthStateChanged below then loads only this authenticated citizen's records.
+  void getRedirectResult(auth).catch(()=>setError("Google sign-in could not be completed. Please try again."));
   const params=new URLSearchParams(window.location.search);
   const selected=params.get("topic");
   if(selected&&isMinistryCategory(selected)){setTopic(selected);setSection("services");}
