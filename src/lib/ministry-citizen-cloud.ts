@@ -41,6 +41,15 @@ type StoredMinistryRequest = {
 };
 const outboxSyncPromises = new Map<string, Promise<{ synced: number; remaining: number; error?: string }>>();
 
+function describeFirestoreFailure(action: string, error: unknown): Error {
+  const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";
+  if (code.includes("permission-denied")) return new Error("Your Citizen Account does not have permission to complete this request. Please sign in again.");
+  if (code.includes("unauthenticated")) return new Error("Your session has expired. Sign in again to continue.");
+  if (code.includes("unavailable") || code.includes("deadline-exceeded")) return new Error("The Ministry service is temporarily unreachable. Your enquiry remains saved on this device.");
+  if (code.includes("already-exists")) return new Error("This enquiry reference has already been used. Refresh your enquiries and try again.");
+  return new Error(`The ${action} could not be completed. Your saved enquiry has been retained; please try again.`);
+}
+
 function openMinistryOutboxDb(): Promise<IDBDatabase> {
   if (typeof window === "undefined" || !("indexedDB" in window)) return Promise.reject(new Error("This device cannot save an enquiry for later."));
   return new Promise((resolve, reject) => {
