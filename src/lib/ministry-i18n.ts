@@ -736,6 +736,9 @@ const entries: Array<[string, string]> = [
   ["Select service", "Tlhopha tirelo"],
   ["Browse services →", "Lebelela ditirelo →"],
   ["Multiple rates", "Dituelo tse di farologaneng"],
+  ["Your saved enquiry is still on this device. Try again when your connection is ready.", "Potso ya gago e sa ntse e bolokilwe mo sedirisiweng seno. Leka gape fa kgokagano e siametse."],
+  ["Your enquiry is still saved on this device. Please try sending it again.", "Potso ya gago e sa ntse e bolokilwe mo sedirisiweng seno. Tsweetswee leka go e romela gape."],
+  ["Your enquiry is saved on this device. Reconnect to send it.", "Potso ya gago e bolokilwe mo sedirisiweng seno. Golagana gape le inthanete go e romela."],
 ];
 
 const translations: Record<string, string> = Object.fromEntries(entries);
