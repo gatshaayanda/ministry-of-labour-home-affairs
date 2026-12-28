@@ -1582,7 +1582,7 @@ return <MinistryTranslationBoundary language={isMinistryExperience ? language : 
       onOpenAdmin={openAdminGuide}
       onOpenStorefront={() => { setView("shop"); setNotice(""); }}
     />}
-    {isMinistryExperience && view === "shop" && <MinistryServiceGuide services={activeServices as MinistryCatalogueService[]} onOpenCitizenAccount={(serviceId, topic) => { window.location.assign(serviceId ? "/account?service=" + encodeURIComponent(serviceId) + "&topic=" + encodeURIComponent(topic || "") : "/account?topic=" + encodeURIComponent(topic || "")); }} />}
+    {isMinistryExperience && <MinistryServiceGuide services={activeServices as MinistryCatalogueService[]} onOpenCitizenAccount={(serviceId, topic) => { window.location.assign(serviceId ? "/account?service=" + encodeURIComponent(serviceId) + "&topic=" + encodeURIComponent(topic || "") : "/account?topic=" + encodeURIComponent(topic || "")); }} />}
 
 
     {view === "shop" && <>
