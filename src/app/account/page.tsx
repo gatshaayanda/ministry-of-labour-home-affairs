@@ -132,7 +132,7 @@ export default function CitizenAccountPage() {
     const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),Promise.resolve(loadPendingMinistryCitizenRequests())]);
     setRequests(cloud);setPendingRequests(pending);
     if(!pending.some(item=>item.id===id))setEnquiryStage("submitted");
-    else setError(result.error?`Synchronisation diagnostic: ${result.error}`:"Your enquiry is saved on this device, but has not yet reached the Ministry system. It will retry when you're back online.");
+    else setError(result.error==="offline"?"Your enquiry is saved on this device. Reconnect to send it.":result.error==="sign-in-required"?"Sign in to send your saved enquiry.":"Your enquiry is still saved on this device. Please retry when your connection is ready.");
    }).catch(e=>setError("Your enquiry is saved on this device, but cloud synchronisation is still pending."));
   }catch(e){setError("Your enquiry could not be saved. Your draft has been kept so you can try again.");}
   finally{setBusy(false);}
