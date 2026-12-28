@@ -28,6 +28,7 @@ const OUTBOX_DB_NAME = "ministry-citizen-outbox-v1";
 const OUTBOX_DB_VERSION = 1;
 const OUTBOX_STORE = "requests";
 const MAX_OUTBOX_REQUESTS = 100;
+const LOCAL_OUTBOX_UID = "__ministry_local_unassigned__";
 type StoredMinistryRequest = {
   key: string;
   uid: string;
@@ -239,8 +240,8 @@ export async function saveMinistryCitizenRequest(input: MinistryRequestInput, ex
 
 export async function queueMinistryCitizenRequest(input: MinistryRequestInput, expectedUid?: string): Promise<void> {
   const currentUser = auth.currentUser;
-  const uid = expectedUid ?? (currentUser && !currentUser.isAnonymous ? currentUser.uid : "local");
-  if (uid !== "local" && (!currentUser || currentUser.isAnonymous || currentUser.uid !== uid)) {
+  const uid = expectedUid ?? (currentUser && !currentUser.isAnonymous ? currentUser.uid : LOCAL_OUTBOX_UID);
+  if (uid !== LOCAL_OUTBOX_UID && (!currentUser || currentUser.isAnonymous || currentUser.uid !== uid)) {
     throw new Error("Sign in to the Citizen Account that will send this enquiry.");
   }
   const existing = await getOutboxRecord(uid, input.id);
@@ -273,7 +274,7 @@ export async function queueMinistryCitizenRequest(input: MinistryRequestInput, e
 export async function loadPendingMinistryCitizenRequests(expectedUid?: string): Promise<MinistryRequestInput[]> {
   const currentUser = auth.currentUser;
   const uid = expectedUid ?? (currentUser && !currentUser.isAnonymous ? currentUser.uid : undefined);
-  if (!uid || uid === "local" || !currentUser || currentUser.isAnonymous || currentUser.uid !== uid) return [];
+  if (!uid || uid === LOCAL_OUTBOX_UID || !currentUser || currentUser.isAnonymous || currentUser.uid !== uid) return [];
   await migrateLegacyOutbox(uid, currentUser.email);
   return (await getOutboxRecords(uid)).map(record => record.request);
 }
@@ -289,7 +290,7 @@ export function syncMinistryCitizenOutbox(expectedUid?: string): Promise<{ synce
   const currentUser = auth.currentUser;
   if (expectedUid && (!currentUser || currentUser.isAnonymous || currentUser.uid !== expectedUid)) return Promise.resolve({ synced: 0, remaining: 0, error: "identity-changed" });
   if (!currentUser || currentUser.isAnonymous) {
-    return getOutboxRecords("local").then(records => ({ synced: 0, remaining: records.length, error: "sign-in-required" }));
+    return getOutboxRecords(LOCAL_OUTBOX_UID).then(records => ({ synced: 0, remaining: records.length, error: "sign-in-required" }));
   }
   const uid = currentUser.uid;
   const existing = outboxSyncPromises.get(uid);
