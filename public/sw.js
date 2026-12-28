@@ -262,9 +262,8 @@ self.addEventListener("fetch", event => {
   if (isNavigation && isPrivate) {
     event.respondWith(fetch(request).catch(async () => {
       try {
-        const cache = await caches.open(SHELL_CACHE);
         const fallback = url.pathname.startsWith("/account") ? "/offline/account" : "/offline";
-        return await cache.match(fallback) || await cache.match("/offline") || Response.error();
+        return Response.redirect(new URL(fallback, self.location.origin), 302);
       } catch {
         return Response.error();
       }
