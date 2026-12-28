@@ -97,3 +97,18 @@ BoardSignal is not fully offline either:
 ## Next-chat operating instructions
 
 Read `AGENTS.md`, this file and `docs/PWA-MINISTRY-OFFLINE-ASSESSMENT.md` first. Inspect current `main`, recent commits and CI before changing anything. Preserve the golden branch. Make one scoped change at a time; do not touch unrelated working features. Push to `main` when requested. Report source checks, CI/build, deployment, browser QA and real-device QA as separate evidence levels.
+
+
+## Continuation checkpoint — 28 December 2026, 10:05 Botswana time
+
+**Current main source:** `5d2b69c803e423f696d81ea17d63c8759306594f` — Games Room now links the exact Big Brothers landing-page racing game, GGL Space and Khoi Khoi San Impala Hunt. Routes: `/games`, `/games/big-brothers-racing`, `/games/ggl-space`, `/games/khoi-khoi-san`. Khoi Khoi San still retrieves its 3D models from external URLs.
+
+**Current CI:** both push workflows for `5d2b69c` completed successfully. The Verify Iteration 13 job passed dependency installation, identity/PWA verification, lint and production build; the quality workflow also completed successfully. GitHub's Vercel commit status is `success`. However, the connected Vercel integration cannot resolve a linked Ministry project for this repository/commit, and the public URL could not be inspected through the available browser source. Therefore no live deployment inspection, rendered browser QA, staff workflow QA or physical-device QA is claimed.
+
+**Golden baseline:** branch `golden/ministry-os-2026-12-27` exists at `fe4b6bb547a4327dfa11262c2863a8d11c6a9ef7`. GitHub's last observed branch metadata says `protected: false`; its source is preserved, but settings-level branch protection is not enabled or manageable through the connected GitHub actions available in this session.
+
+**Current ordered gate:** the source/documentation baseline is present, but formal repository branch protection remains outstanding. The next mandatory layer is rendered visual finishing and QA. Source-level inspection confirms the Ministry Briefcase has Overview, Citizen enquiries and Services in its local tab state, with Newsroom linked as a separate protected route; the service editor already contains fee-schedule fields and the public/citizen service catalogue uses the shared loader. These observations do not replace rendered/mobile/accessibility QA. Do not advance to authoritative fee verification until the visual gate is complete.
+
+**Security finding requiring owner attention before using demo against real records:** `firestore.rules` defines `isDemo()` as any authenticated Firebase anonymous user. The current anonymous Demo Access flow can therefore read/update/delete documents in `serviceRequests`, write `ministryServices`, and create/update/delete `ministryNews`. Those are shared Ministry collections, not isolated demo collections. This is broader than the approved bounded demo model and risks exposure or modification of real citizen enquiries, public service records and Ministry news. No rules or Firebase deployment were changed in this continuation. Until this is isolated and deployed/verified, do not use anonymous Demo Access against real Ministry data or publish real service/news content from that mode. Keep the demo dataset synthetic.
+
+**Owner-side dependencies still open:** enable repository branch protection for the golden branch (and preferably main) in GitHub settings; restore/confirm the correct Ministry Vercel project link/access so the exact commit and live deployment can be inspected; confirm Firebase project/rules state and arrange a synthetic-only demo dataset. Device QA remains separate from CI.
