@@ -4,7 +4,7 @@ import { db } from "@/lib/firebase/client";
 import MINISTRY_PRESET from "@/lib/ministry-preset";
 import type { MinistryFeeRecord } from "@/lib/ministry-fees";
 
-export type MinistryCatalogueService = (typeof MINISTRY_PRESET.data.services)[number] & { feeSchedule?: MinistryFeeRecord[]; feeType?: "none" | "fixed" | "varies"; feeAmount?: number | string; feeDescription?: string; feeSource?: string };
+export type MinistryCatalogueService = Omit<(typeof MINISTRY_PRESET.data.services)[number], "feeSchedule"> & { feeSchedule?: MinistryFeeRecord[]; feeType?: "none" | "fixed" | "varies"; feeAmount?: number | string; feeDescription?: string; feeSource?: string };
 export const MINISTRY_CATEGORIES = ["Identity & life events","Work & employment","Immigration & permits","Citizenship"] as const;
 export type MinistryCategory = (typeof MINISTRY_CATEGORIES)[number];
 export const MINISTRY_CATEGORY_GROUPS: Record<string,string[]> = {
@@ -25,7 +25,7 @@ export function ministryServiceMatchesCategory(service:Pick<MinistryCatalogueSer
  return (MINISTRY_CATEGORY_GROUPS[category]||[]).includes(service.industry||"");
 }
 /** Shared published catalogue for the public homepage and Citizen Account. */
-export const MINISTRY_BUNDLED_SERVICES = MINISTRY_PRESET.data.services.filter(service=>service.active);
+export const MINISTRY_BUNDLED_SERVICES: MinistryCatalogueService[] = MINISTRY_PRESET.data.services.filter(service=>service.active) as MinistryCatalogueService[];
 
 export async function loadMinistryServiceCatalogue():Promise<MinistryCatalogueService[]> {
  const fallback=MINISTRY_BUNDLED_SERVICES;
