@@ -1,6 +1,6 @@
 "use client";
 
-import { GoogleAuthProvider, linkWithPopup, linkWithRedirect, signInWithPopup, signInWithRedirect, type User } from "firebase/auth";
+import { GoogleAuthProvider, linkWithPopup, signInWithPopup, type User } from "firebase/auth";
 import { collection, doc, getDoc, getDocs, query, runTransaction, setDoc, where } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase/client";
 
@@ -172,43 +172,17 @@ export async function signInCitizenWithGoogle(): Promise<User> {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
   const current = auth.currentUser;
-
-  // Redirect is the supported recovery path when a browser blocks Firebase's
-  // popup (common in mobile and installed-app browser contexts). Keep anonymous
-  // account linking so existing device-local citizen work is not abandoned.
-  const continueWithRedirect = async (user: User | null): Promise<never> => {
-    if (user?.isAnonymous) await linkWithRedirect(user, provider);
-    else await signInWithRedirect(auth, provider);
-    // Firebase completes redirect navigation by leaving this page. Do not let
-    // the caller continue with a null/unauthenticated user if navigation stalls.
-    return new Promise<never>(() => {});
-  };
-
   if (current && !current.isAnonymous) return current;
   if (current?.isAnonymous) {
     try {
       return (await linkWithPopup(current, provider)).user;
     } catch (error) {
       const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
-      if (code === "auth/popup-blocked") return continueWithRedirect(current);
       if (code !== "auth/credential-already-in-use") throw error;
-      try {
-        return (await signInWithPopup(auth, provider)).user;
-      } catch (signInError) {
-        const signInCode = typeof signInError === "object" && signInError && "code" in signInError ? String(signInError.code) : "";
-        if (signInCode === "auth/popup-blocked") return continueWithRedirect(null);
-        throw signInError;
-      }
+      return (await signInWithPopup(auth, provider)).user;
     }
   }
-
-  try {
-    return (await signInWithPopup(auth, provider)).user;
-  } catch (error) {
-    const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
-    if (code === "auth/popup-blocked") return continueWithRedirect(null);
-    throw error;
-  }
+  return (await signInWithPopup(auth, provider)).user;
 }
 
 export async function saveMinistryCitizenRequest(input: MinistryRequestInput, expectedUid?: string): Promise<{ uid: string }> {
