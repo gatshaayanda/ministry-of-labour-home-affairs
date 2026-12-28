@@ -24,6 +24,7 @@ export default function OfflinePage() {
           <p><strong>Before going offline:</strong> open Ministry OS while connected and visit the services you may need.</p>
           <div className="actions centered">
             <Link className="button buttonPrimary" href="/">Browse cached services</Link>
+            <Link className="button buttonLight" href="/offline/account">View saved enquiries</Link>
             <Link className="button buttonLight" href="/account">Open Citizen Account</Link>
             <button className="button buttonLight" type="button" onClick={()=>window.location.reload()}>Refresh</button>
           </div>
