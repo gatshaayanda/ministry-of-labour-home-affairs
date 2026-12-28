@@ -55,11 +55,11 @@ export default function CitizenAccountPage() {
   setEnquiryDrafts(current=>{const next={...current};delete next[serviceId];return next;});
   if(selectedServiceId===serviceId){setSelectedServiceId(null);setEnquiryStage("editing");}
  }
- function discardPending(id:string){
+ async function discardPending(id:string){
   const confirmation=language==="tn"?"A o batla go tlosa potso eno mo lenaaneng la tse di emetseng? Ga e ise e romelwe kwa Lefapheng.":"Remove this enquiry from the local waiting list? It has not been submitted to the Ministry.";
   if(!window.confirm(confirmation))return;
-  discardPendingMinistryCitizenRequest(id);
-  setPendingRequests(loadPendingMinistryCitizenRequests());
+  await discardPendingMinistryCitizenRequest(id,auth.currentUser?.uid);
+  setPendingRequests(await loadPendingMinistryCitizenRequests());
   if(submittedReference===id){setSubmittedReference("");setEnquiryStage("editing");}
  }
  useEffect(()=>{try{window.localStorage.setItem(CITIZEN_DRAFTS_KEY,JSON.stringify(enquiryDrafts));}catch{}},[enquiryDrafts]);
@@ -79,7 +79,7 @@ export default function CitizenAccountPage() {
   if(requestedService)openDraft(requestedService);
   const refreshCitizenData=async()=>{
    try{
-    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),Promise.resolve(loadPendingMinistryCitizenRequests())]);
+    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),loadPendingMinistryCitizenRequests()]);
     setRequests(cloud);setPendingRequests(pending);
    }catch{setError("Your enquiries could not be refreshed. Please try again.");}
   };
@@ -88,7 +88,7 @@ export default function CitizenAccountPage() {
    setUser({name:current.displayName||"Citizen",email:current.email||""});
    try{
     await refreshCitizenData();
-    if(navigator.onLine&&loadPendingMinistryCitizenRequests().length){
+    if(navigator.onLine&&(await loadPendingMinistryCitizenRequests()).length){
      void retryCitizenOutbox();
     }
     setError("");
@@ -97,18 +97,20 @@ export default function CitizenAccountPage() {
   });
   const onOnline=()=>{
    if(auth.currentUser&&!auth.currentUser.isAnonymous){
-    void syncMinistryCitizenOutbox().then(refreshCitizenData).catch(()=>setError("Your saved enquiry is still on this device. Try again when your connection is ready."));
+    void retryCitizenOutbox();
    }
   };
+  const onVisible=()=>{if(document.visibilityState==="visible"&&navigator.onLine&&auth.currentUser&&!auth.currentUser.isAnonymous)void retryCitizenOutbox();};
   window.addEventListener("online",onOnline);
-  return()=>{unsubscribe();window.removeEventListener("online",onOnline);};
+  document.addEventListener("visibilitychange",onVisible);
+  return()=>{unsubscribe();window.removeEventListener("online",onOnline);document.removeEventListener("visibilitychange",onVisible);};
  },[]);
  async function connect(){setBusy(true);setError("");try{await signInCitizenWithGoogle();}catch(e){setError("Sign-in could not be completed.");}finally{setBusy(false);}}
  async function retryCitizenOutbox(){
   setError("");
   try{
    const result=await syncMinistryCitizenOutbox();
-   const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),Promise.resolve(loadPendingMinistryCitizenRequests())]);
+   const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),loadPendingMinistryCitizenRequests()]);
    setRequests(cloud);setPendingRequests(pending);
    if(result.remaining>0){if(result.error&&result.error!=="offline"&&result.error!=="sign-in-required")console.error("Ministry citizen outbox sync failed",result.error);setError(result.error==="offline"?"Your enquiry is saved on this device. Reconnect to send it.":result.error==="sign-in-required"?"Sign in to send your saved enquiry.":"Your enquiry is still saved on this device. Please retry when your connection is ready.");}
   }catch(e){setError("Your enquiry is still saved on this device. Please try sending it again.");}
@@ -124,9 +126,9 @@ export default function CitizenAccountPage() {
    const createdAt=new Date().toISOString();
    const cloudRequest={id,serviceId:selectedService.id,serviceName:selectedService.name,fullName:currentUser.displayName?.trim()||currentDraft.fullName,email:currentUser.email,phone:currentDraft.phone,message:currentDraft.message,preferredLanguage:currentDraft.preferredLanguage,createdAt};
    // Persist locally first; Firebase synchronisation must never block the citizen journey.
-   queueMinistryCitizenRequest(cloudRequest);
+   await queueMinistryCitizenRequest(cloudRequest,currentUser.uid);
    setSubmittedReference(id);
-   setPendingRequests(loadPendingMinistryCitizenRequests());
+   setPendingRequests(await loadPendingMinistryCitizenRequests(currentUser.uid));
    setEnquiryDrafts(current=>{const next={...current};delete next[selectedService.id];return next;});
    setUser({name:currentUser.displayName||currentDraft.fullName,email:currentUser.email});
    setEnquiryStage("queued");
