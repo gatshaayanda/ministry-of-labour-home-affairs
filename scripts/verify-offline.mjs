@@ -13,6 +13,7 @@ const servicePicker = read("../src/app/ServiceMediaPicker.tsx");
 const announcementPicker = read("../src/app/AnnouncementImagePicker.tsx");
 const citizenCloud = read("../src/lib/ministry-citizen-cloud.ts");
 const account = read("../src/app/AccountWorkspace.tsx");
+const ministryAccount = read("../src/app/account/page.tsx");
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
@@ -30,6 +31,9 @@ check(sw.includes('const isPrivate =') && sw.includes('url.pathname.startsWith("
 check(sw.includes('return await cache.match(request) || await cache.match("/") || await cache.match("/offline")'), "offline public navigation must fall back to cached content and the offline route");
 check(sw.includes('event.waitUntil(self.skipWaiting())') && sw.includes('event.data?.type === "SKIP_WAITING"'), "a waiting update must activate only after the explicit user refresh action");
 check(pwaRegister.includes('register("/sw.js", { updateViaCache: "none" })') && pwaRegister.includes("await registration.update()"), "service worker registration and update checks must bypass stale HTTP caching");
+check(pwaRegister.includes("MinistryTranslationBoundary") && pwaRegister.includes("useMinistryLanguage"), "PWA install, embedded-browser and update states must follow the citizen language preference");
+check(manifest.shortcuts?.some(shortcut => shortcut.url === "/account"), "Citizen Account PWA shortcut must target the actual /account route");
+check(!ministryAccount.includes("Synchronisation diagnostic:") && ministryAccount.includes("Your enquiry is saved on this device. Reconnect to send it."), "Citizen Account sync feedback must use plain-language recovery states rather than raw diagnostics");
 check(pwaRegister.includes('window.addEventListener("online", onOnline)') && pwaRegister.includes('document.addEventListener("visibilitychange", onVisible)'), "returning online or reopening the app must check for updates");
 check(pwaRegister.includes("event.preventDefault()") && pwaRegister.includes("void install()") && pwaRegister.includes("prompt.prompt()"), "native install prompt must be captured and invoked directly from the user's install action");
 check(layout.includes("ministry-early-install-capture") && layout.includes("beforeInteractive") && layout.includes('applicationName:"Ministry Services"'), "protected early install capture and verified PWA application identity must remain intact");
@@ -45,7 +49,8 @@ check(servicePicker.includes("syncOfflineMedia(id") && announcementPicker.includ
 check(citizenCloud.includes("OUTBOX_KEY") && citizenCloud.includes("syncMinistryCitizenOutbox") && citizenCloud.includes("outboxSyncPromise"), "citizen enquiries must remain queued locally and synchronise serially after reconnecting");
 check(page.includes("queueMinistryCitizenRequest(cloudRequest)") && page.includes("void syncMinistryCitizenOutbox()"), "citizen submission must save locally first and synchronise without blocking the journey");
 check(account.includes("if (!online || !navigator.onLine)") && account.includes("Upload"), "offline account messaging must remain available while remote uploads are blocked");
-check(offline.includes("not queued for server delivery") && offline.includes("images") && offline.toLowerCase().includes("video streaming"), "offline guidance must clearly explain cached images, video limits and non-sync boundaries");
+check(offline.includes("Some Ministry service information and pages you have previously opened may remain available on this device while you are offline.") && offline.includes("To send an enquiry, reconnect to the internet.") && offline.includes("Any enquiry draft saved on this device will remain available for you to continue.") && offline.includes('href="/account"') && offline.includes('href="/"'), "offline guidance must accurately explain cached public pages, saved drafts, reconnecting and the real Citizen Account route");
+check(!offline.toLowerCase().includes("prototype-only") && !offline.includes("role-protected cloud workflows"), "citizen offline guidance must not surface prototype caveats");
 check(page.includes("Offline-ready") && page.includes("shell.match(\"/offline\")") && page.includes("shell.match(\"/\")"), "the visible connectivity status must verify both the cached home page and offline fallback");
 check(pwaCss.includes(".pwaUpdate{position:fixed") && pwaCss.includes("bottom:auto"), "update-ready prompt must remain compact and clear of bottom navigation/actions");
 
@@ -54,4 +59,4 @@ if (failures.length) {
   failures.forEach(failure => console.error(" - " + failure));
   process.exit(1);
 }
-console.log("MINISTRY OFFLINE VERIFIED — isolated versioned shell, safe offline navigation, bounded image cache, local enquiry/media persistence, and protected PWA installation.");
+console.log("MINISTRY OFFLINE VERIFIED — isolated versioned shell, safe offline navigation, bounded image cache, citizen offline guidance, local enquiry/media persistence and bilingual PWA install/update states.");
