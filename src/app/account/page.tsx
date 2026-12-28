@@ -81,7 +81,7 @@ export default function CitizenAccountPage() {
    const uid=auth.currentUser?.uid;
    if(!uid||auth.currentUser?.isAnonymous)return;
    try{
-    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),loadPendingMinistryCitizenRequests(uid)]);
+    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(uid),loadPendingMinistryCitizenRequests(uid)]);
     if(auth.currentUser?.uid!==uid)return;
     setRequests(cloud);setPendingRequests(pending);
    }catch{if(auth.currentUser?.uid===uid)setError("Your enquiries could not be refreshed. Please try again.");}
@@ -115,12 +115,12 @@ export default function CitizenAccountPage() {
   if(!uid||auth.currentUser?.isAnonymous)return;
   setError("");
   try{
-   const result=await syncMinistryCitizenOutbox();
+   const result=await syncMinistryCitizenOutbox(uid);
    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),loadPendingMinistryCitizenRequests(uid)]);
    if(auth.currentUser?.uid!==uid)return;
    setRequests(cloud);setPendingRequests(pending);
    if(result.remaining>0){if(result.error&&result.error!=="offline"&&result.error!=="sign-in-required")console.error("Ministry citizen outbox sync failed",result.error);setError(result.error==="offline"?"Your enquiry is saved on this device. Reconnect to send it.":result.error==="sign-in-required"?"Sign in to send your saved enquiry.":"Your enquiry is still saved on this device. Please retry when your connection is ready.");}
-  }catch(e){setError("Your enquiry is still saved on this device. Please try sending it again.");}
+  }catch(e){if(auth.currentUser?.uid===uid)setError("Your enquiry is still saved on this device. Please try sending it again.");}
  }
  async function submitEnquiry(){
   if(!selectedService||!selectedServiceId)return;
@@ -134,13 +134,16 @@ export default function CitizenAccountPage() {
    const cloudRequest={id,serviceId:selectedService.id,serviceName:selectedService.name,fullName:currentUser.displayName?.trim()||currentDraft.fullName,email:currentUser.email,phone:currentDraft.phone,message:currentDraft.message,preferredLanguage:currentDraft.preferredLanguage,createdAt};
    // Persist locally first; Firebase synchronisation must never block the citizen journey.
    await queueMinistryCitizenRequest(cloudRequest,currentUser.uid);
+   if(auth.currentUser?.uid!==currentUser.uid)return;
    setSubmittedReference(id);
    setPendingRequests(await loadPendingMinistryCitizenRequests(currentUser.uid));
    setEnquiryDrafts(current=>{const next={...current};delete next[selectedService.id];return next;});
    setUser({name:currentUser.displayName||currentDraft.fullName,email:currentUser.email});
    setEnquiryStage("queued");
-   void syncMinistryCitizenOutbox().then(async result=>{
-    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),loadPendingMinistryCitizenRequests()]);
+   void syncMinistryCitizenOutbox(currentUser.uid).then(async result=>{
+    if(auth.currentUser?.uid!==currentUser.uid)return;
+    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(currentUser.uid),loadPendingMinistryCitizenRequests(currentUser.uid)]);
+    if(auth.currentUser?.uid!==currentUser.uid)return;
     setRequests(cloud);setPendingRequests(pending);
     if(!pending.some(item=>item.id===id))setEnquiryStage("submitted");
     else setError(result.error==="offline"?"Your enquiry is saved on this device. Reconnect to send it.":result.error==="sign-in-required"?"Sign in to send your saved enquiry.":"Your enquiry is still saved on this device. Please retry when your connection is ready.");
