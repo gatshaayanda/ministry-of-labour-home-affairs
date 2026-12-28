@@ -23,7 +23,7 @@ const shellCache = sw.match(/const CACHE_VERSION = "([^"]+)"/)?.[1];
 const mediaCache = sw.match(/const MEDIA_CACHE = "([^"]+)"/)?.[1];
 check(shellCache === "ministry-os-shell-v6", "Ministry must use its own versioned app-shell cache, separate from Iteration 13");
 check(mediaCache === "ministry-os-media-v4", "Ministry must use its own versioned media cache");
-check(page.includes('caches.open("' + shellCache + '")'), "the connectivity indicator must inspect the exact Ministry shell cache");
+check(page.includes('shell.match("/offline")') && page.includes('shell.match("/")'), "the connectivity indicator must verify the cached Ministry home page and offline fallback");
 check(sw.includes('const required = path === "/" || path === "/offline" || path === "/offline/account"') && sw.includes("if (required) throw error;"), "home, offline fallback and private-data-safe Citizen Account recovery shell must be stored before the service worker can install");
 check(sw.includes('url.pathname.startsWith("/account") ? "/offline/account" : "/offline"') && sw.includes("Response.redirect(new URL(fallback, self.location.origin), 302)") && sw.includes('"/offline/account"'), "offline account navigation must redirect to the cached UID-scoped recovery route, never serve a cached private account page under the wrong URL");
 check(offlineAccount.includes("loadPendingMinistryCitizenRequests") && offlineAccount.includes("syncMinistryCitizenOutbox") && offlineAccount.includes("auth.currentUser?.uid") && offlineAccount.includes('document.addEventListener("visibilitychange"'), "offline Citizen Account must show only the signed-in UID queue and retry when online or the app returns");
