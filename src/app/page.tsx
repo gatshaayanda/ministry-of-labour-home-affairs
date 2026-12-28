@@ -1661,6 +1661,17 @@ export default function Home() {
             </div>
           </div>
         </section>
+        <section className="ministry-games-card-section" aria-labelledby="ministry-games-card-title">
+          <div className="ministry-games-card-wrap">
+            <div className="ministry-games-card-mark" aria-hidden="true">🎮</div>
+            <div className="ministry-games-card-copy">
+              <span className="ministry-games-card-kicker">A LITTLE FUN FOR THE JOURNEY</span>
+              <h2 id="ministry-games-card-title">Games Room</h2>
+              <p>Take a break with games designed to play offline — handy for road trips, quiet moments and visits to gae.</p>
+            </div>
+            <Link href="/games" className="ministry-games-card-link">Explore Games Room <ArrowRight size={16}/></Link>
+          </div>
+        </section>
         <section className="sd-ministry-search-section" aria-labelledby="ministry-search-title">
           <div className="sd-wrap sd-ministry-search-inner">
             <div className="sd-ministry-search-copy">
