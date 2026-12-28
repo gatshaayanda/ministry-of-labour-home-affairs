@@ -729,6 +729,13 @@ const entries: Array<[string, string]> = [
   ["Later", "Moragonyana"],
   ["Ministry services", "Ditirelo tsa Lefapha"],
   ["Browse Ministry services in", "Lebelela ditirelo tsa Lefapha mo setlhogong sa"],
+  ["START WITH WHAT YOU NEED", "SIMO KA SE O SE TLHOKANG"],
+  ["What are you here to do?", "O tlile go dira eng?"],
+  ["You do not need to know the department or official service name. Choose the subject that sounds closest to what you need.", "Ga o tlhoke go itse lefapha kgotsa leina la semmuso la tirelo. Tlhopha setlhogo se se batlang se tshwana le se o se tlhokang."],
+  ["Something is being prepared.", "Go na le sengwe se se baakanngwang."],
+  ["Select service", "Tlhopha tirelo"],
+  ["Browse services →", "Lebelela ditirelo →"],
+  ["Multiple rates", "Dituelo tse di farologaneng"],
 ];
 
 const translations: Record<string, string> = Object.fromEntries(entries);
