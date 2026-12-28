@@ -1309,7 +1309,7 @@ export default function Home() {
     const targetId = target === "services" ? "admin-service-tools" : target === "announcement" ? "admin-announcement-tools" : target === "requests" ? "admin-requests-tools" : "admin-tools";
     window.setTimeout(() => document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   }
-  async async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
+  async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedServices.length) { setNotice("Select at least one Ministry service area."); return; }
     if (!customerName.trim() || (!isMinistryExperience && !email.trim()) || !brief.trim()) { setNotice(isMinistryExperience ? "Add your name and a short description of the help you need." : "Add your name, email address and a short description of the help you need."); return; }
