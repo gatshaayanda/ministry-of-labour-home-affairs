@@ -12,7 +12,7 @@ try {
 
 let ministryMessaging = null;
 try {
-  const config = self.__THE_PLUG_FIREBASE_CONFIG__;
+  const config = self.__MINISTRY_FIREBASE_CONFIG__;
   if (config && config.apiKey && config.projectId && config.messagingSenderId && config.appId) {
     firebase.initializeApp(config);
     ministryMessaging = firebase.messaging();
