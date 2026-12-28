@@ -14,6 +14,7 @@ This folder contains the Ministry OS product and implementation record. Use the 
 - [Citizen Account workspace](CITIZEN-ACCOUNT-WORKSPACE.md) — Overview, My services, Activity, Profile, enquiry and account-data behavior.
 - [Admin Briefcase and Citizen backlog](ADMIN-BRIEFCASE-AND-CITIZEN-BACKLOG.md) — staff access, enquiry lifecycle, current implementation findings and deferred backlog.
 - [Ministry Briefcase design direction](MINISTRY-BRIEFCASE-DESIGN-DIRECTION.md) — cross-surface visual direction, staff workspace structure and demo-access behavior.
+- [Ministry Briefcase version sections](MINISTRY-BRIEFCASE-VERSION-SECTIONS.md) — owner-supplied app-shell references adapted into Ministry workspace and citizen-journey sections.
 - [Fee schedule source register](MINISTRY-FEE-SCHEDULE-SOURCES.md) — verified Botswana government fee sources, amounts, categories and effective dates.
 - [PWA installation lock](PWA-INSTALLATION-LOCK.md) — project-specific install-card requirements.
 - [PWA foundation](PWA-FOUNDATION.md) and [installation standard](PWA-INSTALLATION-STANDARD.md) — reusable technical and UX standards; check the Ministry implementation before treating any standard as runtime evidence.
