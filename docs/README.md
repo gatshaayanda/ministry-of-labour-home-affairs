@@ -18,6 +18,7 @@ This folder contains the Ministry OS product and implementation record. Use the 
 - [Fee schedule source register](MINISTRY-FEE-SCHEDULE-SOURCES.md) — verified Botswana government fee sources, amounts, categories and effective dates.
 - [PWA installation lock](PWA-INSTALLATION-LOCK.md) — project-specific install-card requirements.
 - [PWA foundation](PWA-FOUNDATION.md) and [installation standard](PWA-INSTALLATION-STANDARD.md) — reusable technical and UX standards; check the Ministry implementation before treating any standard as runtime evidence.
+- [Ministry offline assessment](PWA-MINISTRY-OFFLINE-ASSESSMENT.md) — source-level comparison with PurePress and the scoped offline enquiry outbox completion requirements.
 - [Change safety standard](CHANGE-SAFETY-STANDARD.md) — scoped change and verification discipline.
 - [Operational transparency](OPERATIONAL-TRANSPARENCY-STANDARD.md), [interaction clarity](INTERACTION-CLARITY-AND-FEEDBACK-STANDARD.md), [visual hierarchy](VISUAL-DIRECTION-STANDARD.md) and [design intelligence](DESIGN-INTELLIGENCE-AND-EXPERIENCE-QUALITY-STANDARD.md) — design/QA references.
 
