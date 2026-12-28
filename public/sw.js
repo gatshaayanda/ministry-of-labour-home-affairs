@@ -260,7 +260,7 @@ self.addEventListener("fetch", event => {
   // Private/member routes are network-only. Never serve a cached account/request page as
   // a substitute for a different route or when the authenticated page cannot be fetched.
   if (isNavigation && isPrivate) {
-    event.respondWith(fetch(request).catch(async () => {
+    event.respondWith(fetch(new Request(request, { cache: "no-store" })).catch(async () => {
       try {
         const fallback = url.pathname.startsWith("/account") ? "/offline/account" : "/offline";
         return Response.redirect(new URL(fallback, self.location.origin), 302);
