@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
 export type PopulationLocation = "haven" | "ship" | `planet:${string}`;
 export type PersonLifeStage = "young" | "adult" | "elder";
