@@ -390,7 +390,7 @@ const entries: Array<[string, string]> = [
   ["ACCOUNT OVERVIEW", "KAKARETSO YA AKHAONTO"],
   ["PRIVATE ACCOUNT ACCESS", "PHITLHELELO YA AKHAONTO YA SEPHIRI"],
   ["Saved on this device · not submitted", "E bolokilwe mo sedirisiweng · ga e ise e romelwe"],
-  ["Shortcuts saved in this browser", "Ditsela tse di bolokilweng mo browser eno"],
+  ["Shortcuts saved in this browser", "Ditsela tse di bolokilweng mo sebatling seno"],
   ["PICK UP WHERE YOU LEFT OFF", "TSWELELA FA O EMISITSENG TENG"],
   ["Continue your journey", "Tswelela ka loeto lwa gago"],
   ["DRAFT · THIS DEVICE · NOT SUBMITTED", "MORALO · SEDIRISIWA SENO · GA O ISE O ROMELWE"],
