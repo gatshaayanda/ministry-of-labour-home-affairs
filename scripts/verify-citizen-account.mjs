@@ -39,7 +39,7 @@ const requiredAccountMarkers = [
   'loadMyMinistryRequests',
   'loadPendingMinistryCitizenRequests',
   'await queueMinistryCitizenRequest(cloudRequest,currentUser.uid)',
-  'syncMinistryCitizenOutbox()',
+  'syncMinistryCitizenOutbox(currentUser.uid)',
   'SAVED LOCALLY · NOT SUBMITTED',
   'Your enquiry drafts',
   'Your account details',
