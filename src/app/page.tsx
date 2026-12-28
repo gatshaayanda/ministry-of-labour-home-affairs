@@ -1384,49 +1384,6 @@ export default function Home() {
       return;
     }
     const createdAt = new Date().toISOString();
-      const id = "ENQ-" + Date.now().toString(36).toUpperCase();
-      const serviceNames = selectedServices.map(service => service.name).join(" + ");
-      setIsSubmittingMinistryRequest(true);
-      setNotice("Opening Google sign-in. Your enquiry will only be submitted after sign-in and the secure save both succeed.");
-      try {
-        const user = await signInCitizenWithGoogle();
-        if (!user.email) throw new Error("Your Google account did not provide an email address. Choose a Google account with an email address and try again.");
-        const authenticatedName = user.displayName?.trim() || customerName.trim();
-        const cloudRequest: MinistryRequestInput = {
-          id, serviceId: selectedServices[0].id, serviceName: serviceNames,
-          fullName: authenticatedName, email: user.email, phone: whatsapp.trim(),
-          message: ((language === "tn" ? "Setlhogo: " : "Topic: ") + (language === "tn" ? translateMinistryText(ministryCategory, "tn") : ministryCategory) + "\n\n" + brief.trim() + (dueDate ? "\n\n" + (language === "tn" ? "Letlha la kopano le le ratwang (ga le a netefadiwa): " : "Preferred appointment date (not confirmed): ") + dueDate : "")).slice(0, 4000),
-          preferredLanguage: language, createdAt,
-        };
-        await saveMinistryCitizenRequest(cloudRequest);
-        const savedOrder: DemoOrder = { id, receiptNo: id, serviceId: cloudRequest.serviceId, serviceName: serviceNames, serviceItems: selectedServices.map(({id,name,price}) => ({id,name,price})), price: 0, dueDate, customerName: authenticatedName, email: user.email, whatsapp: whatsapp.trim(), notificationOptIn, brief: brief.trim(), status: "Submitted", createdAt, paymentStatus: "Unpaid", paidAmount: 0 };
-        commitData(current => ({ ...current, orders: [savedOrder, ...current.orders], events: [{ id: "EV-" + Date.now().toString(36), kind: "request", label: "Citizen enquiry submitted · " + serviceNames, at: createdAt }, ...(current.events || [])] }), "Your enquiry is saved to your Citizen Account.");
-        setCustomerName(authenticatedName);
-        setEmail(user.email);
-        recordJourneyEvent("request_submitted", { screen: "citizen-account", serviceId: cloudRequest.serviceId, serviceName: serviceNames, orderId: id });
-        setOrderFormOpen(false);
-        setSelected(null);
-        setSelectedServiceIds([]);
-        setCustomSelections([]);
-        setCatalogueQuery("");
-        setPromoCode("");
-        try { window.localStorage.removeItem(getStorageKey(CUSTOMER_SELECTION_KEY)); } catch { /* selection is cleared in memory */ }
-        setNotice("Your enquiry has been saved to your Google-linked Citizen Account. Reference: " + id + ".");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } catch (error) {
-        const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
-        const recovery = code === "auth/popup-blocked"
-          ? "Google sign-in was blocked. Allow pop-ups for this site, then submit again."
-          : code === "auth/popup-closed-by-user"
-            ? "Google sign-in was closed before it finished. You can try again."
-            : code === "auth/operation-not-allowed"
-              ? "Google sign-in is unavailable right now. Please try again later."
-              : "Google sign-in could not be completed. Please try again.";
-        setNotice(recovery + " Your entered details have been kept.");
-      } finally { setIsSubmittingMinistryRequest(false); }
-      return;
-    }
-    const createdAt = new Date().toISOString();
     const id = "ENQ-" + Date.now().toString(36).toUpperCase();
     const order: DemoOrder = { id, receiptNo: "ENQ-" + createdAt.slice(0, 10).replaceAll("-", "") + "-" + id.slice(-5), serviceId: selectedServices[0].id, serviceName: selectedServices.map(service => service.name).join(" + "), serviceItems: selectedServices.map(({id,name,price}) => ({id,name,price})), price: Math.max(0, servicesTotal - discountAmount), ...(discountAmount ? { originalPrice: servicesTotal, discountAmount, discountCode: claim!.code } : {}), dueDate, customerName: customerName.trim(), email: email.trim(), whatsapp: whatsapp.trim(), notificationOptIn, brief: brief.trim(), status: "New request", createdAt, paymentStatus: "Unpaid", paidAmount: 0 };
     if (!commitData(current => ({ ...current, orders: [order, ...current.orders], discountClaims: claim ? (current.discountClaims || []).map(item => item.id === claim.id ? { ...item, status: "Redeemed" as const } : item) : current.discountClaims, events: [{ id: "EV-"+Date.now().toString(36), kind: "request", label: "Citizen request received · "+order.serviceName, at: new Date().toISOString() }, ...(current.events || [])] }), "Request saved on this device. No payment was taken.")) return;
