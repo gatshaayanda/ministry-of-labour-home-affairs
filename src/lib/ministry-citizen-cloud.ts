@@ -246,15 +246,22 @@ export async function queueMinistryCitizenRequest(input: MinistryRequestInput, e
   const queue = await getOutboxRecords(uid);
   if (queue.length >= MAX_OUTBOX_REQUESTS) throw new Error("Your saved enquiry list is full. Send or remove a saved enquiry before adding another.");
   const now = new Date().toISOString();
-  await addOutboxRecord({
-    key: outboxRecordKey(uid, input.id),
-    uid,
-    kind: "citizen-enquiry",
-    request: input,
-    queuedAt: input.createdAt || now,
-    updatedAt: now,
-    attempts: 0,
-  });
+  try {
+    await addOutboxRecord({
+      key: outboxRecordKey(uid, input.id),
+      uid,
+      kind: "citizen-enquiry",
+      request: input,
+      queuedAt: input.createdAt || now,
+      updatedAt: now,
+      attempts: 0,
+    });
+  } catch (error) {
+    const concurrent = await getOutboxRecord(uid, input.id).catch(() => undefined);
+    if (concurrent && JSON.stringify(concurrent.request) === JSON.stringify(input)) return;
+    if (concurrent) throw new Error("This enquiry reference is already used for different details.");
+    throw error;
+  }
   await requestPersistentStorageBestEffort();
 }
 
