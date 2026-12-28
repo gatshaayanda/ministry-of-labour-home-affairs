@@ -1557,7 +1557,32 @@ export default function Home() {
   const isAccountView = view === "account";
   const isLoginView = view === "login";
   const isAdminView = view === "admin";
-return <MinistryTranslationBoundary language={isMinistryExperience ? language : "en"}><main className="serviceDemo" style={{ "--studio-accent": themeColor, "--studio-accent-secondary": secondaryColor, "--studio-accent-highlight": highlightColor, "--studio-accent-ink": accentInk(themeColor), "--studio-accent-text": accentText(themeColor) } as React.CSSProperties}>
+  useEffect(() => {
+    if (!isMinistryExperience) return;
+    const syncPending = async () => {
+      const currentUser = auth.currentUser;
+      if (!currentUser || currentUser.isAnonymous || !navigator.onLine) return;
+      try {
+        const result = await syncMinistryCitizenOutbox(currentUser.uid);
+        if (auth.currentUser?.uid !== currentUser.uid) return;
+        if (result.synced > 0 && result.remaining === 0 && !result.error) setNotice("Your saved enquiry has been sent to your Citizen Account.");
+        else if (result.remaining > 0) setNotice("Your enquiry is saved on this device. Reconnect to send it.");
+      } catch {
+        if (auth.currentUser?.uid === currentUser.uid) setNotice("Your enquiry is saved on this device. Reconnect to send it.");
+      }
+    };
+    const onOnline = () => { void syncPending(); };
+    const onVisible = () => { if (document.visibilityState === "visible") void syncPending(); };
+    void syncPending();
+    window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [isMinistryExperience]);
+
+  return <MinistryTranslationBoundary language={isMinistryExperience ? language : "en"}><main className="serviceDemo" style={{ "--studio-accent": themeColor, "--studio-accent-secondary": secondaryColor, "--studio-accent-highlight": highlightColor, "--studio-accent-ink": accentInk(themeColor), "--studio-accent-text": accentText(themeColor) } as React.CSSProperties}>
     {!identityReady || !ready || !businessNameReady ? null : !identityComplete && !isLoginView ? <section className="sd-identity-onboarding">
       <div className="sd-identity-onboarding-top"><span>ITERATION13 / BUSINESS OS</span><span>{identityEditing ? "BUSINESS IDENTITY" : "SETUP · STORE · ACCOUNT · BRIEFCASE"}</span></div>
       {!setupPathChosen && !identityEditing ? <section className="sd-identity-entry" aria-labelledby="sd-identity-entry-title">
