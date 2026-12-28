@@ -120,3 +120,14 @@ The approved direction is now [docs/MINISTRY-BRIEFCASE-DESIGN-DIRECTION.md](./MI
 - Future official staff authentication may be Google or another Ministry-approved provider; do not couple the Briefcase workflows to Google alone.
 - The Briefcase design direction is Data-dominant with Quiet/Civic Editorial continuity, and its four work areas are Overview, Citizen enquiries, Service directory and Newsroom.
 - No implementation or live Firebase rules deployment is implied by this documentation commit. Inspect current source and deployed rules before implementation.
+
+
+## Session handoff — 28 December 2026
+
+The current authoritative continuation note is [docs/SESSION-HANDOFF-2026-12-28.md](./SESSION-HANDOFF-2026-12-28.md). It supersedes older checkpoint SHAs and records the exact notification and offline capability boundaries. Read it together with [docs/PWA-MINISTRY-OFFLINE-ASSESSMENT.md](./PWA-MINISTRY-OFFLINE-ASSESSMENT.md) and `AGENTS.md` before the next change.
+
+- Current source checkpoint entering this documentation update: `320798c1f1a1b770bad712f015baad3d68359991`; both GitHub Actions workflows passed TypeScript, lint, identity/PWA checks and production build.
+- Ministry background Firebase Messaging listener/configuration exists, but citizen token registration/opt-in, trusted server sender, staff-response/status triggers, notification history, news subscription and end-to-end delivery QA are not complete. Saving a staff response does not send a push.
+- Citizen Account supports a UID-scoped IndexedDB enquiry outbox and offline recovery screen for an already signed-in citizen. Full Account history/profile/live request updates are not available offline. Staff Briefcase is network-only. News route shells may be cached, but article content is fetched from Firestore and is not an offline snapshot.
+- PurePress/BoardSignal has broader UID-scoped read-only snapshots/drafts, a no-store connectivity probe and dedicated offline tests; it is not fully offline either. Its private admin routes and live messaging still need a connection.
+- No live deployment, rendered browser, installed-app or physical-device QA is claimed. Preserve the golden recovery branch unchanged.
