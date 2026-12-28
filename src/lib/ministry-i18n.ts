@@ -758,6 +758,7 @@ const entries: Array<[string, string]> = [
   ["Browse Ministry services", "Lebelela ditirelo tsa Lefapha"],
   ["View saved enquiries", "Lebelela dipotso tse di bolokilweng"],
   ["Your saved enquiries remain on this device and will be sent when you reconnect. If you are not signed in, reconnect first to sign in before sending. Any enquiry draft saved on this device will remain available for you to continue.", "Dipotso tsa gago tse di bolokilweng di tla nna mo sedirisiweng seno mme di tla romelwa fa o golagana gape. Fa o ise o tsene mo akhaontong, golagana pele go tsena pele ga go romela. Mokwalo wa potso o o bolokilweng mo sedirisiweng seno o tla nna teng gore o kgone go o tsweletsa."],
+  ["Your saved enquiry has been sent to your Citizen Account.", "Potso ya gago e e bolokilweng e rometswe kwa Akhaontong ya gago ya Moagi."],
 ];
 
 const translations: Record<string, string> = Object.fromEntries(entries);
