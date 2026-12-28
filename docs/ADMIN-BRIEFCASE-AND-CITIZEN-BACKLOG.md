@@ -131,3 +131,10 @@ The current authoritative continuation note is [docs/SESSION-HANDOFF-2026-12-28.
 - Citizen Account supports a UID-scoped IndexedDB enquiry outbox and offline recovery screen for an already signed-in citizen. Full Account history/profile/live request updates are not available offline. Staff Briefcase is network-only. News route shells may be cached, but article content is fetched from Firestore and is not an offline snapshot.
 - PurePress/BoardSignal has broader UID-scoped read-only snapshots/drafts, a no-store connectivity probe and dedicated offline tests; it is not fully offline either. Its private admin routes and live messaging still need a connection.
 - No live deployment, rendered browser, installed-app or physical-device QA is claimed. Preserve the golden recovery branch unchanged.
+
+
+## Superseding continuation checkpoint — 28 December 2026
+
+The latest main source checkpoint is `5d2b69c803e423f696d81ea17d63c8759306594f`. Both GitHub push workflows completed successfully for this commit, including TypeScript, lint, identity/PWA checks and production build. GitHub reports a successful Vercel commit status, but the connected Vercel integration cannot resolve the Ministry project and live rendered/device QA remains unverified. The exact golden branch still exists at `fe4b6bb547a4327dfa11262c2863a8d11c6a9ef7`, but GitHub previously reported `protected: false`; settings-level branch protection remains an owner-side action.
+
+A source-level rules issue must be addressed before anonymous demo use with real Ministry records: `isDemo()` matches any Firebase anonymous user, while `serviceRequests` permits demo reads/updates/deletes, `ministryServices` permits demo writes and `ministryNews` permits demo writes. The anonymous demo flow is therefore not isolated from shared Ministry data. Do not use it against real enquiries or publish real service/news content from demo mode. No Firestore rules deployment or live Firebase verification is claimed. See the current session handoff for the full finding and ordered QA gate.
