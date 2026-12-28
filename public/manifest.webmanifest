@@ -40,7 +40,7 @@
       "name": "Citizen account",
       "short_name": "Account",
       "description": "Review your Ministry enquiries and updates",
-      "url": "/?view=account"
+      "url": "/account"
     }
   ]
 }
