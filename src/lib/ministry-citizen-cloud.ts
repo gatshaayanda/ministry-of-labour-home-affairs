@@ -168,7 +168,7 @@ async function requestPersistentStorageBestEffort() {
   }
 }
 
-export async function signInCitizenWithGoogle(): Promise<User | null> {
+export async function signInCitizenWithGoogle(): Promise<User> {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
   const current = auth.currentUser;
@@ -176,10 +176,12 @@ export async function signInCitizenWithGoogle(): Promise<User | null> {
   // Redirect is the supported recovery path when a browser blocks Firebase's
   // popup (common in mobile and installed-app browser contexts). Keep anonymous
   // account linking so existing device-local citizen work is not abandoned.
-  const continueWithRedirect = async (user: User | null) => {
+  const continueWithRedirect = async (user: User | null): Promise<never> => {
     if (user?.isAnonymous) await linkWithRedirect(user, provider);
     else await signInWithRedirect(auth, provider);
-    return null;
+    // Firebase completes redirect navigation by leaving this page. Do not let
+    // the caller continue with a null/unauthenticated user if navigation stalls.
+    return new Promise<never>(() => {});
   };
 
   if (current && !current.isAnonymous) return current;
