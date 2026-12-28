@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import MinistryLanguageToggle from "@/components/MinistryLanguageToggle";
+import MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";
+import { useMinistryLanguage } from "@/lib/useMinistryLanguage";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -46,6 +49,7 @@ function installInstructions() {
 }
 
 export default function PwaRegister({ initialEmbedded = false, initialAndroid = false }: { initialEmbedded?: boolean; initialAndroid?: boolean }) {
+  const [language] = useMinistryLanguage();
   const promptRef = useRef<InstallPromptEvent | null>(null);
   const embeddedActionRef = useRef<HTMLButtonElement | null>(null);
   const reloadForUpdate = useRef(false);
@@ -228,7 +232,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
     </aside>}
     {iosHelpOpen && canShowManualInstall && <div className="ministry-install-guide" role="presentation">
       <section role="dialog" aria-modal="false" aria-labelledby="ministry-install-title" aria-describedby="ministry-install-message">
-        <button type="button" aria-label="Close install guidance" onClick={dismissInstall}>×</button>
+        <button type="button" aria-label="Close install guidance" onClick={dismissInstall}>×</button><MinistryLanguageToggle/>
         <span>{instructions.kicker}</span>
         <h2 id="ministry-install-title">{instructions.heading}</h2>
         <p id="ministry-install-message">{instructions.body}</p>
@@ -236,7 +240,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       </section>
     </div>}
     {installState === "embedded" && <div className="ministry-embedded-gate" role="alertdialog" aria-modal="true" aria-labelledby="ministry-embedded-title" aria-describedby="ministry-embedded-message">
-      <section><span aria-hidden="true">🌐</span><h2 id="ministry-embedded-title">Open Ministry services in your browser</h2>
+      <section><span aria-hidden="true">🌐</span><MinistryLanguageToggle/><h2 id="ministry-embedded-title">Open Ministry services in your browser</h2>
         <p id="ministry-embedded-message">{embeddedAndroid ? "Open this page in Chrome to continue. Chrome can offer installation when the app is eligible." : "This page opened inside another app. Open it in your browser to continue."}</p>
         <button ref={embeddedActionRef} type="button" onClick={openBrowser}>{embeddedAndroid ? "Open in Chrome" : "Open in browser"}</button>
       </section>
@@ -245,5 +249,5 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       <div><strong>Ministry update ready</strong><span>Refresh to load the latest service information and app shell.</span></div>
       <div className="pwaUpdateActions"><button type="button" className="pwaUpdateDismiss" onClick={() => setUpdateReady(null)}>Later</button><button type="button" className="button buttonPrimary" onClick={applyUpdate}>Refresh</button></div>
     </div>}
-  </>;
+  </></MinistryTranslationBoundary>;
 }
