@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import "./racing-warmup.css";
 import Racing3DScene from "./racing-3d-scene";
-
+import { subscribeSettings } from "./racing-settings";
 import { createRacingTrack, getTrackTurn } from "./racing-track";
 
 export type Phase = "ready" | "countdown" | "running" | "paused" | "finished" | "crashed";
@@ -16,8 +16,6 @@ export type Race = {
   longitudinalLoad: number; lateralG: number; wheelLock: number;
   worldX: number; worldZ: number; worldYaw: number; velocityX: number; velocityZ: number; damage: number; lastImpactAt: number; trackT: number;
 };
-const getCurrency = () => { if (typeof window === "undefined") return "BWP"; try { return window.localStorage.getItem("iteration13:business-currency:v1") || "BWP"; } catch { return "BWP"; } };
-const money = (amount: number) => new Intl.NumberFormat("en", { style: "currency", currency: getCurrency(), maximumFractionDigits: 2 }).format(amount);
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 const wrap = (n: number, max: number) => ((n % max) + max) % max;
 const newRace = (): Race => ({ progress: 0, speed: 0, elapsed: 0, lap: 1, lapTime: 0, steering: 0, throttle: 0, brakePressure: 0, bestLap: null, lateral: 0, lateralVelocity: 0, heading: 0, drift: 0, nos: 100, last: 0, lapInvalid: false, offTrack: 0, longitudinalLoad: 0, lateralG: 0, wheelLock: 0, worldX: 0, worldZ: 72, worldYaw: -1.34, velocityX: 0, velocityZ: 0, damage: 0, lastImpactAt: 0, trackT: 0 });
@@ -26,7 +24,7 @@ function fmt(seconds: number | null): string {
   return `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(2).padStart(5, "0")}`;
 }
 
-export default function RacingWarmup({ embedded = false, startExpanded = false, discountAmount = 5, sprintDuration = 8, promoTitle = "Race for P5 off.", promoDescription = "Drive for eight seconds. Keep it clean to unlock a discount.", promoImage = "", rewardEnabled = true, onDiscountEarned }: { embedded?: boolean; startExpanded?: boolean; discountAmount?: number; sprintDuration?: number; promoTitle?: string; promoDescription?: string; promoImage?: string; rewardEnabled?: boolean; onDiscountEarned?: (email: string, lapTime: number) => void }) {
+export default function RacingWarmup({ embedded = false, startExpanded = false }: { embedded?: boolean; startExpanded?: boolean }) {
   const [expanded, setExpanded] = useState(!embedded || startExpanded);
   const raceRef = useRef<Race>(newRace());
   const trackRef = useRef<ReturnType<typeof createRacingTrack> | null>(null);
@@ -45,11 +43,7 @@ export default function RacingWarmup({ embedded = false, startExpanded = false, 
   const cornerSkillRef = useRef({ brakedForCorner: false, turnedIn: false, exitBoostUntil: 0 });
   const [boostActive, setBoostActive] = useState(false);
   const [toast, setToast] = useState<{ text: string; kind: "success" | "error" | "info" } | null>(null);
-  const [businessName] = useState("Your Business");
-  const [rewardEmail, setRewardEmail] = useState("");
-  const rewardCallback = useRef(onDiscountEarned);
-  rewardCallback.current = onDiscountEarned;
-  const rewardedLap = useRef(0);
+  const [businessName, setBusinessName] = useState("Big Brothers Car Wash");
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   phaseRef.current = phase;
 
@@ -59,17 +53,23 @@ export default function RacingWarmup({ embedded = false, startExpanded = false, 
     toastTimer.current = setTimeout(() => setToast(null), 2200);
   }, []);
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
+  useEffect(() => {
+    const stop = subscribeSettings(settings => {
+      const name = settings?.businessName;
+      if (typeof name === "string" && name.trim()) setBusinessName(name.trim());
+    }, () => {});
+    return stop;
+  }, []);
   useEffect(() => { if (!embedded) document.title = businessName + " · Racing warm-up"; }, [businessName, embedded]);
 
   const reset = useCallback((start: boolean) => {
     raceRef.current = newRace();
-    rewardedLap.current = 0;
     cornerSkillRef.current = { brakedForCorner: false, turnedIn: false, exitBoostUntil: 0 };
     controlsRef.current = { steer: 0, accelerate: false, brake: false, boost: false };
     setSpeed(0); setLapTime(0); setBestLap(null); setLap(1); setNos(100); setBoostActive(false);
     setCountdown(3); phaseRef.current = start ? "countdown" : "ready"; setPhase(start ? "countdown" : "ready");
   }, []);
-  const startRace = useCallback(() => { if (embedded && rewardEnabled && !rewardEmail.trim()) { notify("Enter your email before starting so a clean lap can be credited."); return; } reset(true); }, [reset, embedded, rewardEnabled, rewardEmail, notify]);
+  const startRace = useCallback(() => reset(true), [reset]);
   const pauseRace = useCallback(() => {
     if (phaseRef.current === "running") {
       controlsRef.current = { steer: 0, accelerate: false, brake: false, boost: false };
@@ -105,6 +105,8 @@ export default function RacingWarmup({ embedded = false, startExpanded = false, 
         race.steering += (controls.steer - race.steering) * steerEase;
         const steering = race.steering;
         const t = wrap(race.progress, 1);
+        const trackTurn = getTrackTurn(trackRef.current!, t, .006);
+        const bend = clamp(Math.abs(trackTurn) * 28, 0, 1);
         const upcomingTurn = getTrackTurn(trackRef.current!, t + .018, .006);
         const upcomingBend = clamp(Math.abs(upcomingTurn) * 28, 0, 1);
         const speedRatio = race.speed / 230;
@@ -396,22 +398,9 @@ export default function RacingWarmup({ embedded = false, startExpanded = false, 
         // lap, but never takes the car away from the player or resets their inputs.
 
         race.elapsed += dt;
-        if (embedded && rewardEnabled && rewardedLap.current === 0 && race.elapsed >= sprintDuration) {
-          rewardedLap.current = 1;
-          controlsRef.current = { steer: 0, accelerate: false, brake: false, boost: false };
-          if (!race.lapInvalid && rewardEmail.trim()) {
-            rewardCallback.current?.(rewardEmail, race.elapsed);
-            notify("Sprint complete · discount unlocked!", "success");
-          } else {
-            notify("Sprint complete, but the run left the track. Try again for the reward.", "error");
-          }
-          phaseRef.current = "finished";
-          setPhase("finished");
-        }
         race.lapTime += dt;
         const lapNow = Math.floor(race.progress) + 1;
         if (lapNow > race.lap) {
-          if (!embedded && !race.lapInvalid && rewardEnabled && rewardedLap.current < race.lap) { rewardedLap.current = race.lap; if (rewardEmail.trim()) rewardCallback.current?.(rewardEmail, race.lapTime); }
           if (!race.lapInvalid && (race.bestLap === null || race.lapTime < race.bestLap)) {
             race.bestLap = race.lapTime;
             setBestLap(race.lapTime);
@@ -442,7 +431,7 @@ export default function RacingWarmup({ embedded = false, startExpanded = false, 
     };
     raf = window.requestAnimationFrame(frame);
     return () => window.cancelAnimationFrame(raf);
-  }, [notify, rewardEmail, rewardEnabled, embedded, sprintDuration]);
+  }, [notify]);
 
   useEffect(() => {
     const keyDown = (e: KeyboardEvent) => {
@@ -503,12 +492,11 @@ export default function RacingWarmup({ embedded = false, startExpanded = false, 
     setBoostActive(next);
   };
 
-  if (embedded && !expanded) return <div className="race-inline-promo"><div className="race-inline-promo-copy"><p className="big-brothers-eyebrow">13STUDIO · QUICK BREAK</p><h2>{promoTitle}</h2><p>{promoDescription}</p></div><div className="race-inline-art">{promoImage ? <img src={promoImage} alt={promoTitle + " reward thumbnail"} loading="lazy"/> : <div className="race-inline-art-fallback" aria-hidden="true"><span>🏁</span><b>RACE / REWARD</b></div>}<div className="race-inline-art-label"><small>{rewardEnabled ? "CLEAN LAP REWARD" : "SOLO PRACTICE"}</small><strong>{rewardEnabled ? "P" + discountAmount + " OFF" : "PLAY A LAP"}</strong></div></div><button type="button" className="big-brothers-button primary" onClick={() => setExpanded(true)}>Play now ↗</button></div>;
+  if (embedded && !expanded) return <div className="race-inline-promo"><div><p className="big-brothers-eyebrow">BIG BROTHERS RACING · QUICK BREAK</p><h2>Take a quick lap.</h2><p>A little circuit practice while you wait. Your wash booking stays right where you left it.</p></div><button type="button" className="big-brothers-button primary" onClick={() => setExpanded(true)}>Play now ↗</button></div>;
 
   return <div className={"big-brothers race-hub" + (embedded ? " race-hub-embedded" : "")}>
     {!embedded && <><div className="big-brothers-status"><span className="status-dot online" />Big Brothers Racing · solo circuit practice</div><header className="big-brothers-nav"><Link href="/" className="big-brothers-brand"><span className="big-brothers-mark">V</span><span>{businessName}<small>Racing warm-up</small></span></Link><nav><Link href="/#request">Book a wash</Link><Link href="/account">My Wash</Link></nav></header><section className="big-brothers-section warmup-intro"><p className="big-brothers-eyebrow">BIG BROTHERS RACING · SOLO PRACTICE</p><h1>Find your racing line.</h1><p>Follow the recommended line: brake before turn-in, ease off through the apex, then build throttle on exit. Save NOS for straights.</p></section></>}
     {embedded && <div className="race-inline-heading"><div><p className="big-brothers-eyebrow">BIG BROTHERS RACING · CIRCUIT PRACTICE</p><h2>Find your racing line.</h2><p>One more lap? Smooth corners, clean exits, well-timed NOS.</p></div><button type="button" className="big-brothers-button secondary" onClick={() => { if (phaseRef.current === "running") pauseRace(); setExpanded(false); }}>Close game ×</button></div>}
-    {embedded && rewardEnabled && <label className="race-reward-email">Email for your reward code<input type="email" value={rewardEmail} onChange={event=>setRewardEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" /><small>A clean eight-second sprint earns {money(discountAmount)} off. Your code is saved to this local demo account.</small></label>}
     <section className="big-brothers-section warmup-game">
       <div className="warmup-hud warmup-circuit-hud"><div><span>Speed</span><strong>{Math.round(speed)} <small>km/h</small></strong></div><div><span>Lap</span><strong>{lap}</strong></div><div><span>Current lap</span><strong>{fmt(lapTime)}</strong></div><div><span>Best lap</span><strong>{fmt(bestLap)}</strong></div></div>
       <div className="warmup-canvas-wrap warmup-circuit-wrap">
