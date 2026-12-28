@@ -19,7 +19,7 @@ export default function OfflinePage() {
           <span className="kicker">Offline mode</span>
           <h1 id="offline-title">Ministry OS is still here.</h1>
           <p>Some Ministry service information and pages you have previously opened may remain available on this device while you are offline.</p>
-          <p>To send an enquiry, reconnect to the internet. Any enquiry draft saved on this device will remain available for you to continue.</p>
+          <p>Your saved enquiries remain on this device and will be sent when you reconnect. If you are not signed in, reconnect first to sign in before sending. Any enquiry draft saved on this device will remain available for you to continue.</p>
           <p>Reconnect to refresh service information and resume Citizen Account activity.</p>
           <p><strong>Before going offline:</strong> open Ministry OS while connected and visit the services you may need.</p>
           <div className="actions centered">
