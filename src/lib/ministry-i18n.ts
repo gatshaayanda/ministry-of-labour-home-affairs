@@ -728,6 +728,7 @@ const entries: Array<[string, string]> = [
   ["Refresh to load the latest service information and app shell.", "Ntšhafatsa go laisa tshedimosetso ya ditirelo tsa bosheng le karolo ya motheo ya app."],
   ["Later", "Moragonyana"],
   ["Ministry services", "Ditirelo tsa Lefapha"],
+  ["Browse Ministry services in", "Lebelela ditirelo tsa Lefapha mo setlhogong sa"],
 ];
 
 const translations: Record<string, string> = Object.fromEntries(entries);
