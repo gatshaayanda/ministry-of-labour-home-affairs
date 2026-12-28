@@ -25,7 +25,7 @@ export default function MinistryFeeDisplay({ feeSchedule, variant = "detail" }: 
       <div className="mf-row-meta">
         {row.effectiveFrom && <span>{row.effectiveTo ? `${row.effectiveFrom} – ${row.effectiveTo}` : `Effective ${row.effectiveFrom}`}</span>}
         {row.verifiedAt && <span>Verified {row.verifiedAt}</span>}
-        {row.sourceUrl && <a href={row.sourceUrl} target="_blank" rel="noreferrer">{row.sourceTitle || "Source schedule"} ↗</a>}
+        {row.sourceUrl && <a href={row.sourceUrl} target="_blank" rel="noreferrer">{row.sourceTitle || "Source schedule"} ↗</a>}{row.effectiveDateSourceUrl && <a href={row.effectiveDateSourceUrl} target="_blank" rel="noreferrer">{row.effectiveDateSourceTitle || "Effective-date source"} ↗</a>}
       </div>
     </div>
   </article>);

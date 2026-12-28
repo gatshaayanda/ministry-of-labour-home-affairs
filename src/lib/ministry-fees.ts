@@ -10,6 +10,8 @@ export type MinistryFeeRecord = {
   effectiveTo?: string;
   sourceTitle: string;
   sourceUrl: string;
+  effectiveDateSourceTitle?: string;
+  effectiveDateSourceUrl?: string;
   verifiedAt: string;
 };
 

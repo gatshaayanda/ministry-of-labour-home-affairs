@@ -310,6 +310,8 @@ const ministryServices = [
         "effectiveFrom": "2027-01-01",
         "sourceTitle": "Botswana Daily News (BOPA) — revised passport fee amounts",
         "sourceUrl": "https://dailynews.gov.bw/news-detail/93898",
+        "effectiveDateSourceTitle": "Botswana Daily News (BOPA) — Ministry notice postponing revised passport fees to 1 Jan 2027",
+        "effectiveDateSourceUrl": "https://dailynews.gov.bw/news-detail/93950",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -321,6 +323,8 @@ const ministryServices = [
         "effectiveFrom": "2027-01-01",
         "sourceTitle": "Botswana Daily News (BOPA) — revised passport fee amounts",
         "sourceUrl": "https://dailynews.gov.bw/news-detail/93898",
+        "effectiveDateSourceTitle": "Botswana Daily News (BOPA) — Ministry notice postponing revised passport fees to 1 Jan 2027",
+        "effectiveDateSourceUrl": "https://dailynews.gov.bw/news-detail/93950",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -332,6 +336,8 @@ const ministryServices = [
         "effectiveFrom": "2027-01-01",
         "sourceTitle": "Botswana Daily News (BOPA) — revised passport fee amounts",
         "sourceUrl": "https://dailynews.gov.bw/news-detail/93898",
+        "effectiveDateSourceTitle": "Botswana Daily News (BOPA) — Ministry notice postponing revised passport fees to 1 Jan 2027",
+        "effectiveDateSourceUrl": "https://dailynews.gov.bw/news-detail/93950",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -343,6 +349,8 @@ const ministryServices = [
         "effectiveFrom": "2027-01-01",
         "sourceTitle": "Botswana Daily News (BOPA) — revised passport fee amounts",
         "sourceUrl": "https://dailynews.gov.bw/news-detail/93898",
+        "effectiveDateSourceTitle": "Botswana Daily News (BOPA) — Ministry notice postponing revised passport fees to 1 Jan 2027",
+        "effectiveDateSourceUrl": "https://dailynews.gov.bw/news-detail/93950",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -365,6 +373,8 @@ const ministryServices = [
         "effectiveFrom": "2027-01-01",
         "sourceTitle": "Botswana Daily News (BOPA) — revised passport fee amounts",
         "sourceUrl": "https://dailynews.gov.bw/news-detail/93898",
+        "effectiveDateSourceTitle": "Botswana Daily News (BOPA) — Ministry notice postponing revised passport fees to 1 Jan 2027",
+        "effectiveDateSourceUrl": "https://dailynews.gov.bw/news-detail/93950",
         "verifiedAt": "2026-12-28"
       },
       {
@@ -376,6 +386,8 @@ const ministryServices = [
         "effectiveFrom": "2027-01-01",
         "sourceTitle": "Botswana Daily News (BOPA) — revised passport fee amounts",
         "sourceUrl": "https://dailynews.gov.bw/news-detail/93898",
+        "effectiveDateSourceTitle": "Botswana Daily News (BOPA) — Ministry notice postponing revised passport fees to 1 Jan 2027",
+        "effectiveDateSourceUrl": "https://dailynews.gov.bw/news-detail/93950",
         "verifiedAt": "2026-12-28"
       },
       {
