@@ -85,9 +85,9 @@ The Briefcase now requires individual Google sign-in and a matching Firestore `a
 
 - The Briefcase enquiry register now supports Received, Reviewing, Accepted and Closed, plus saving a staff response. A saved response is only stored in Firestore; citizen display and notifications remain deferred.
 - Shared operations-word authentication has been disabled. The gate now requires an individually provisioned Google UID in `admins/{uid}` and explicitly rejects the legacy shared `the-plug-temporary-operations` identity.
-- **Service catalogue integration remains a blocker:** the staff form writes `ministryServices`, while the standalone Citizen Account currently reads its service list from the static `MINISTRY_PRESET`. Therefore staff add/edit/archive is not yet proven to update the citizen-facing catalogue. Resolve this before Admin QA.
+- **Service catalogue source integration is implemented:** the shared `loadMinistryServiceCatalogue()` loader merges published/active Firestore `ministryServices` records over the bundled Ministry preset and is consumed by both the public homepage and standalone Citizen Account. Draft/archived/inactive records are excluded and the bundled catalogue remains the fallback. Live add/edit/archive behavior still requires the Ministry Firestore public-read rule to be deployed and verified against the live Firebase project.
 - Firestore rules in the repository still grant request update/delete only to admins. The citizen-owned Received-only delete rule is a deferred C1 task and must be added with the citizen UI after Admin QA, then deployed to Firebase and tested. Do not tell the owner deletion is active yet.
-- As of this handoff, the latest commit's GitHub workflows are queued/in progress and Vercel has not surfaced a deployment for that exact SHA. Do not ask the owner to QA yet.
+- **Latest source/CI checkpoint (28 December 2026):** `main` includes commit `4dd3da164b82e66534672b5beb9bfc69ef8ebffa`. Both GitHub Actions workflows for that exact commit completed successfully, including TypeScript, lint, identity/PWA checks and production builds. The connected Vercel account has no linked Ministry project/deployment record for this repository, so live deployment and staff workflow QA remain unverified. Do not ask the owner to QA yet.
 
 
 ## Follow-up implementation — 26 December 2026
