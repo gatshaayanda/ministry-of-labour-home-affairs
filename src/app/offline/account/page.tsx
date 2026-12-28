@@ -10,7 +10,6 @@ import { useMinistryLanguage } from "@/lib/useMinistryLanguage";
 import { translateMinistryText } from "@/lib/ministry-i18n";
 import { discardPendingMinistryCitizenRequest, loadPendingMinistryCitizenRequests, syncMinistryCitizenOutbox, type MinistryRequestInput } from "@/lib/ministry-citizen-cloud";
 
-const primary: React.CSSProperties = { background: "#2458e8", color: "#fff", border: "1px solid #2458e8", borderRadius: 10, padding: "11px 15px", fontWeight: 750, cursor: "pointer" };
 const secondary: React.CSSProperties = { background: "#fff", color: "#202b3c", border: "1px solid #cbd5e1", borderRadius: 10, padding: "10px 13px", fontWeight: 650, cursor: "pointer" };
 
 export default function OfflineCitizenAccountPage() {
