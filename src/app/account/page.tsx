@@ -162,7 +162,7 @@ export default function CitizenAccountPage() {
   {section==="overview"&&<>
    <section className="ca-welcome-row ca-account-intro"><div><span className="ca-eyebrow">ACCOUNT OVERVIEW</span><h2>{user?"Your account, at a glance.":"Sign in to manage your Ministry enquiries."}</h2><p>{user?"Your saved work and enquiries connected to this account are shown here.":"Your private enquiries are linked to your Google account. You can still use My services without signing in."}</p></div></section>
    {!user&&<section className="ca-panel ca-signin-panel"><div className="ca-panel-heading"><div><span className="ca-eyebrow">PRIVATE ACCOUNT ACCESS</span><h2>Access your enquiries.</h2><p>Sign in with Google to retrieve enquiries connected to your Citizen Account.</p></div></div><button type="button" style={primary} onClick={connect} disabled={busy}>{busy?"Connecting…":"Sign in with Google"}</button></section>}
-   <div className="ca-stat-grid" aria-label="Account summary">
+   <div className="ca-stat-grid" role="group" aria-label="Account summary">
     <button type="button" className="ca-stat" onClick={()=>setSection("activity")}><span>SUBMITTED ENQUIRIES</span><strong>{user?requests.length:"—"}</strong><small>{user?"Records linked to your account":"Sign in to view"}</small></button>
     <button type="button" className="ca-stat" onClick={()=>setSection("activity")}><span>ENQUIRY DRAFTS</span><strong>{draftIds.length}</strong><small>Saved on this device · not submitted</small></button>
     <button type="button" className="ca-stat" onClick={()=>setSection("services")}><span>SAVED SERVICES</span><strong>{savedServices.length}</strong><small>Shortcuts saved in this browser</small></button>
