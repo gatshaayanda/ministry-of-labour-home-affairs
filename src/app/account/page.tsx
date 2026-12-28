@@ -108,7 +108,7 @@ export default function CitizenAccountPage() {
    const result=await syncMinistryCitizenOutbox();
    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),Promise.resolve(loadPendingMinistryCitizenRequests())]);
    setRequests(cloud);setPendingRequests(pending);
-   if(result.remaining>0)setError(result.error?`Synchronisation diagnostic: ${result.error}`:"Your enquiry is still queued locally. Synchronisation has not completed.");
+   if(result.remaining>0){if(result.error&&result.error!=="offline"&&result.error!=="sign-in-required")console.error("Ministry citizen outbox sync failed",result.error);setError(result.error==="offline"?"Your enquiry is saved on this device. Reconnect to send it.":result.error==="sign-in-required"?"Sign in to send your saved enquiry.":"Your enquiry is still saved on this device. Please retry when your connection is ready.");}
   }catch(e){setError("Synchronisation failed with an unknown error.");}
  }
  async function submitEnquiry(){
