@@ -6,12 +6,19 @@ import type { MinistryCatalogueService, MinistryCategory } from "@/lib/ministry-
 import MinistryFeeDisplay from "@/components/MinistryFeeDisplay";
 import MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";
 import { useMinistryLanguage } from "@/lib/useMinistryLanguage";
+import { translateMinistryText } from "@/lib/ministry-i18n";
 import "@/app/ministry-service-guide.css";
 
 type GuideMessage = { id: string; from: "citizen" | "guide"; text: string; serviceId?: string; topic?: MinistryCategory };
 type Props = { services: MinistryCatalogueService[]; onOpenCitizenAccount: (serviceId?: string, topic?: MinistryCategory) => void };
 
 const categories: MinistryCategory[] = ["Identity & life events", "Work & employment", "Immigration & permits", "Citizenship"];
+const topicAliases: Record<MinistryCategory,string[]> = {
+  "Identity & life events":["boitshupo le ditiragalo tsa botshelo","boitshupo","botsalo","lenyalo","loso"],
+  "Work & employment":["tiro le khiro","khiro","ditshwanelo tsa badiri"],
+  "Immigration & permits":["bajaki le diteseletso","bajaki","diteseletso","pasipoti","visa"],
+  "Citizenship":["boagi","setifikeiti sa boagi"],
+};
 const quickPrompts: Array<{ label: string; query?: string; topic?: MinistryCategory }> = [
   { label: "Omang", query: "Omang" },
   { label: "Passport", query: "passport" },
@@ -33,29 +40,29 @@ function categoryFor(service: MinistryCatalogueService): MinistryCategory {
 function resolveService(query: string, services: MinistryCatalogueService[]): MinistryCatalogueService | undefined {
   const text = query.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
   const intents: Array<{ id: string; terms: string[] }> = [
-    { id: "identity-omang", terms: ["omang", "national identity", "identity card", "id card", "lost id", "replace id"] },
-    { id: "identity-birth", terms: ["birth registration", "birth certificate", "register birth", "birth record"] },
-    { id: "identity-death", terms: ["death registration", "death certificate", "register death", "death record"] },
-    { id: "identity-marriage", terms: ["marriage registration", "marriage certificate", "marry", "marriage"] },
-    { id: "imm-passport", terms: ["passport", "travel document", "lost passport", "passport renewal"] },
-    { id: "imm-permits", terms: ["work permit", "residence permit", "permit renewal", "permit application", "labour exemption", "labor exemption"] },
-    { id: "imm-border", terms: ["visa", "immigration consultant", "border", "entry visa", "transit visa"] },
-    { id: "imm-citizenship", terms: ["citizenship", "naturalisation", "naturalization", "citizen certificate"] },
-    { id: "employment-jobseekers", terms: ["jobseeker", "job seeker", "find a job", "employment registration", "job matching"] },
-    { id: "employment-employers", terms: ["employer service", "register employer", "employer"] },
-    { id: "employment-opportunities", terms: ["internship", "job opportunity", "jobs", "vacancy"] },
-    { id: "labour-disputes", terms: ["labour dispute", "labor dispute", "workplace complaint", "conciliation", "complaint at work"] },
-    { id: "labour-rights", terms: ["workers rights", "worker rights", "employment rights", "wages", "conditions of employment"] },
-    { id: "labour-inspections", terms: ["labour inspection", "labor inspection", "workplace inspection", "inspection"] },
-    { id: "labour-safety", terms: ["occupational health", "workplace safety", "unsafe workplace", "hazard"] },
-    { id: "labour-compensation", terms: ["workers compensation", "worker compensation", "work injury", "compensation"] },
-    { id: "labour-organisations", terms: ["trade union", "employers organisation", "employers organization", "union registration"] },
-    { id: "societies-registration", terms: ["society registration", "register society", "association registration", "register association", "church registration"] },
-    { id: "societies-compliance", terms: ["society records", "society compliance", "update society"] },
-    { id: "libraries", terms: ["library", "libraries", "book"] },
-    { id: "archives", terms: ["archives", "historical records", "national records"] },
-    { id: "public-assistance", terms: ["general assistance", "help", "where do i go", "which office"] },
-    { id: "public-information", terms: ["public notice", "ministry information", "announcement"] },
+    { id: "identity-omang", terms: ["omang", "national identity", "identity card", "id card", "lost id", "replace id", "omang e e latlhegileng", "emisetsa omang", "kopa omang", "boitshupo"] },
+    { id: "identity-birth", terms: ["birth registration", "birth certificate", "register birth", "birth record", "kwadisa botsalo", "setifikeiti sa botsalo", "botsalo"] },
+    { id: "identity-death", terms: ["death registration", "death certificate", "register death", "death record", "kwadisa loso", "setifikeiti sa loso", "loso"] },
+    { id: "identity-marriage", terms: ["marriage registration", "marriage certificate", "marry", "marriage", "kwadiso ya lenyalo", "setifikeiti sa lenyalo", "lenyalo"] },
+    { id: "imm-passport", terms: ["passport", "travel document", "lost passport", "passport renewal", "pasipoti", "pasipoti e e latlhegileng", "ntshafatsa pasipoti", "dipapasipoti"] },
+    { id: "imm-permits", terms: ["work permit", "residence permit", "permit renewal", "permit application", "labour exemption", "labor exemption", "teseletso ya tiro", "teseletso ya bonno", "diteseletso tsa tiro", "kgololo ya tiro"] },
+    { id: "imm-border", terms: ["visa", "immigration consultant", "border", "entry visa", "transit visa", "di visa", "di-visa", "bajaki"] },
+    { id: "imm-citizenship", terms: ["citizenship", "naturalisation", "naturalization", "citizen certificate", "boagi", "setifikeiti sa boagi", "go nna moagi"] },
+    { id: "employment-jobseekers", terms: ["jobseeker", "job seeker", "find a job", "employment registration", "job matching", "batla tiro", "motho yo o batlang tiro", "khiro", "ditiro"] },
+    { id: "employment-employers", terms: ["employer service", "register employer", "employer", "kwadisa mohiri", "mohiri"] },
+    { id: "employment-opportunities", terms: ["internship", "job opportunity", "jobs", "vacancy", "ditiro tse di bulegileng", "tiro e e bulegileng"] },
+    { id: "labour-disputes", terms: ["labour dispute", "labor dispute", "workplace complaint", "conciliation", "complaint at work", "ngongorego kwa tirong", "kganetsano ya tiro", "ngongorego ya badiri", "go tlhoka tefo"] },
+    { id: "labour-rights", terms: ["workers rights", "worker rights", "employment rights", "wages", "conditions of employment", "ditshwanelo tsa badiri", "madi a tiro", "tuelo ya badiri", "maemo a tiro"] },
+    { id: "labour-inspections", terms: ["labour inspection", "labor inspection", "workplace inspection", "inspection", "tlhatlhobo ya tiro", "tlhatlhobo ya lefelo la tiro"] },
+    { id: "labour-safety", terms: ["occupational health", "workplace safety", "unsafe workplace", "hazard", "polokesego kwa tirong", "boitekanelo kwa tirong", "lefelo le le sa sireletsegang"] },
+    { id: "labour-compensation", terms: ["workers compensation", "worker compensation", "work injury", "compensation", "tuelo ya kotsi ya tiro", "kgobalo ya tiro", "phimolo ya kotsi"] },
+    { id: "labour-organisations", terms: ["trade union", "employers organisation", "employers organization", "union registration", "mokgatlho wa badiri", "mekgatlho ya badiri", "kwadiso ya mokgatlho wa tiro"] },
+    { id: "societies-registration", terms: ["society registration", "register society", "association registration", "register association", "church registration", "kwadisa mokgatlho", "kwadiso ya mokgatlho", "kwadisa kereke"] },
+    { id: "societies-compliance", terms: ["society records", "society compliance", "update society", "direkoto tsa mokgatlho", "tlhabolola mokgatlho"] },
+    { id: "libraries", terms: ["library", "libraries", "book", "laeborari", "dilaeborari", "dibuka"] },
+    { id: "archives", terms: ["archives", "historical records", "national records", "mabolokelo", "direkoto tsa hisitori", "mabolokelo a setšhaba"] },
+    { id: "public-assistance", terms: ["general assistance", "help", "where do i go", "which office", "thuso", "ke ya kae", "ofisi efe", "o ka nthusa"] },
+    { id: "public-information", terms: ["public notice", "ministry information", "announcement", "kitsiso", "tshedimosetso ya lefapha", "dikitsiso tsa setšhaba"] },
   ];
   for (const intent of intents) {
     if (intent.terms.some(term => text.includes(term))) {
@@ -63,7 +70,7 @@ function resolveService(query: string, services: MinistryCatalogueService[]): Mi
       if (found) return found;
     }
   }
-  const stop = new Set(["how", "do", "i", "the", "a", "an", "for", "to", "of", "and", "my", "get", "with", "about", "please", "need", "want", "can", "is", "what", "where"]);
+  const stop = new Set(["how", "do", "i", "the", "a", "an", "for", "to", "of", "and", "my", "get", "with", "about", "please", "need", "want", "can", "is", "what", "where", "ke", "ga", "ka", "mo", "tsa", "ya", "o", "fa", "go", "na", "le", "sa", "se", "kwa", "di", "ba"]);
   const tokens = text.split(" ").filter(token => token.length > 2 && !stop.has(token));
   const scored = services.map(service => {
     const name = service.name.toLowerCase();
@@ -105,13 +112,13 @@ export default function MinistryServiceGuide({ services, onOpenCitizenAccount }:
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  function sendQuery(query: string) {
+  function sendQuery(query: string, displayText?: string) {
     const text = query.trim();
     if (!text) return;
-    const userMessage = createMessage("citizen", text);
+    const userMessage = createMessage("citizen", displayText ?? text);
     const match = resolveService(text, activeServices);
     const normalizedTopic = text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
-    const matchedTopic = categories.find(category => normalizedTopic.includes(category.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim()));
+    const matchedTopic = categories.find(category => [category, ...(topicAliases[category] || [])].some(alias => normalizedTopic.includes(alias.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim())));
     const response = match
       ? createMessage("guide", `This looks like the right service: ${match.name}. I’ve included the service information and any published fee schedule below.`, { serviceId: match.id })
       : createMessage("guide", "I couldn’t match that to one specific service. You can browse the Ministry service catalogue by topic below.", { topic: matchedTopic });
@@ -120,7 +127,8 @@ export default function MinistryServiceGuide({ services, onOpenCitizenAccount }:
   }
 
   function browseTopic(topic: MinistryCategory) {
-    setMessages(current => [...current, createMessage("citizen", topic), createMessage("guide", `Browse Ministry services in ${topic}.`, { topic })]);
+    const citizenTopic = language === "tn" ? translateMinistryText(topic, "tn") : topic;
+    setMessages(current => [...current, createMessage("citizen", citizenTopic), createMessage("guide", `Browse Ministry services in ${topic}.`, { topic })]);
   }
 
   function openService(serviceId?: string, topic?: MinistryCategory) {
@@ -154,7 +162,7 @@ export default function MinistryServiceGuide({ services, onOpenCitizenAccount }:
         </div>)}
       </div>
       <div className="ministry-guide-quick-prompts" aria-label="Quick service topics">
-        {quickPrompts.map(prompt => <button type="button" key={prompt.label} onClick={()=>prompt.topic?browseTopic(prompt.topic):sendQuery(prompt.query||prompt.label)}>{prompt.label}</button>)}
+        {quickPrompts.map(prompt => <button type="button" key={prompt.label} onClick={()=>prompt.topic?browseTopic(prompt.topic):sendQuery(prompt.query||prompt.label,language==="tn"?translateMinistryText(prompt.label,"tn"):prompt.label)}>{prompt.label}</button>)}
       </div>
       <form className="ministry-guide-compose" onSubmit={event=>{event.preventDefault();sendQuery(input);}}>
         <label className="ministry-guide-sr-only" htmlFor="ministry-guide-input">Ask about a Ministry service</label>
