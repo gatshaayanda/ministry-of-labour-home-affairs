@@ -1,4 +1,4 @@
-// Background push is optional for this prototype. A failed remote import must never
+// Background push is optional for this service worker. A failed remote import must never
 // prevent the service worker from registering its offline shell and fetch handlers.
 try {
   importScripts(
@@ -51,7 +51,7 @@ self.addEventListener("notificationclick", (event) => {
   }));
 });
 
-const CACHE_VERSION = "ministry-os-shell-v4";
+const CACHE_VERSION = "ministry-os-shell-v5";
 const MEDIA_CACHE = "ministry-os-media-v4";
 const SHELL_CACHE = CACHE_VERSION;
 const STATIC_LIMIT = 100;
@@ -59,7 +59,7 @@ const PUBLIC_PAGE_LIMIT = 12;
 const MEDIA_LIMIT = 24;
 const MEDIA_MAX_BYTES = 4 * 1024 * 1024;
 const MEDIA_HOSTS = ["images.unsplash.com", "utfs.io", "ufs.sh"];
-const APP_SHELL = ["/", "/offline", "/patterns", "/iphone-install", "/iphone-install.svg", "/ministry-icon.svg", "/manifest.webmanifest"];
+const APP_SHELL = ["/", "/offline", "/offline/account", "/patterns", "/iphone-install", "/iphone-install.svg", "/ministry-icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -76,7 +76,7 @@ async function precacheShell() {
   const discovered = new Set();
 
   for (const path of APP_SHELL) {
-    const required = path === "/" || path === "/offline";
+    const required = path === "/" || path === "/offline" || path === "/offline/account";
     try {
       const request = new Request(path, { cache: "reload" });
       const response = await fetch(request);
@@ -263,7 +263,8 @@ self.addEventListener("fetch", event => {
     event.respondWith(fetch(request).catch(async () => {
       try {
         const cache = await caches.open(SHELL_CACHE);
-        return await cache.match("/offline") || Response.error();
+        const fallback = url.pathname.startsWith("/account") ? "/offline/account" : "/offline";
+        return await cache.match(fallback) || await cache.match("/offline") || Response.error();
       } catch {
         return Response.error();
       }
