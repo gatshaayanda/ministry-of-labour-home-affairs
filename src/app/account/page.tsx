@@ -140,7 +140,7 @@ export default function CitizenAccountPage() {
    setUser({name:currentUser.displayName||currentDraft.fullName,email:currentUser.email});
    setEnquiryStage("queued");
    void syncMinistryCitizenOutbox().then(async result=>{
-    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),Promise.resolve(loadPendingMinistryCitizenRequests())]);
+    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),loadPendingMinistryCitizenRequests()]);
     setRequests(cloud);setPendingRequests(pending);
     if(!pending.some(item=>item.id===id))setEnquiryStage("submitted");
     else setError(result.error==="offline"?"Your enquiry is saved on this device. Reconnect to send it.":result.error==="sign-in-required"?"Sign in to send your saved enquiry.":"Your enquiry is still saved on this device. Please retry when your connection is ready.");
