@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
 import MinistryLanguageToggle from "@/components/MinistryLanguageToggle";
 import MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";
 import { useMinistryLanguage } from "@/lib/useMinistryLanguage";
+import { translateMinistryText } from "@/lib/ministry-i18n";
 import { discardPendingMinistryCitizenRequest, loadPendingMinistryCitizenRequests, syncMinistryCitizenOutbox, type MinistryRequestInput } from "@/lib/ministry-citizen-cloud";
 
 const primary: React.CSSProperties = { background: "#2458e8", color: "#fff", border: "1px solid #2458e8", borderRadius: 10, padding: "11px 15px", fontWeight: 750, cursor: "pointer" };
@@ -20,7 +21,7 @@ export default function OfflineCitizenAccountPage() {
   const [busy, setBusy] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
 
-  async function refresh(uidToLoad: string, shouldSync = false) {
+  const refresh = useCallback(async (uidToLoad: string, shouldSync = false) => {
     const saved = await loadPendingMinistryCitizenRequests(uidToLoad);
     if (auth.currentUser?.uid !== uidToLoad) return;
     setPending(saved);
@@ -35,9 +36,9 @@ export default function OfflineCitizenAccountPage() {
     if (!remaining.length && result.synced > 0 && !result.error) setStatus("Your saved enquiries have been sent. Open Citizen Account to review them.");
     else if (remaining.length) setStatus("Your saved enquiries are still on this device. They will be sent when your connection is ready.");
     else setStatus("No enquiries are waiting to be sent from this device.");
-  }
+  }, []);
 
-  async function retry() {
+  const retry = useCallback(async () => {
     const activeUid = auth.currentUser?.uid;
     if (!activeUid || auth.currentUser?.isAnonymous || !navigator.onLine) return;
     setBusy(true);
@@ -48,7 +49,7 @@ export default function OfflineCitizenAccountPage() {
     } finally {
       setBusy(false);
     }
-  }
+  }, [refresh]);
 
   useEffect(() => {
     setIsOnline(navigator.onLine);
@@ -56,7 +57,9 @@ export default function OfflineCitizenAccountPage() {
       if (!current || current.isAnonymous) {
         setUid(null);
         setPending([]);
-        setStatus("Reconnect and sign in with the same Google account used to save your enquiries.");
+        setStatus(navigator.onLine
+          ? "Sign in with the same Google account used to save your enquiries."
+          : "Reconnect and sign in with the same Google account used to save your enquiries.");
         return;
       }
       setUid(current.uid);
@@ -78,7 +81,7 @@ export default function OfflineCitizenAccountPage() {
       window.removeEventListener("offline", onOffline);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, []);
+  }, [refresh, retry]);
 
   async function removeSavedEnquiry(id: string) {
     const activeUid = auth.currentUser?.uid;
@@ -110,7 +113,7 @@ export default function OfflineCitizenAccountPage() {
           {uid && <div style={{ display: "grid", gap: 12, marginTop: 18 }}>
             {pending.map(item => <article key={item.id} style={{ border: "1px solid #d6deea", borderRadius: 12, padding: 14, background: "#fff", textAlign: "left" }}>
               <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-                <strong>{item.serviceName}</strong>
+                <strong>{item.serviceName.split(" + ").map(name => translateMinistryText(name, language)).join(" + ")}</strong>
                 <span style={{ fontSize: ".75rem", color: "#526176" }}>Saved on this device</span>
               </div>
               <p style={{ margin: "8px 0 4px", fontSize: ".84rem", color: "#40516a" }}>Reference: <span data-ministry-translate="false">{item.id}</span></p>
