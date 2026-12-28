@@ -90,11 +90,15 @@ export default function OfflineCitizenAccountPage() {
       ? "A o batla go tlosa potso eno e e bolokilweng mo sedirisiweng seno?"
       : "Remove this saved enquiry from this device?";
     if (!window.confirm(confirmation)) return;
-    await discardPendingMinistryCitizenRequest(id, activeUid);
-    const remaining = await loadPendingMinistryCitizenRequests(activeUid);
-    if (auth.currentUser?.uid !== activeUid) return;
-    setPending(remaining);
-    setStatus(remaining.length ? "Your saved enquiries are available on this device." : "No enquiries are waiting to be sent from this device.");
+    try {
+      await discardPendingMinistryCitizenRequest(id, activeUid);
+      const remaining = await loadPendingMinistryCitizenRequests(activeUid);
+      if (auth.currentUser?.uid !== activeUid) return;
+      setPending(remaining);
+      setStatus(remaining.length ? "Your saved enquiries are available on this device." : "No enquiries are waiting to be sent from this device.");
+    } catch {
+      if (auth.currentUser?.uid === activeUid) setStatus("Your saved enquiries are still on this device. Please try again when your connection is ready.");
+    }
   }
 
   return <MinistryTranslationBoundary language={language}>
