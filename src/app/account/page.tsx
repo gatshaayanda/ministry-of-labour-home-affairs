@@ -50,12 +50,14 @@ export default function CitizenAccountPage() {
  function toggleSavedService(serviceId:string){setSavedServiceIds(current=>current.includes(serviceId)?current.filter(id=>id!==serviceId):[...current,serviceId]);}
  function clearDraft(serviceId:string){
   const service=ministryServices.find(item=>item.id===serviceId);
-  const confirmation=language==="tn"?`A o batla go phimola mokwalo wa ${service?.name||"tirelo ya Lefapha"} o o bolokilweng mo sedirisiweng seno? Seno ga se ka ke sa busediwa morago.`:`Clear this saved ${(service?.name||"Ministry")} draft from this device? This cannot be undone.`;\n  if(!window.confirm(confirmation))return;
+  const confirmation=language==="tn"?`A o batla go phimola mokwalo wa ${service?.name||"tirelo ya Lefapha"} o o bolokilweng mo sedirisiweng seno? Seno ga se ka ke sa busediwa morago.`:`Clear this saved ${(service?.name||"Ministry")} draft from this device? This cannot be undone.`;
+  if(!window.confirm(confirmation))return;
   setEnquiryDrafts(current=>{const next={...current};delete next[serviceId];return next;});
   if(selectedServiceId===serviceId){setSelectedServiceId(null);setEnquiryStage("editing");}
  }
  function discardPending(id:string){
-  const confirmation=language==="tn"?"A o batla go tlosa potso eno mo lenaaneng la tse di emetseng? Ga e ise e romelwe kwa Lefapheng.":"Remove this enquiry from the local waiting list? It has not been submitted to the Ministry.";\n  if(!window.confirm(confirmation))return;
+  const confirmation=language==="tn"?"A o batla go tlosa potso eno mo lenaaneng la tse di emetseng? Ga e ise e romelwe kwa Lefapheng.":"Remove this enquiry from the local waiting list? It has not been submitted to the Ministry.";
+  if(!window.confirm(confirmation))return;
   discardPendingMinistryCitizenRequest(id);
   setPendingRequests(loadPendingMinistryCitizenRequests());
   if(submittedReference===id){setSubmittedReference("");setEnquiryStage("editing");}
