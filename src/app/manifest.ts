@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "Browse services", short_name: "Services", description: "Explore Ministry services and public guidance", url: "/" },
-      { name: "Citizen account", short_name: "Account", description: "Review your Ministry enquiries and updates", url: "/?view=account" }
+      { name: "Citizen account", short_name: "Account", description: "Review your Ministry enquiries and updates", url: "/account" }
     ]
   };
 }
