@@ -31,3 +31,6 @@
 .ministry-guide-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:520px){.ministry-guide-root{right:.65rem;bottom:calc(.65rem + env(safe-area-inset-bottom))}.ministry-guide-launcher{min-height:2.8rem;padding:.65rem .85rem}.ministry-guide-panel{width:calc(100vw - 1.3rem);max-height:min(79vh,700px);border-radius:.85rem}.ministry-guide-thread{max-height:35vh;padding:.7rem}.ministry-guide-quick-prompts{gap:.3rem;padding:.5rem}.ministry-guide-quick-prompts button{font-size:.65rem}}
 @media(prefers-reduced-motion:reduce){.ministry-guide-root *{scroll-behavior:auto;transition:none!important;animation:none!important}}
+
+/* Keep the floating guide clear of the install invitation on narrow screens. */
+@media(max-width:520px){body:has(.ministry-install-card:not(.is-collapsed)) .ministry-guide-root{bottom:calc(9.5rem + env(safe-area-inset-bottom))}body:has(.ministry-install-card.is-collapsed) .ministry-guide-root{bottom:calc(5.5rem + env(safe-area-inset-bottom))}}
