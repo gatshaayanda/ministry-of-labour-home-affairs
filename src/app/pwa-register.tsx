@@ -220,7 +220,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
     (canInstall || canShowManualInstall) && !dismissed;
   const instructions = installInstructions();
 
-  return <>
+  return <MinistryTranslationBoundary language={language}><>
     {installVisible && <aside className={"ministry-install-card" + (collapsed ? " is-collapsed" : "")} aria-label="Install Ministry services">
       <div className="ministry-install-brand">
         <span className="ministry-install-mark"><img src="/ministry-icon.svg" alt="" /></span>
