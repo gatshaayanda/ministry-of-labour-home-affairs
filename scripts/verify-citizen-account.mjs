@@ -38,8 +38,8 @@ const requiredAccountMarkers = [
   'enquiryStage==="submitted"',
   'loadMyMinistryRequests',
   'loadPendingMinistryCitizenRequests',
-  'queueMinistryCitizenRequest(cloudRequest)',
-  'void syncMinistryCitizenOutbox()',
+  'await queueMinistryCitizenRequest(cloudRequest,currentUser.uid)',
+  'syncMinistryCitizenOutbox()',
   'SAVED LOCALLY · NOT SUBMITTED',
   'Your enquiry drafts',
   'Your account details',
@@ -74,7 +74,7 @@ if (!catalogue.includes("MINISTRY_PRESET.data.services.filter(service=>service.a
   console.error("Citizen Account verification failed: shared published service catalogue must supply the active bundled services.");
   process.exit(1);
 }
-if (!cloud.includes("OUTBOX_KEY") || !cloud.includes("outboxSyncPromise") || !cloud.includes("export function loadPendingMinistryCitizenRequests()") || !cloud.includes("describeFirestoreFailure") || !cloud.includes("citizen profile write") || !cloud.includes("service request write")) {
+if (!cloud.includes("LEGACY_OUTBOX_KEY") || !cloud.includes("outboxSyncPromises") || !cloud.includes("indexedDB.open(OUTBOX_DB_NAME, OUTBOX_DB_VERSION)") || !cloud.includes("export async function loadPendingMinistryCitizenRequests") || !cloud.includes("record?.uid === uid") || !cloud.includes("describeFirestoreFailure") || !cloud.includes("citizen profile write") || !cloud.includes("service request write")) {
   console.error("Citizen Account verification failed: local request outbox and serial synchronisation must remain available.");
   process.exit(1);
 }
