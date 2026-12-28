@@ -133,10 +133,12 @@ async function migrateLegacyOutbox(uid: string, email: string | null) {
     const movedIds = new Set<string>();
     for (const request of matching) {
       const existing = await getOutboxRecord(uid, request.id);
-      if (!existing) {
-        const now = new Date().toISOString();
-        await addOutboxRecord({ key: outboxRecordKey(uid, request.id), uid, kind: "citizen-enquiry", request, queuedAt: request.createdAt || now, updatedAt: now, attempts: 0 }).catch(async error => { if (!(await getOutboxRecord(uid, request.id))) throw error; });
+      if (existing) {
+        if (JSON.stringify(existing.request) === JSON.stringify(request)) movedIds.add(request.id);
+        continue;
       }
+      const now = new Date().toISOString();
+      await addOutboxRecord({ key: outboxRecordKey(uid, request.id), uid, kind: "citizen-enquiry", request, queuedAt: request.createdAt || now, updatedAt: now, attempts: 0 });
       movedIds.add(request.id);
     }
     const remaining = parsed.filter(item => !isMinistryRequestInput(item) || !movedIds.has(item.id) || item.email.trim().toLowerCase() !== email.trim().toLowerCase());
@@ -220,8 +222,11 @@ export async function saveMinistryCitizenRequest(input: MinistryRequestInput, ex
       if (auth.currentUser?.uid !== user.uid) throw new Error("The signed-in Citizen Account changed before this enquiry could be sent.");
       const existingRequest = await transaction.get(requestRef);
       if (existingRequest.exists()) {
-        if (existingRequest.data()?.citizenId === user.uid) return;
-        throw new Error("This enquiry reference is already linked to another Citizen Account.");
+        const existingData = existingRequest.data();
+        if (existingData?.citizenId !== user.uid) throw new Error("This enquiry reference is already linked to another Citizen Account.");
+        const sameRequest = existingData.serviceId === request.serviceId && existingData.serviceName === request.serviceName && existingData.fullName === request.fullName && existingData.email === request.email && existingData.phone === request.phone && existingData.message === request.message && existingData.preferredLanguage === request.preferredLanguage && existingData.createdAt === request.createdAt;
+        if (sameRequest) return;
+        throw new Error("This enquiry reference is already used for different details.");
       }
       transaction.set(requestRef, request);
     });
