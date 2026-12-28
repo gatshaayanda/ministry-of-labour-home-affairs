@@ -798,3 +798,8 @@ The active next workstream is finishing and owner-QA'ing the Ministry Briefcase 
 ## Ministry Briefcase design and demo-access direction — 27 December 2026
 
 The product-owner-approved visual, information-architecture, cross-surface integration and demo-access contract is documented in [docs/MINISTRY-BRIEFCASE-DESIGN-DIRECTION.md](./docs/MINISTRY-BRIEFCASE-DESIGN-DIRECTION.md). Read it before any further Briefcase redesign or demo/Firebase work. It supersedes older notes that require Google sign-in as the only immediate demonstration path. Demo access must be operational using isolated synthetic demo data; it must not gain access to genuine citizen or staff records. Do not grant blanket public Firestore access. The future approved staff identity provider remains replaceable behind the staff access boundary.
+
+
+## Current continuation checkpoint — 28 December 2026
+
+Before continuing Ministry OS work, read [docs/SESSION-HANDOFF-2026-12-28.md](docs/SESSION-HANDOFF-2026-12-28.md) and [docs/PWA-MINISTRY-OFFLINE-ASSESSMENT.md](docs/PWA-MINISTRY-OFFLINE-ASSESSMENT.md). These record the current `main` checkpoint, passing CI runs, actual notification implementation gaps, separate Citizen Account/admin/News offline boundaries, PurePress/BoardSignal comparison and outstanding QA. They supersede older status/checkpoint statements in historical handoff sections; they do not change the ordered work or authorise unrelated changes.
