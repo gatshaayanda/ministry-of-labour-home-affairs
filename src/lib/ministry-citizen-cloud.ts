@@ -178,6 +178,7 @@ export async function saveMinistryCitizenRequest(input: MinistryRequestInput, ex
   let existingProfile;
   try { existingProfile = await getDoc(profileRef); }
   catch (error) { throw describeFirestoreFailure("citizen profile read", error); }
+  if (auth.currentUser?.uid !== user.uid) throw new Error("The signed-in Citizen Account changed before this enquiry could be saved.");
   const existingProfileData = existingProfile.data();
   const existingCreatedAt = typeof existingProfileData?.createdAt === "string"
     ? existingProfileData.createdAt as string
@@ -201,7 +202,10 @@ export async function saveMinistryCitizenRequest(input: MinistryRequestInput, ex
   catch (error) { throw describeFirestoreFailure("service request read", error); }
   const existingRequestData = existingRequest.data();
   if (existingRequest.exists()) {
-    if (existingRequestData?.citizenId === user.uid) return { uid: user.uid };
+    if (existingRequestData?.citizenId === user.uid) {
+      if (auth.currentUser?.uid !== user.uid) throw new Error("The signed-in Citizen Account changed before this enquiry could be confirmed.");
+      return { uid: user.uid };
+    }
     throw new Error("This enquiry reference is already linked to another Citizen Account.");
   }
   if (auth.currentUser?.uid !== user.uid) throw new Error("The signed-in Citizen Account changed before this enquiry could be sent.");
@@ -266,8 +270,9 @@ export async function discardPendingMinistryCitizenRequest(id: string, expectedU
   await deleteOutboxRecord(uid, id);
 }
 
-export function syncMinistryCitizenOutbox(): Promise<{ synced: number; remaining: number; error?: string }> {
+export function syncMinistryCitizenOutbox(expectedUid?: string): Promise<{ synced: number; remaining: number; error?: string }> {
   const currentUser = auth.currentUser;
+  if (expectedUid && (!currentUser || currentUser.isAnonymous || currentUser.uid !== expectedUid)) return Promise.resolve({ synced: 0, remaining: 0, error: "identity-changed" });
   if (!currentUser || currentUser.isAnonymous) {
     return getOutboxRecords("local").then(records => ({ synced: 0, remaining: records.length, error: "sign-in-required" }));
   }
@@ -306,9 +311,9 @@ export function syncMinistryCitizenOutbox(): Promise<{ synced: number; remaining
   return tracked;
 }
 
-export async function loadMyMinistryRequests(): Promise<Array<MinistryCloudRequest & { id: string }>> {
+export async function loadMyMinistryRequests(expectedUid?: string): Promise<Array<MinistryCloudRequest & { id: string }>> {
   const user = auth.currentUser;
-  if (!user || user.isAnonymous) return [];
+  if (!user || user.isAnonymous || (expectedUid && user.uid !== expectedUid)) return [];
   const snapshot = await getDocs(query(collection(db, "serviceRequests"), where("citizenId", "==", user.uid)));
   return snapshot.docs.map(item => ({ ...(item.data() as MinistryCloudRequest), id: item.id }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
