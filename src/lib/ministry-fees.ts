@@ -20,7 +20,7 @@ export type MinistryFeeScheduleSections = {
 
 export function resolveMinistryFeeSchedule(
   schedule: MinistryFeeRecord[] | undefined,
-  today = new Date().toISOString().slice(0, 10),
+  today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Gaborone" }).format(new Date()),
 ): MinistryFeeScheduleSections {
   const rows = Array.isArray(schedule) ? schedule.filter(row => row && row.label && row.kind) : [];
   const current = rows.filter(row => (!row.effectiveFrom || row.effectiveFrom <= today) && (!row.effectiveTo || row.effectiveTo >= today));
