@@ -1342,7 +1342,8 @@ export default function Home() {
           preferredLanguage: language, createdAt,
         };
         await queueMinistryCitizenRequest(cloudRequest, user.uid);
-        const syncResult = await syncMinistryCitizenOutbox();
+        const syncResult = await syncMinistryCitizenOutbox(user.uid);
+        if (auth.currentUser?.uid !== user.uid) return;
         const submitted = syncResult.remaining === 0 && !syncResult.error;
         const savedOrder: DemoOrder = {
           id, receiptNo: id, serviceId: cloudRequest.serviceId, serviceName: serviceNames,
