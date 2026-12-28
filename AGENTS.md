@@ -5,10 +5,10 @@ These Ministry OS rules take precedence over inherited portfolio/Iteration 13 in
 ## Product presentation and operating standard
 
 - The Ministry OS citizen and staff experience is to look and feel like the Ministry's institutional service system: official in presentation, clear, useful, polished and mobile-friendly.
-- Do not add front-end prototype labels, "awaiting approval" banners, disclaimers, artificial demo/prototype separation, or other caveat-led presentation.
+- Do not add front-end prototype labels, "awaiting approval" banners, disclaimers or other caveat-led presentation to citizen-facing pages. Preserve the existing explicit **DEMO ACCESS** state inside the staff Briefcase gate; it identifies that access mode and is not a public-facing prototype disclaimer.
 - Preserve the current working citizen enquiry submissions, Citizen Account, Ministry Briefcase and its existing demo access, Firebase data paths, CRUD, service catalogue and PWA behavior unless the current task explicitly scopes a change.
 - Use the actual current implementation and repository state as evidence. Do not describe functionality as live/connected if it has not been verified; do not treat documentation as proof of runtime behavior.
-- The exact accepted recovery point is commit `fe4b6bb547a4327dfa11262c2863a8d11c6a9ef7` on `golden/ministry-os-2026-12-27`. Keep that branch unchanged.
+- The exact accepted recovery point is commit `fe4b6bb547a4327dfa11262c2863a8d11c6a9ef7` on `golden/ministry-os-2026-12-27`. Keep that branch unchanged. GitHub reports `protected: false` for this branch as of 28 December 2026; do not claim settings-level branch protection is enabled. Preserve it unchanged; repository-owner settings protection is a separate operation.
 
 ## Mandatory owner-directed work order
 
@@ -26,7 +26,7 @@ Do not reorder, skip ahead, combine unrelated work, independently redefine requi
 
 ## Recovery/change process
 
-- Before a substantial change, inspect the current `main` commit, protected golden branch, relevant source and project instructions.
+- Before a substantial change, inspect the current `main` commit, exact golden recovery branch, relevant source and project instructions.
 - Keep diffs tightly scoped to the active layer. Never reset or wholesale overwrite `main` to recover from a regression.
 - Push scoped changes to `main` as requested and verify the resulting SHA and available CI. Report build/CI, deployment and rendered/browser/device QA separately and honestly.
 - Offline PWA comparison is required after the ordered work reaches the relevant point: inspect Ministry OS and `gatshaayanda/purepress` implementations directly, including worker/cache logic, offline paths, identity handling, submission queue, duplicate protection and reconnect recovery. Do not infer parity from prose alone.
