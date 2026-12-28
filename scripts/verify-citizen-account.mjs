@@ -43,7 +43,7 @@ const requiredAccountMarkers = [
   'SAVED LOCALLY · NOT SUBMITTED',
   'Your enquiry drafts',
   'Your account details',
-  'It does not verify legal identity',
+  'Your Google account is used to sign in and retrieve enquiries linked to this account.',
 ];
 for (const marker of requiredAccountMarkers) {
   if (!account.includes(marker)) {
@@ -98,5 +98,5 @@ if (homepage.includes("Preparing your business identity")) {
   console.error("Ministry homepage verification failed: the legacy business identity loading screen must not be rendered.");
   process.exit(1);
 }
-if (!account.includes("Synchronisation diagnostic:") || !account.includes("retryCitizenOutbox()")) { console.error("Citizen Account verification failed: sync diagnostics are not surfaced."); process.exit(1); }
-console.log("Citizen Account verified: standalone Overview workspace, saved services, truthful activity, local-first outbox with surfaced Firestore sync diagnostics, cloud acknowledgement, and preserved draft/review journey.");
+if (!account.includes("Your enquiry is saved on this device. Reconnect to send it.") || !account.includes("retryCitizenOutbox()")) { console.error("Citizen Account verification failed: plain-language sync recovery and retry are not surfaced."); process.exit(1); }
+console.log("Citizen Account verified: standalone Overview workspace, saved services, bilingual-friendly activity, local-first outbox with plain-language sync recovery, cloud acknowledgement, and preserved draft/review journey.");
