@@ -1,7 +1,7 @@
 "use client";
 
 import { GoogleAuthProvider, linkWithPopup, signInWithPopup, type User } from "firebase/auth";
-import { collection, doc, getDoc, getDocs, query, setDoc, where } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, query, runTransaction, setDoc, where } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase/client";
 
 export type MinistryRequestInput = {
@@ -102,6 +102,10 @@ async function putOutboxRecord(record: StoredMinistryRequest) {
   await outboxTransaction<IDBValidKey>("readwrite", store => store.put(record));
 }
 
+async function addOutboxRecord(record: StoredMinistryRequest) {
+  await outboxTransaction<IDBValidKey>("readwrite", store => store.add(record));
+}
+
 async function deleteOutboxRecord(uid: string, id: string) {
   await outboxTransaction<undefined>("readwrite", store => store.delete(outboxRecordKey(uid, id)));
 }
@@ -131,7 +135,7 @@ async function migrateLegacyOutbox(uid: string, email: string | null) {
       const existing = await getOutboxRecord(uid, request.id);
       if (!existing) {
         const now = new Date().toISOString();
-        await putOutboxRecord({ key: outboxRecordKey(uid, request.id), uid, kind: "citizen-enquiry", request, queuedAt: request.createdAt || now, updatedAt: now, attempts: 0 });
+        await addOutboxRecord({ key: outboxRecordKey(uid, request.id), uid, kind: "citizen-enquiry", request, queuedAt: request.createdAt || now, updatedAt: now, attempts: 0 }).catch(async error => { if (!(await getOutboxRecord(uid, request.id))) throw error; });
       }
       movedIds.add(request.id);
     }
@@ -197,19 +201,6 @@ export async function saveMinistryCitizenRequest(input: MinistryRequestInput, ex
   } catch (error) { throw describeFirestoreFailure("citizen profile write", error); }
 
   const requestRef = doc(db, "serviceRequests", input.id);
-  let existingRequest;
-  try { existingRequest = await getDoc(requestRef); }
-  catch (error) { throw describeFirestoreFailure("service request read", error); }
-  const existingRequestData = existingRequest.data();
-  if (existingRequest.exists()) {
-    if (existingRequestData?.citizenId === user.uid) {
-      if (auth.currentUser?.uid !== user.uid) throw new Error("The signed-in Citizen Account changed before this enquiry could be confirmed.");
-      return { uid: user.uid };
-    }
-    throw new Error("This enquiry reference is already linked to another Citizen Account.");
-  }
-  if (auth.currentUser?.uid !== user.uid) throw new Error("The signed-in Citizen Account changed before this enquiry could be sent.");
-
   const request: MinistryCloudRequest = {
     citizenId: user.uid,
     serviceId: input.serviceId.slice(0, 120),
@@ -224,8 +215,20 @@ export async function saveMinistryCitizenRequest(input: MinistryRequestInput, ex
     updatedAt: now,
     channel: "web",
   };
-  try { await setDoc(requestRef, request); }
-  catch (error) { throw describeFirestoreFailure("service request write", error); }
+  try {
+    await runTransaction(db, async transaction => {
+      if (auth.currentUser?.uid !== user.uid) throw new Error("The signed-in Citizen Account changed before this enquiry could be sent.");
+      const existingRequest = await transaction.get(requestRef);
+      if (existingRequest.exists()) {
+        if (existingRequest.data()?.citizenId === user.uid) return;
+        throw new Error("This enquiry reference is already linked to another Citizen Account.");
+      }
+      transaction.set(requestRef, request);
+    });
+  } catch (error) {
+    if (error instanceof Error && (error.message.includes("Citizen Account") || error.message.includes("enquiry reference"))) throw error;
+    throw describeFirestoreFailure("service request write", error);
+  }
   return { uid: user.uid };
 }
 
@@ -243,7 +246,7 @@ export async function queueMinistryCitizenRequest(input: MinistryRequestInput, e
   const queue = await getOutboxRecords(uid);
   if (queue.length >= MAX_OUTBOX_REQUESTS) throw new Error("Your saved enquiry list is full. Send or remove a saved enquiry before adding another.");
   const now = new Date().toISOString();
-  await putOutboxRecord({
+  await addOutboxRecord({
     key: outboxRecordKey(uid, input.id),
     uid,
     kind: "citizen-enquiry",
