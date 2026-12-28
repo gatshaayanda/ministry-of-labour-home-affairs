@@ -50,12 +50,12 @@ export default function CitizenAccountPage() {
  function toggleSavedService(serviceId:string){setSavedServiceIds(current=>current.includes(serviceId)?current.filter(id=>id!==serviceId):[...current,serviceId]);}
  function clearDraft(serviceId:string){
   const service=ministryServices.find(item=>item.id===serviceId);
-  if(!window.confirm("Clear this saved "+(service?.name||"Ministry")+" draft from this device? This cannot be undone."))return;
+  const confirmation=language==="tn"?`A o batla go phimola mokwalo wa ${service?.name||"tirelo ya Lefapha"} o o bolokilweng mo sedirisiweng seno? Seno ga se ka ke sa busediwa morago.`:`Clear this saved ${(service?.name||"Ministry")} draft from this device? This cannot be undone.`;\n  if(!window.confirm(confirmation))return;
   setEnquiryDrafts(current=>{const next={...current};delete next[serviceId];return next;});
   if(selectedServiceId===serviceId){setSelectedServiceId(null);setEnquiryStage("editing");}
  }
  function discardPending(id:string){
-  if(!window.confirm("Remove this enquiry from the local waiting list? It has not been submitted to the Ministry."))return;
+  const confirmation=language==="tn"?"A o batla go tlosa potso eno mo lenaaneng la tse di emetseng? Ga e ise e romelwe kwa Lefapheng.":"Remove this enquiry from the local waiting list? It has not been submitted to the Ministry.";\n  if(!window.confirm(confirmation))return;
   discardPendingMinistryCitizenRequest(id);
   setPendingRequests(loadPendingMinistryCitizenRequests());
   if(submittedReference===id){setSubmittedReference("");setEnquiryStage("editing");}
@@ -95,7 +95,7 @@ export default function CitizenAccountPage() {
   });
   const onOnline=()=>{
    if(auth.currentUser&&!auth.currentUser.isAnonymous){
-    void syncMinistryCitizenOutbox().then(refreshCitizenData).catch(()=>setError("A saved enquiry is still waiting to synchronise."));
+    void syncMinistryCitizenOutbox().then(refreshCitizenData).catch(()=>setError("Your saved enquiry is still on this device. Try again when your connection is ready."));
    }
   };
   window.addEventListener("online",onOnline);
@@ -109,7 +109,7 @@ export default function CitizenAccountPage() {
    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(),Promise.resolve(loadPendingMinistryCitizenRequests())]);
    setRequests(cloud);setPendingRequests(pending);
    if(result.remaining>0){if(result.error&&result.error!=="offline"&&result.error!=="sign-in-required")console.error("Ministry citizen outbox sync failed",result.error);setError(result.error==="offline"?"Your enquiry is saved on this device. Reconnect to send it.":result.error==="sign-in-required"?"Sign in to send your saved enquiry.":"Your enquiry is still saved on this device. Please retry when your connection is ready.");}
-  }catch(e){setError("Synchronisation failed with an unknown error.");}
+  }catch(e){setError("Your enquiry is still saved on this device. Please try sending it again.");}
  }
  async function submitEnquiry(){
   if(!selectedService||!selectedServiceId)return;
@@ -133,7 +133,7 @@ export default function CitizenAccountPage() {
     setRequests(cloud);setPendingRequests(pending);
     if(!pending.some(item=>item.id===id))setEnquiryStage("submitted");
     else setError(result.error==="offline"?"Your enquiry is saved on this device. Reconnect to send it.":result.error==="sign-in-required"?"Sign in to send your saved enquiry.":"Your enquiry is still saved on this device. Please retry when your connection is ready.");
-   }).catch(e=>setError("Your enquiry is saved on this device, but cloud synchronisation is still pending."));
+   }).catch(e=>setError("Your enquiry is saved on this device. Reconnect to send it."));
   }catch(e){setError("Your enquiry could not be saved. Your draft has been kept so you can try again.");}
   finally{setBusy(false);}
  }
