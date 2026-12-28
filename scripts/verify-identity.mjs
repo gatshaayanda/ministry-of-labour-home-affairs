@@ -24,6 +24,7 @@ if (!pwa.includes('installState === "embedded"') || !pwa.includes('function open
 if (!pwa.includes('register("/sw.js", { updateViaCache: "none" })') || !pwa.includes("SKIP_WAITING")) failures.push("service worker update lifecycle is missing");
 if (!/ministry-os-shell-v[0-9]+/.test(sw) || !/ministry-os-media-v[0-9]+/.test(sw)) failures.push("isolated Ministry cache namespaces are missing");
 if (!sw.includes("/ministry-icon.svg")) failures.push("service worker does not reference the Ministry icon");
+if (!sw.includes("self.__MINISTRY_FIREBASE_CONFIG__") || sw.includes("THE_PLUG_FIREBASE_CONFIG")) failures.push("service worker must consume the Ministry-specific Firebase messaging configuration");
 if (!sw.includes("/iphone-install") || !sw.includes("/iphone-install.svg")) failures.push("iPhone installation guide is not in the app shell");
 if (!css.includes("position:fixed") || !css.includes("env(safe-area-inset-bottom)")) failures.push("install card must be bottom-fixed and safe-area aware");
 if (/Iteration 13|The Plug|plug-pending-order-notification/i.test(pwa + layout + appManifest + JSON.stringify(manifest))) failures.push("inherited application identity or notification logic remains in the PWA surface");
