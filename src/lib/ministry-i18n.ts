@@ -696,6 +696,12 @@ const entries: Array<[string, string]> = [
   ["Application submitted three months before certificate expiry.", "Kopo e romelwa dikgwedi di le tharo pele setifikeiti se fela."],
   ["Additional fee if renewal is made within three months after expiry. After more than three months, the application is treated as a new registration (P5,000).", "Tuelo e e oketsegileng fa ntšhafatso e dirwa mo dikgweding di le tharo morago ga go fela. Fa go feta dikgwedi di le tharo, kopo e tsewa jaaka kwadiso e ntšha (P5,000)."],
   ["Government of Botswana service listing specifies no cost.", "Lenane la tirelo la Puso ya Botswana le bolela gore ga go na tuelo."],
+  ["Name or business", "Leina kgotsa kgwebo"],
+  ["Footer navigation", "Tsamaiso ya footer"],
+  ["MINISTRY BRIEFCASE · STAFF WORKSPACE", "BRIEFCASE YA LEFAPHA · TSEBE YA BADIRI"],
+  ["Your Briefcase is opening", "Briefcase ya gago e a bulega"],
+  ["Preparing owner access…", "Go baakanya phitlhelelo ya mong…"],
+  ["CONFIRM ACTION", "NETEFATSA KGATO"],
 ];
 
 const translations: Record<string, string> = Object.fromEntries(entries);
