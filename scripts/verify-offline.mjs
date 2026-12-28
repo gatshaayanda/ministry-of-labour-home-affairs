@@ -21,7 +21,7 @@ const check = (condition, message) => { if (!condition) failures.push(message); 
 
 const shellCache = sw.match(/const CACHE_VERSION = "([^"]+)"/)?.[1];
 const mediaCache = sw.match(/const MEDIA_CACHE = "([^"]+)"/)?.[1];
-check(shellCache === "ministry-os-shell-v5", "Ministry must use its own versioned app-shell cache, separate from Iteration 13");
+check(shellCache === "ministry-os-shell-v6", "Ministry must use its own versioned app-shell cache, separate from Iteration 13");
 check(mediaCache === "ministry-os-media-v4", "Ministry must use its own versioned media cache");
 check(page.includes('caches.open("' + shellCache + '")'), "the connectivity indicator must inspect the exact Ministry shell cache");
 check(sw.includes('const required = path === "/" || path === "/offline" || path === "/offline/account"') && sw.includes("if (required) throw error;"), "home, offline fallback and private-data-safe Citizen Account recovery shell must be stored before the service worker can install");
