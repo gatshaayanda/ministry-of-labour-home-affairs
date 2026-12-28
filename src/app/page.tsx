@@ -1309,7 +1309,7 @@ export default function Home() {
     const targetId = target === "services" ? "admin-service-tools" : target === "announcement" ? "admin-announcement-tools" : target === "requests" ? "admin-requests-tools" : "admin-tools";
     window.setTimeout(() => document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   }
-  async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
+  async async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedServices.length) { setNotice("Select at least one Ministry service area."); return; }
     if (!customerName.trim() || (!isMinistryExperience && !email.trim()) || !brief.trim()) { setNotice(isMinistryExperience ? "Add your name and a short description of the help you need." : "Add your name, email address and a short description of the help you need."); return; }
@@ -1319,8 +1319,70 @@ export default function Home() {
     const discountAmount = claim ? Math.min(claim.amount, servicesTotal) : 0;
     if (dueDate && dueDate < localDate()) { setNotice("Choose today or a future date for your appointment preference."); return; }
     if (isMinistryExperience) {
-      if (!online || !navigator.onLine) { setNotice("You are offline. Reconnect before submitting; your enquiry details are still here."); return; }
+      const existingUser = auth.currentUser;
+      if ((!online || !navigator.onLine) && (!existingUser || existingUser.isAnonymous)) {
+        setNotice(language === "tn"
+          ? "Ga o a tshwaraganngwa le inthanete. Golagana gape go tsena ka Google le go romela potso ya gago. Dintlha tsa gago di sa ntse di le mo foromong."
+          : "You're offline. Reconnect to sign in and submit; your details are still in this form.");
+        return;
+      }
       const createdAt = new Date().toISOString();
+      const id = "ENQ-" + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10));
+      const serviceNames = selectedServices.map(service => service.name).join(" + ");
+      setIsSubmittingMinistryRequest(true);
+      setNotice(language === "tn" ? "Potso ya gago e bolokwa mo sedirisiweng seno." : "Saving your enquiry on this device...");
+      try {
+        const user = existingUser && !existingUser.isAnonymous ? existingUser : await signInCitizenWithGoogle();
+        if (!user.email) throw new Error("Your Google account did not provide an email address. Choose a Google account with an email address and try again.");
+        const authenticatedName = user.displayName?.trim() || customerName.trim();
+        const cloudRequest: MinistryRequestInput = {
+          id, serviceId: selectedServices[0].id, serviceName: serviceNames,
+          fullName: authenticatedName, email: user.email, phone: whatsapp.trim(),
+          message: ((language === "tn" ? "Setlhogo: " : "Topic: ") + (language === "tn" ? translateMinistryText(ministryCategory, "tn") : ministryCategory) + "\n\n" + brief.trim() + (dueDate ? "\n\n" + (language === "tn" ? "Letlha la kopano le le ratwang (ga le a netefadiwa): " : "Preferred appointment date (not confirmed): ") + dueDate : "")).slice(0, 4000),
+          preferredLanguage: language, createdAt,
+        };
+        await queueMinistryCitizenRequest(cloudRequest, user.uid);
+        const syncResult = await syncMinistryCitizenOutbox();
+        const submitted = syncResult.remaining === 0 && !syncResult.error;
+        const savedOrder: DemoOrder = {
+          id, receiptNo: id, serviceId: cloudRequest.serviceId, serviceName: serviceNames,
+          serviceItems: selectedServices.map(({id,name,price}) => ({id,name,price})), price: 0, dueDate,
+          customerName: authenticatedName, email: user.email, whatsapp: whatsapp.trim(), notificationOptIn,
+          brief: brief.trim(), status: submitted ? "Submitted" : "Queued", createdAt, paymentStatus: "Unpaid", paidAmount: 0,
+        };
+        commitData(current => ({
+          ...current,
+          orders: [savedOrder, ...current.orders],
+          events: [{ id: "EV-" + Date.now().toString(36), kind: "request", label: (submitted ? "Citizen enquiry submitted · " : "Citizen enquiry saved · ") + serviceNames, at: createdAt }, ...(current.events || [])],
+        }), submitted ? "Your enquiry is saved to your Citizen Account." : "Your enquiry is saved on this device.");
+        setCustomerName(authenticatedName);
+        setEmail(user.email);
+        recordJourneyEvent(submitted ? "request_submitted" : "request_saved_offline", { screen: "citizen-account", serviceId: cloudRequest.serviceId, serviceName: serviceNames, orderId: id });
+        setOrderFormOpen(false);
+        setSelected(null);
+        setSelectedServiceIds([]);
+        setCustomSelections([]);
+        setCatalogueQuery("");
+        setPromoCode("");
+        try { window.localStorage.removeItem(getStorageKey(CUSTOMER_SELECTION_KEY)); } catch { /* selection is cleared in memory */ }
+        setNotice(submitted
+          ? "Your enquiry has been saved to your Google-linked Citizen Account. Reference: " + id + "."
+          : "Your enquiry is saved on this device. Reconnect to send it. Reference: " + id + ".");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (error) {
+        const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
+        const recovery = code === "auth/popup-blocked"
+          ? "Google sign-in was blocked. Allow pop-ups for this site, then submit again."
+          : code === "auth/popup-closed-by-user"
+            ? "Google sign-in was closed before it finished. You can try again."
+            : code === "auth/operation-not-allowed"
+              ? "Google sign-in is unavailable right now. Please try again later."
+              : "Google sign-in could not be completed. Please try again.";
+        setNotice(recovery + " Your entered details have been kept.");
+      } finally { setIsSubmittingMinistryRequest(false); }
+      return;
+    }
+    const createdAt = new Date().toISOString();
       const id = "ENQ-" + Date.now().toString(36).toUpperCase();
       const serviceNames = selectedServices.map(service => service.name).join(" + ");
       setIsSubmittingMinistryRequest(true);
@@ -1379,7 +1441,7 @@ export default function Home() {
       createdAt: order.createdAt,
     };
     try {
-      queueMinistryCitizenRequest(cloudRequest);
+      await queueMinistryCitizenRequest(cloudRequest);
       if (online) {
         setNotice("Your enquiry is saved on this device and synchronising with Firebase.");
         void syncMinistryCitizenOutbox().then(result => {
