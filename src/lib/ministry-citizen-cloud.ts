@@ -1,7 +1,7 @@
 "use client";
 
 import { GoogleAuthProvider, linkWithPopup, signInWithPopup, type User } from "firebase/auth";
-import { collection, doc, getDoc, getDocs, query, runTransaction, setDoc, where } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, getDocsFromCache, query, runTransaction, setDoc, where } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase/client";
 
 export type MinistryRequestInput = {
@@ -339,7 +339,13 @@ export function syncMinistryCitizenOutbox(expectedUid?: string): Promise<{ synce
 export async function loadMyMinistryRequests(expectedUid?: string): Promise<Array<MinistryCloudRequest & { id: string }>> {
   const user = auth.currentUser;
   if (!user || user.isAnonymous || (expectedUid && user.uid !== expectedUid)) return [];
-  const snapshot = await getDocs(query(collection(db, "serviceRequests"), where("citizenId", "==", user.uid)));
+  const citizenQuery = query(collection(db, "serviceRequests"), where("citizenId", "==", user.uid));
+  let snapshot;
+  try { snapshot = await getDocs(citizenQuery); }
+  catch (error) {
+    if (typeof navigator !== "undefined" && !navigator.onLine) snapshot = await getDocsFromCache(citizenQuery);
+    else throw error;
+  }
   return snapshot.docs.map(item => ({ ...(item.data() as MinistryCloudRequest), id: item.id }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
