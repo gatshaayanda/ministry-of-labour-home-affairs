@@ -18,7 +18,7 @@ export default function OfflineCitizenAccountPage() {
   const [language] = useMinistryLanguage();
   const [uid, setUid] = useState<string | null>(null);
   const [pending, setPending] = useState<MinistryRequestInput[]>([]);
-  const [history, setHistory] = useState<Array<MinistryCloudRequest & {id:string}>>([]);
+  const [history, setHistory] = useState<Array<Omit<MinistryCloudRequest,"status"> & {id:string;status:string;staffResponse?:string}>>([]);
   const [notifications, setNotifications] = useState<Array<{id:string;title:string;body:string;createdAt?:{toDate?:()=>Date}|string}>>([]);
   const [status, setStatus] = useState("Your saved enquiries will appear here when you sign in.");
   const [busy, setBusy] = useState(false);
