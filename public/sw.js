@@ -59,7 +59,7 @@ const PUBLIC_PAGE_LIMIT = 12;
 const MEDIA_LIMIT = 24;
 const MEDIA_MAX_BYTES = 4 * 1024 * 1024;
 const MEDIA_HOSTS = ["images.unsplash.com", "utfs.io", "ufs.sh"];
-const APP_SHELL = ["/", "/offline", "/offline/account", "/admin", "/patterns", "/iphone-install", "/iphone-install.svg", "/ministry-icon.svg", "/manifest.webmanifest"];
+const APP_SHELL = ["/", "/account", "/offline", "/offline/account", "/admin", "/patterns", "/iphone-install", "/iphone-install.svg", "/ministry-icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -76,7 +76,7 @@ async function precacheShell() {
   const discovered = new Set();
 
   for (const path of APP_SHELL) {
-    const required = path === "/" || path === "/offline" || path === "/offline/account" || path === "/admin";
+    const required = path === "/" || path === "/account" || path === "/offline" || path === "/offline/account" || path === "/admin";
     try {
       const request = new Request(path, { cache: "reload" });
       const response = await fetch(request);
@@ -187,6 +187,26 @@ self.addEventListener("activate", event => {
   })());
 });
 
+function isSafeAccountShell(request, response) {
+  // The account route is a client-rendered shell. Cache only its generic HTML document;
+  // signed-in records are loaded after auth through UID-scoped Firestore/IndexedDB.
+  const url = new URL(request.url);
+  const cacheControl = response.headers.get("cache-control") || "";
+  const vary = (response.headers.get("vary") || "").split(",").map(value => value.trim().toLowerCase());
+  let responseOrigin = self.location.origin;
+  try { if (response.url) responseOrigin = new URL(response.url).origin; } catch { return false; }
+  return request.method === "GET"
+    && url.pathname === "/account"
+    && !url.search
+    && !request.headers.has("authorization")
+    && response.type === "basic"
+    && responseOrigin === self.location.origin
+    && (response.headers.get("content-type") || "").includes("text/html")
+    && !/private|no-store/i.test(cacheControl)
+    && !vary.some(value => value === "*" || value === "cookie" || value === "authorization")
+    && !response.headers.has("set-cookie");
+}
+
 function isSafeAdminShell(request, response) {
   // /admin is a client-rendered access gate and empty Briefcase shell only; private
   // Ministry records are loaded after auth and are never embedded in this HTML.
@@ -226,7 +246,7 @@ async function networkFirstNavigation(request, event) {
   try {
     const preloaded = event.preloadResponse ? await event.preloadResponse.catch(() => undefined) : undefined;
     const response = preloaded || await fetch(request);
-    if (response.ok && (isSafePublicHtml(request, response) || (new URL(request.url).pathname === "/admin" && isSafeAdminShell(request, response)))) {
+    if (response.ok && (isSafePublicHtml(request, response) || isSafeAccountShell(request, response) || (new URL(request.url).pathname === "/admin" && isSafeAdminShell(request, response)))) {
       // Cache writes are deliberately detached from the navigation response.
       // Keep cache maintenance detached so a slow disk write never delays navigation.
       void caches.open(SHELL_CACHE).then(async cache => {
@@ -249,6 +269,8 @@ async function networkFirstNavigation(request, event) {
   } catch {
     try {
       const cache = await caches.open(SHELL_CACHE);
+      const path = new URL(request.url).pathname;
+      if (path === "/account") return await cache.match("/account") || await cache.match("/offline/account") || Response.error();
       return await cache.match(request) || await cache.match("/") || await cache.match("/offline") || Response.error();
     } catch {
       return Response.error();
@@ -277,6 +299,8 @@ self.addEventListener("fetch", event => {
   // a substitute for a different route or when the authenticated page cannot be fetched.
   if (isNavigation && isPrivate) {
     if (url.pathname === "/admin") {
+      event.respondWith(networkFirstNavigation(request, event));
+    } else if (url.pathname === "/account" && !url.search) {
       event.respondWith(networkFirstNavigation(request, event));
     } else {
       event.respondWith(fetch(new Request(request, { cache: "no-store" })).catch(async () => {
