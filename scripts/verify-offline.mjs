@@ -23,7 +23,7 @@ check(briefcase.includes("ministry-briefcase-snapshot-v1:") && briefcase.include
 check(briefcase.includes("pendingSync:true") && briefcase.includes("syncStaffOutbox") && briefcase.includes("getDoc(doc(db,\"admins\",staff.uid))"), "offline staff edits must remain visibly pending and require a fresh staff-role check before synchronisation");
 check(briefcase.includes("recordStaffAudit(operation,staff.uid)") && briefcase.includes('action:"citizen-enquiry-updated"'), "staff enquiry updates must create a UID-attributed Ministry audit record before clearing the pending outbox");
 check(adminGate.includes("ministry-verified-staff-v1") && adminGate.includes("saved?.uid===next.uid") && adminGate.includes("!snap.metadata.fromCache"), "offline Briefcase access must use a same-device previously verified staff identity and refresh role verification online");
-\nconst failures = [];
+const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
 const shellCache = sw.match(/const CACHE_VERSION = "([^"]+)"/)?.[1];
