@@ -282,7 +282,7 @@ export async function queueMinistryCitizenRequest(input: MinistryRequestInput, e
 export async function loadPendingMinistryCitizenRequests(expectedUid?: string): Promise<MinistryRequestInput[]> {
   const currentUser = auth.currentUser;
   const uid = expectedUid ?? (currentUser && !currentUser.isAnonymous ? currentUser.uid : undefined);
-  if (!uid || uid === LOCAL_OUTBOX_UID || !currentUser || currentUser.isAnonymous || currentUser.uid !== uid) return [];
+  if (!uid || !currentUser || currentUser.isAnonymous || currentUser.uid !== uid) return [];
   await migrateLegacyOutbox(uid, currentUser.email);
   return (await getOutboxRecords(uid)).map(record => record.request);
 }
