@@ -58,6 +58,7 @@ export default function OfflineCitizenAccountPage() {
       if (!current || current.isAnonymous) {
         setUid(null);
         setPending([]);
+        setHistory([]);
         setStatus(navigator.onLine
           ? "Sign in with the same Google account used to save your enquiries."
           : "Reconnect and sign in with the same Google account used to save your enquiries.");
@@ -65,6 +66,7 @@ export default function OfflineCitizenAccountPage() {
       }
       setUid(current.uid);
       setPending([]);
+      setHistory([]);
       setStatus("Checking your saved enquiries on this device.");
       void refresh(current.uid, navigator.onLine).catch(() => {
         if (auth.currentUser?.uid === current.uid) setStatus("Your saved enquiries are still on this device. Please try again when your connection is ready.");
