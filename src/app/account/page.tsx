@@ -12,6 +12,7 @@ import MinistryLanguageToggle from "@/components/MinistryLanguageToggle";
 import MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";
 import { useMinistryLanguage } from "@/lib/useMinistryLanguage";
 import MinistryServiceGuide from "@/components/MinistryServiceGuide";
+import MinistryCitizenNotifications from "@/components/MinistryCitizenNotifications";
 
 const topics: MinistryCategory[] = [...MINISTRY_CATEGORIES];
 function isMinistryCategory(value:string):value is MinistryCategory{return (MINISTRY_CATEGORIES as readonly string[]).includes(value);}
@@ -216,6 +217,7 @@ export default function CitizenAccountPage() {
    {!authReady?<p className="ca-muted">Checking your sign-in…</p>:user?<><div className="ca-profile-card"><span className="ca-avatar">{user.name.slice(0,1).toUpperCase()}</span><div><strong>{user.name}</strong><span>{user.email}</span><small>Signed in with Google</small></div></div><div className="ca-profile-note"><strong>About this account</strong><p>Your Google account is used to sign in and retrieve enquiries linked to this account.</p></div><button type="button" style={secondary} onClick={()=>signOut(auth)}>Sign out</button></>:<div className="ca-empty"><strong>Sign in to access your account.</strong><p>Your profile details are shown here after Google sign-in. You can still browse public Ministry services without an account.</p><button type="button" style={primary} onClick={connect} disabled={busy}>{busy?"Connecting…":"Sign in with Google"}</button></div>}
   </section>}
 
+   {section==="profile"&&<MinistryCitizenNotifications/>}
    <MinistryServiceGuide services={ministryServices} onOpenCitizenAccount={(serviceId,nextTopic)=>{if(serviceId){openDraft(serviceId);}else{openServiceDirectory(nextTopic);}}}/>
   <footer className="ca-footer"><span>MINISTRY OF LABOUR AND HOME AFFAIRS · BOTSWANA</span><p>Your Citizen Account for Ministry services.</p><Link href="/">Return to Ministry OS →</Link></footer>
  </div></main></MinistryTranslationBoundary>;
