@@ -8,8 +8,8 @@
 ## Current source state
 
 - The existing Ministry service preset contains sourced fee schedules and future-effective fee records. The public catalogue and Briefcase already use the shared service fee schedule shape. Keep fee amounts tied to authoritative Botswana sources and do not activate future-effective rates early.
-- The public app shell and citizen enquiry outbox already provide a bounded offline citizen recovery path. Full private Citizen Account data is not a complete offline snapshot.
-- The Ministry Briefcase currently depends on live Firestore. A durable, identity-scoped offline staff workspace and pending staff-write recovery remain to be implemented.
+- The public app shell, bundled service guide, local drafts, saved services, UID-scoped enquiry outbox and dedicated offline recovery route support citizen offline use. Citizen enquiry history falls back to Firestore's persistent local cache while offline; live staff responses and new server data still require connectivity.
+- The Ministry Briefcase now has a staff-UID-scoped local snapshot of the service directory and enquiry register, a local pending enquiry-update outbox, visible pending states, reconnect replay, and a fresh online staff-role check before replay. The approved empty `/admin` shell is precached; private records are never put in the shared shell cache. Service catalogue edits and destructive actions remain online-only.
 - Citizen notification delivery has now been connected in source: authenticated citizens can opt in/out and register device tokens; the staff enquiry-save path calls a trusted server endpoint which checks staff authorisation, records a deduplicated citizen notification and submits push messages to registered devices. This requires configured Firebase Admin credentials and a public VAPID key. FCM acceptance is not proof of browser display or user receipt.
 - The existing Ministry shell, service worker and PWA identity are to be preserved.
 
