@@ -1337,3 +1337,13 @@ html,body{background:#f4f6fa;color:var(--ministry-ink)}body{font-family:Inter,"S
  .serviceDemo .sd-ministry-search-tools .sd-ministry-search-form button{padding:0 9px;font-size:11px}
  .serviceDemo .sd-ministry-search-tools .sd-ministry-search-form input{font-size:14px}
 }
+
+
+/* Visible keyboard focus for the Ministry service search input.
+   Older inherited input rules deliberately remove its default outline. */
+.serviceDemo .sd-ministry-search-form input:focus-visible{
+ outline:3px solid #2458e8!important;
+ outline-offset:3px!important;
+ border-radius:5px;
+ box-shadow:0 0 0 2px #fff!important;
+}
