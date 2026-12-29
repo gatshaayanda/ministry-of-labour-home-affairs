@@ -76,7 +76,7 @@ async function precacheShell() {
   const discovered = new Set();
 
   for (const path of APP_SHELL) {
-    const required = path === "/" || path === "/account" || path === "/offline" || path === "/offline/account" || path === "/admin";
+    const required = path === "/" || path === "/offline" || path === "/offline/account" || path === "/admin";
     try {
       const request = new Request(path, { cache: "reload" });
       const response = await fetch(request);
@@ -88,7 +88,11 @@ async function precacheShell() {
       const isHtml = (response.headers.get("content-type") || "").includes("text/html");
       if (required && !isHtml) throw new Error("Required app-shell route was not HTML: " + path);
       if (required) await shell.put(request, response.clone());
-      else {
+      else if (path === "/account") {
+        if (isSafeAccountShell(request, response)) {
+          try { await shell.put(request, response.clone()); } catch {}
+        }
+      } else {
         try { await shell.put(request, response.clone()); } catch {}
       }
 
