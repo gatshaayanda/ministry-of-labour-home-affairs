@@ -59,7 +59,7 @@ const PUBLIC_PAGE_LIMIT = 12;
 const MEDIA_LIMIT = 24;
 const MEDIA_MAX_BYTES = 4 * 1024 * 1024;
 const MEDIA_HOSTS = ["images.unsplash.com", "utfs.io", "ufs.sh"];
-const APP_SHELL = ["/", "/offline", "/offline/account", "/patterns", "/iphone-install", "/iphone-install.svg", "/ministry-icon.svg", "/manifest.webmanifest"];
+const APP_SHELL = ["/", "/offline", "/offline/account", "/admin", "/patterns", "/iphone-install", "/iphone-install.svg", "/ministry-icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -76,7 +76,7 @@ async function precacheShell() {
   const discovered = new Set();
 
   for (const path of APP_SHELL) {
-    const required = path === "/" || path === "/offline" || path === "/offline/account";
+    const required = path === "/" || path === "/offline" || path === "/offline/account" || path === "/admin";
     try {
       const request = new Request(path, { cache: "reload" });
       const response = await fetch(request);
@@ -187,6 +187,22 @@ self.addEventListener("activate", event => {
   })());
 });
 
+function isSafeAdminShell(request, response) {
+  // /admin is a client-rendered access gate and empty Briefcase shell only; private
+  // Ministry records are loaded after auth and are never embedded in this HTML.
+  const url = new URL(request.url);
+  let responseOrigin = self.location.origin;
+  try { if (response.url) responseOrigin = new URL(response.url).origin; } catch { return false; }
+  return request.method === "GET"
+    && url.pathname === "/admin"
+    && !request.headers.has("authorization")
+    && response.type === "basic"
+    && responseOrigin === self.location.origin
+    && (response.headers.get("content-type") || "").includes("text/html")
+    && !response.headers.has("set-cookie")
+    && ![...url.searchParams.keys()].some(key => /^(?:token|access_token|code|email|auth|authorization|invite|key|signature|sig)$/i.test(key));
+}
+
 function isSafePublicHtml(request, response) {
   const cacheControl = response.headers.get("cache-control") || "";
   const vary = (response.headers.get("vary") || "").split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
@@ -210,7 +226,7 @@ async function networkFirstNavigation(request, event) {
   try {
     const preloaded = event.preloadResponse ? await event.preloadResponse.catch(() => undefined) : undefined;
     const response = preloaded || await fetch(request);
-    if (response.ok && isSafePublicHtml(request, response)) {
+    if (response.ok && (isSafePublicHtml(request, response) || (new URL(request.url).pathname === "/admin" && isSafeAdminShell(request, response)))) {
       // Cache writes are deliberately detached from the navigation response.
       // Keep cache maintenance detached so a slow disk write never delays navigation.
       void caches.open(SHELL_CACHE).then(async cache => {
@@ -260,14 +276,18 @@ self.addEventListener("fetch", event => {
   // Private/member routes are network-only. Never serve a cached account/request page as
   // a substitute for a different route or when the authenticated page cannot be fetched.
   if (isNavigation && isPrivate) {
-    event.respondWith(fetch(new Request(request, { cache: "no-store" })).catch(async () => {
-      try {
-        const fallback = url.pathname.startsWith("/account") ? "/offline/account" : "/offline";
-        return Response.redirect(new URL(fallback, self.location.origin), 302);
-      } catch {
-        return Response.error();
-      }
-    }));
+    if (url.pathname === "/admin") {
+      event.respondWith(networkFirstNavigation(request, event));
+    } else {
+      event.respondWith(fetch(new Request(request, { cache: "no-store" })).catch(async () => {
+        try {
+          const fallback = url.pathname.startsWith("/account") ? "/offline/account" : "/offline";
+          return Response.redirect(new URL(fallback, self.location.origin), 302);
+        } catch {
+          return Response.error();
+        }
+      }));
+    }
     return;
   }
 
