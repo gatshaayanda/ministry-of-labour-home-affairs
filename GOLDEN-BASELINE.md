@@ -21,19 +21,17 @@ The connected GitHub actions available in this session can preserve and inspect 
 
 Ministry OS must continue to look and operate as the Ministry system presented to citizens and staff. Do not add prototype labels, approval-pending markers, or implementation caveats to the citizen-facing experience. Preserve existing Firebase flows, citizen enquiries, staff Briefcase CRUD and demo access unless the product owner explicitly authorises a scoped change.
 
-## Owner work order
+## Current owner-directed scope
 
-Proceed in this order, one scoped task at a time:
+The active work is limited to the product owner's requested deliverables:
 
-0. Preserve the exact recovery point and correct documentation.
-5. Rendered mobile, desktop, accessibility and interaction QA.
-2. Staff fee records and citizen-facing fee presentation use the same data, with official-source verification.
-1. Visible, useful, mobile-friendly Ministry service guide connected to actual citizen journeys.
-4. Complete bilingual English/Setswana citizen journey, including offline and enquiry states.
-3. Durable, identity-safe, duplicate-resistant offline enquiry outbox and recovery.
-6. Production-readiness boundary — **deferred until the product owner explicitly directs this work**.
+1. Verified Botswana government service fees shared by the Citizen Account and Ministry Briefcase.
+2. Offline Citizen Account with identity-scoped local data and safe enquiry recovery.
+3. Offline Ministry Briefcase with identity/role-scoped snapshots and auditable pending changes.
+4. Citizen opt-in/out notifications for meaningful enquiry status and staff-response updates.
+5. Preservation of the accepted Ministry app shell and PWA identity.
 
-Do not reorder the work, begin item 6, or broaden a task without explicit direction.
+Do not add unrelated roadmap items or change the accepted shell. Keep the exact golden branch unchanged. Push requested work to `main` and report source checks, CI/build, deployment and physical-device QA separately.
 
 ## Change discipline
 
