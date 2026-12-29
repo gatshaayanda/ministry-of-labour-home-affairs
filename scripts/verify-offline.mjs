@@ -20,7 +20,7 @@ const adminGate = read("../src/app/admin/admin-gate.tsx");
 const ministryAccount = read("../src/app/account/page.tsx");
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
-check(offlineAccount.includes("loadMyMinistryRequests(uidToLoad)") && offlineAccount.includes("Enquiry history available on this device") && offlineAccount.includes("setHistory([])"), "offline Citizen Account recovery must show UID-scoped cached enquiry history and clear it on identity change");
+check(offlineAccount.includes("loadMyMinistryRequests(uidToLoad)") && offlineAccount.includes("Enquiry history available on this device") && offlineAccount.includes("setHistory([])") && offlineAccount.includes("getDocsFromCache(noticeQuery)") && offlineAccount.includes("setNotifications([])"), "offline Citizen Account recovery must show UID-scoped cached enquiry and notification history and clear it on identity change");
 check(sw.includes('"/admin"') && sw.includes('url.pathname === "/admin"') && sw.includes("isSafeAdminShell"), "the private-data-free Ministry Briefcase shell must be precached and available offline without caching private staff records");
 check(briefcase.includes("ministry-briefcase-snapshot-v1:") && briefcase.includes("snapshot.uid===uid") && briefcase.includes("ministry-briefcase-outbox-v1:"), "Briefcase snapshots and pending staff updates must be persisted separately for each staff UID");
 check(briefcase.includes("pendingSync:true") && briefcase.includes("syncStaffOutbox") && briefcase.includes("getDoc(doc(db,\"admins\",staff.uid))") && briefcase.includes("role.metadata.fromCache"), "offline staff edits must remain visibly pending and require a server-confirmed staff-role check before synchronisation");
