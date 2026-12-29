@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import {collection,getDocs,getDocsFromCache,limit,orderBy,query} from "firebase/firestore";
+import {db} from "@/lib/firebase/client";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
 import MinistryLanguageToggle from "@/components/MinistryLanguageToggle";
@@ -17,15 +19,18 @@ export default function OfflineCitizenAccountPage() {
   const [uid, setUid] = useState<string | null>(null);
   const [pending, setPending] = useState<MinistryRequestInput[]>([]);
   const [history, setHistory] = useState<Array<MinistryCloudRequest & {id:string}>>([]);
+  const [notifications, setNotifications] = useState<Array<{id:string;title:string;body:string;createdAt?:{toDate?:()=>Date}|string}>>([]);
   const [status, setStatus] = useState("Your saved enquiries will appear here when you sign in.");
   const [busy, setBusy] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
 
   const refresh = useCallback(async (uidToLoad: string, shouldSync = false) => {
-    const [saved, savedHistory] = await Promise.all([loadPendingMinistryCitizenRequests(uidToLoad),loadMyMinistryRequests(uidToLoad).catch(()=>[])]);
+    const noticeQuery=query(collection(db,"citizenNotifications",uidToLoad,"items"),orderBy("createdAt","desc"),limit(10));
+    const [saved, savedHistory, savedNotifications] = await Promise.all([loadPendingMinistryCitizenRequests(uidToLoad),loadMyMinistryRequests(uidToLoad).catch(()=>[]),getDocs(noticeQuery).catch(()=>getDocsFromCache(noticeQuery)).then(snapshot=>snapshot.docs.map(item=>({id:item.id,...item.data()} as {id:string;title:string;body:string;createdAt?:{toDate?:()=>Date}|string}))).catch(()=>[])]);
     if (auth.currentUser?.uid !== uidToLoad) return;
     setPending(saved);
     setHistory(savedHistory);
+    setNotifications(savedNotifications);
     if (!shouldSync || !navigator.onLine || !saved.length) {
       setStatus(saved.length ? "Your saved enquiries are available on this device." : "No enquiries are waiting to be sent from this device.");
       return;
@@ -59,6 +64,7 @@ export default function OfflineCitizenAccountPage() {
         setUid(null);
         setPending([]);
         setHistory([]);
+        setNotifications([]);
         setStatus(navigator.onLine
           ? "Sign in with the same Google account used to save your enquiries."
           : "Reconnect and sign in with the same Google account used to save your enquiries.");
@@ -67,6 +73,7 @@ export default function OfflineCitizenAccountPage() {
       setUid(current.uid);
       setPending([]);
       setHistory([]);
+      setNotifications([]);
       setStatus("Checking your saved enquiries on this device.");
       void refresh(current.uid, navigator.onLine).catch(() => {
         if (auth.currentUser?.uid === current.uid) setStatus("Your saved enquiries are still on this device. Please try again when your connection is ready.");
@@ -117,6 +124,7 @@ export default function OfflineCitizenAccountPage() {
           <h1 id="offline-account-title">Saved enquiries</h1>
           <p role="status" aria-live="polite">{status}</p>
           {!uid && <p>Reconnect and sign in with the Google account used to save your enquiries. Your saved enquiries are kept separate between Citizen Accounts.</p>}
+          {uid && notifications.length>0 && <section style={{marginTop:22,textAlign:"left"}} aria-labelledby="offline-notifications-title"><h2 id="offline-notifications-title">Ministry notifications</h2><div style={{display:"grid",gap:10}}>{notifications.map(item=><article key={item.id} style={{border:"1px solid #d6deea",borderRadius:12,padding:14,background:"#fff"}}><strong>{item.title||"Ministry update"}</strong><p style={{margin:"6px 0"}}>{item.body}</p><small style={{color:"#526176"}}>{item.createdAt&&typeof item.createdAt==="object"&&item.createdAt.toDate?item.createdAt.toDate().toLocaleString():typeof item.createdAt==="string"?new Date(item.createdAt).toLocaleString():"Previously received"}</small></article>)}</div></section>}
           {uid && history.length>0 && <section style={{marginTop:22,textAlign:"left"}} aria-labelledby="offline-history-title"><h2 id="offline-history-title">Enquiry history available on this device</h2><p>These are previously submitted Ministry records. The latest server status may require a connection.</p><div style={{display:"grid",gap:10}}>{history.map(item=><article key={item.id} style={{border:"1px solid #d6deea",borderRadius:12,padding:14,background:"#fff"}}><div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><strong>{item.serviceName}</strong><span style={{fontSize:".75rem",color:"#526176"}}>{String(item.status||"submitted").replaceAll("_"," ")}</span></div><p style={{margin:"8px 0 4px",fontSize:".84rem",color:"#40516a"}}>Reference: <span data-ministry-translate="false">{item.id}</span></p><p style={{margin:"0 0 8px",fontSize:".78rem",color:"#526176"}}>{new Date(item.createdAt).toLocaleString("en-BW")}</p>{item.staffResponse&&<p style={{margin:0,borderTop:"1px solid #e2e8f0",paddingTop:8}}><strong>Ministry response:</strong> {item.staffResponse}</p>}</article>)}</div></section>}
           {uid && <div style={{ display: "grid", gap: 12, marginTop: 18 }}>
             {pending.map(item => <article key={item.id} style={{ border: "1px solid #d6deea", borderRadius: 12, padding: 14, background: "#fff", textAlign: "left" }}>
