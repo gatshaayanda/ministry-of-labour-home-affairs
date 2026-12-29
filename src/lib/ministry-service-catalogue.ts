@@ -43,6 +43,7 @@ export async function loadMinistryServiceCatalogue():Promise<MinistryCatalogueSe
     price:typeof record.price==="number"?record.price:base?.price??0,
     media:typeof record.media==="string"?record.media:base?.media??"",
     mediaType:record.mediaType==="video"?"video":"image",
+    feeSchedule:Array.isArray(record.feeSchedule)&&record.feeSchedule.length?record.feeSchedule:base?.feeSchedule,
     active:true,
    } as MinistryCatalogueService;
    merged.set(item.id,service);
