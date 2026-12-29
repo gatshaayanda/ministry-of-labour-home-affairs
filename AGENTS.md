@@ -10,19 +10,17 @@ These Ministry OS rules take precedence over inherited portfolio/Iteration 13 in
 - Use the actual current implementation and repository state as evidence. Do not describe functionality as live/connected if it has not been verified; do not treat documentation as proof of runtime behavior.
 - The exact accepted recovery point is commit `fe4b6bb547a4327dfa11262c2863a8d11c6a9ef7` on `golden/ministry-os-2026-12-27`. Keep that branch unchanged. GitHub reports `protected: false` for this branch as of 28 December 2026; do not claim settings-level branch protection is enabled. Preserve it unchanged; repository-owner settings protection is a separate operation.
 
-## Mandatory owner-directed work order
+## Current owner-directed scope
 
-Complete and verify each layer before moving to the next. The numeric labels are intentionally in this order:
+The product owner has explicitly narrowed the active work to these deliverables. Do not add unrelated roadmap items, research tracks, presentation work or redesign tasks to the active documentation or implementation.
 
-0. Protect the exact golden baseline and correct documentation to describe Ministry OS and its actual current system.
-5. Rendered visual finishing and QA: mobile, desktop, accessibility and interactions.
-2. Fee/pricing presentation: staff fee records and citizen-facing service fees must derive from the same data; verify amounts, categories and effective dates from authoritative Botswana government sources.
-1. Ministry chat guide: visible, useful, mobile-friendly and connected to real Ministry service and enquiry journeys.
-4. Setswana: complete bilingual citizen journey, including offline and enquiry states.
-3. Offline enquiry outbox: durable, identity-safe, duplicate-resistant submission, synchronization and recovery.
-6. Production-readiness boundary: **deferred until the product owner explicitly directs this layer.** Do not initiate it beforehand.
+1. **Ministry service fees:** research and seed verified Botswana government fees into the existing service catalogue. Citizen-facing service details and staff Briefcase records must use the same fee schedule, including fee type, amount, conditions, effective dates and source references. Never guess a fee.
+2. **Offline Citizen Account:** preserve the approved app shell and make citizen account journeys useful offline, with identity-scoped local data, clear queued-versus-submitted states and safe reconnect recovery.
+3. **Offline Ministry Briefcase:** provide an identity-safe offline staff experience for the required operational work. Never present a local queued change as a server-saved Ministry record; preserve auditability and prevent cross-account or cross-role access.
+4. **Citizen notifications:** citizens must be able to opt in/out on their own devices and receive deduplicated, relevant updates when authorised staff change enquiry status or save a response. Use trusted server-side sending, safe token lifecycle handling and honest send/display states.
+5. **Approved Ministry app shell:** preserve the accepted Ministry shell, navigation, visual language and PWA identity while implementing the above. Do not replace it with a new prototype or unrelated redesign.
 
-Do not reorder, skip ahead, combine unrelated work, independently redefine requirements, or start layer 6 without explicit owner instruction. If a layer encounters an implementation blocker, report the concrete blocker and preserve the work order.
+Work only on these deliverables. Push requested changes directly to `main`, preserve the exact golden recovery branch unchanged, and report source checks, CI/build, deployment and real-device QA separately. The owner performs final product QA.
 
 ## Recovery/change process
 
