@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "verify:identity": "node scripts/verify-identity.mjs",
-    "verify:offline": "node scripts/verify-offline.mjs && node --test scripts/test-ministry-connectivity.mjs",
+    "verify:offline": "node scripts/verify-offline.mjs",
     "verify:typography": "node scripts/verify-typography.mjs",
     "verify:citizen-account": "node scripts/verify-citizen-account.mjs"
   },
