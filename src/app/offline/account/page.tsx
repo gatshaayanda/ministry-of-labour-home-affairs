@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {collection,getDocs,getDocsFromCache,limit,orderBy,query} from "firebase/firestore";
-import {db} from "@/lib/firebase/client";
+import {auth,db} from "@/lib/firebase/client";
 import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "@/lib/firebase/client";
+
 import MinistryLanguageToggle from "@/components/MinistryLanguageToggle";
 import MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";
 import { useMinistryLanguage } from "@/lib/useMinistryLanguage";
