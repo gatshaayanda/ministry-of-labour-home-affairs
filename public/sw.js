@@ -304,7 +304,12 @@ self.addEventListener("fetch", event => {
   if (isNavigation && isPrivate) {
     if (url.pathname === "/admin") {
       event.respondWith(networkFirstNavigation(request, event));
-    } else if (url.pathname === "/account" && !url.search) {
+    } else if (url.pathname === "/account") {
+      // Keep the real Citizen Account route available offline. Its generic HTML
+      // shell and hashed Next assets are precached during worker installation;
+      // the page then hydrates the same navigation and local-first workflows.
+      // Query parameters (for example a selected service) must not force users
+      // into the separate fallback screen when the network is unavailable.
       event.respondWith(networkFirstNavigation(request, event));
     } else {
       event.respondWith(fetch(new Request(request, { cache: "no-store" })).catch(async () => {
