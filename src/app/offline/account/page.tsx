@@ -102,20 +102,23 @@ export default function OfflineCitizenAccountPage() {
   }, [refresh, retry]);
 
   async function removeSavedEnquiry(id: string) {
-    const activeUid = auth.currentUser?.uid;
+    const activeUser=auth.currentUser;
+    const activeUid=activeUser&&!activeUser.isAnonymous?activeUser.uid:null;
     if ((activeUid && activeUid !== uid) || (!activeUid && uid)) return;
     const confirmation = language === "tn"
       ? "A o batla go tlosa potso eno e e bolokilweng mo sedirisiweng seno?"
       : "Remove this saved enquiry from this device?";
     if (!window.confirm(confirmation)) return;
     try {
-      await discardPendingMinistryCitizenRequest(id, activeUid);
-      const remaining = await loadPendingMinistryCitizenRequests(activeUid);
-      if (auth.currentUser?.uid !== activeUid) return;
+      await discardPendingMinistryCitizenRequest(id,activeUid??undefined);
+      const remaining = await loadPendingMinistryCitizenRequests(activeUid??undefined);
+      const latestUser=auth.currentUser;
+      const latestUid=latestUser&&!latestUser.isAnonymous?latestUser.uid:null;
+      if (latestUid !== activeUid) return;
       setPending(remaining);
       setStatus(remaining.length ? "Your saved enquiries are available on this device." : "No enquiries are waiting to be sent from this device.");
     } catch {
-      if (auth.currentUser?.uid === activeUid) setStatus("Your saved enquiries are still on this device. Please try again when your connection is ready.");
+      setStatus("Your saved enquiries are still on this device. Please try again when your connection is ready.");
     }
   }
 
