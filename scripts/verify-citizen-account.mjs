@@ -100,12 +100,12 @@ if (homepage.includes("Preparing your business identity")) {
   process.exit(1);
 }
 if (!account.includes("Your enquiry is saved on this device. Reconnect to send it.") || !account.includes("retryCitizenOutbox()")) { console.error("Citizen Account verification failed: plain-language sync recovery and retry are not surfaced."); process.exit(1); }
-const bearerPattern = String.raw`/^Bearer\\s+(.+)$/i`;
+const bearerPattern = "/^Bearer\\s+(.+)$/i";
 if (!notificationRegister.includes(bearerPattern) || !notificationUpdate.includes(bearerPattern)) {
   console.error("Citizen Account verification failed: both citizen notification endpoints must parse standard Bearer authorization headers.");
   process.exit(1);
 }
-const bearerHeader = /^Bearer\\s+(.+)$/i;
+const bearerHeader = new RegExp("^Bearer\\s+(.+)$", "i");
 if (!bearerHeader.test("Bearer firebase-id-token") || !bearerHeader.test("bearer firebase-id-token") || bearerHeader.test("Basic firebase-id-token")) {
   console.error("Citizen Account verification failed: notification Bearer token parsing must accept standard case-insensitive headers only.");
   process.exit(1);
