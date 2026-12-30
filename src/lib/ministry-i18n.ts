@@ -786,6 +786,7 @@ const entries: Array<[string, string]> = [
   ["Offline · showing your last saved notification preference and updates previously loaded on this device. Reconnect to check for new updates or change settings.", "Ga go na inthanete · go bontshiwa kgetho ya dikitsiso e e bolokilweng la bofelo le dikitsiso tse di kileng tsa laisiwa mo sedirisiweng seno. Golagana gape go bona dikitsiso tse disha kgotsa go fetola di-setting."],
   ["No previously saved Ministry notifications are available on this device. Reconnect to check for updates.", "Ga go na dikitsiso tsa Lefapha tse di kileng tsa bolokwa mo sedirisiweng seno. Golagana gape go batla dikitsiso tse disha."],
   ["No submitted enquiry history has been saved on this device yet. Reconnect to refresh your Ministry records.", "Ga go na hisitori ya dipotso tse di rometsweng e e bolokilweng mo sedirisiweng seno. Golagana gape go ntšhafatsa direkoto tsa Lefapha."],
+  ["Google sign-in needs an internet connection. Your drafts and saved enquiries remain on this device; reconnect to access your account.", "Go tsena ka Google go tlhoka kgokagano ya inthanete. Meralo le dipotso tsa gago tse di bolokilweng di sa ntse di le mo sedirisiweng seno; golagana gape go tsena mo akhaontong ya gago."],
   ["Saved on this device", "E bolokilwe mo sedirisiweng seno"],
   ["Reference:", "Nomoro ya referense:"],
   ["Remove saved enquiry", "Tlosa potso e e bolokilweng"],
