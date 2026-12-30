@@ -99,6 +99,10 @@ if (homepage.includes("Preparing your business identity")) {
   console.error("Ministry homepage verification failed: the legacy business identity loading screen must not be rendered.");
   process.exit(1);
 }
+if (!account.includes("setPendingRequests(current=>[...current.filter(item=>item.id!==id)") || !account.includes("setEnquiryStage(\"queued\")")) {
+  console.error("Citizen Account verification failed: a successfully queued local enquiry must be shown immediately without depending on a second IndexedDB read.");
+  process.exit(1);
+}
 if (!account.includes("Your enquiry is saved on this device. Reconnect to send it.") || !account.includes("retryCitizenOutbox()")) { console.error("Citizen Account verification failed: plain-language sync recovery and retry are not surfaced."); process.exit(1); }
 const bearerPattern = "/^Bearer\\s+(.+)$/i";
 if (!notificationRegister.includes(bearerPattern) || !notificationUpdate.includes(bearerPattern)) {
