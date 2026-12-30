@@ -90,7 +90,11 @@ export default function CitizenAccountPage() {
    if(cloudResult.status==="rejected"||pendingResult.status==="rejected")setError("Some saved account information could not be opened on this device. Reconnect and try again.");
    else setError("");
   };
+  let lastCitizenUid:string|null|undefined;
   const unsubscribe=onAuthStateChanged(auth,async current=>{
+   const nextCitizenUid=current&&!current.isAnonymous?current.uid:null;
+   if(lastCitizenUid!==undefined&&lastCitizenUid!==nextCitizenUid){setSelectedServiceId(null);setEnquiryStage("editing");setSubmittedReference("");}
+   lastCitizenUid=nextCitizenUid;
    if(!current||current.isAnonymous){setDraftStorageUid(null);setEnquiryDrafts(loadMinistryCitizenDrafts(null));setUser(null);setRequests([]);void loadPendingMinistryCitizenRequests().then(setPendingRequests).catch(()=>setPendingRequests([]));setAuthReady(true);return;}
    setDraftStorageUid(current.uid);setEnquiryDrafts(loadMinistryCitizenDrafts(current.uid,current.email));
    setRequests([]);setPendingRequests([]);setAuthReady(false);
