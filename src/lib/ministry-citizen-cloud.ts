@@ -318,7 +318,9 @@ export async function discardPendingMinistryCitizenRequest(id: string, expectedU
     return;
   }
   if (!uid || !currentUser || currentUser.isAnonymous || currentUser.uid !== uid) return;
-  await deleteOutboxRecord(uid, id);
+  const accountRecord=await getOutboxRecord(uid,id);
+  if(accountRecord)await deleteOutboxRecord(uid,id);
+  else await deleteOutboxRecord(LOCAL_OUTBOX_UID,id);
 }
 
 export function syncMinistryCitizenOutbox(expectedUid?: string): Promise<{ synced: number; remaining: number; error?: string }> {
