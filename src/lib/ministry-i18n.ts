@@ -780,6 +780,7 @@ const entries: Array<[string, string]> = [
   ["Your saved enquiries are still on this device. Please try again when your connection is ready.", "Dipotso tsa gago di sa ntse di le mo sedirisiweng seno. Tsweetswee leka gape fa kgokagano e siametse."],
   ["Checking your saved enquiries on this device.", "Go tlhatlhobiwa dipotso tsa gago tse di bolokilweng mo sedirisiweng seno."],
   ["Your saved enquiries remain on this device until you reconnect.", "Dipotso tsa gago tse di bolokilweng di tla nna mo sedirisiweng seno go fitlha o golagana gape."],
+  ["Offline · showing Ministry services and account records previously saved on this device. New enquiries will remain saved here until you reconnect.", "Ga go na inthanete · go bontshiwa ditirelo tsa Lefapha le direkoto tsa akhaonto tse di kileng tsa bolokwa mo sedirisiweng seno. Dipotso tse disha di tla nna di bolokilwe fa go fitlha o golagana gape."],
   ["Saved on this device", "E bolokilwe mo sedirisiweng seno"],
   ["Reference:", "Nomoro ya referense:"],
   ["Remove saved enquiry", "Tlosa potso e e bolokilweng"],
