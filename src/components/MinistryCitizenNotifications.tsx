@@ -82,6 +82,18 @@ export default function MinistryCitizenNotifications() {
         setEnabled(data.enabled);
         setPreferenceKnown(true);
         saveCachedPreference(active.uid, data.enabled);
+        if (data.enabled && typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
+          const current = auth.currentUser;
+          if (current?.uid === active.uid) {
+            const freshToken = await deviceToken();
+            const freshIdToken = await getIdToken(current, true);
+            await fetch("/api/notifications/citizen/register", {
+              method: "POST",
+              headers: { Authorization: "Bearer " + freshIdToken, "Content-Type": "application/json" },
+              body: JSON.stringify({ token: freshToken, enabled: true }),
+            });
+          }
+        }
       } catch {
         // Keep the last server-confirmed preference visible while offline.
       }
