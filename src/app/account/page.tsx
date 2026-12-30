@@ -29,6 +29,7 @@ export default function CitizenAccountPage() {
  const [language] = useMinistryLanguage();
  const [user,setUser]=useState<{name:string;email:string}|null>(null);
  const [authReady,setAuthReady]=useState(false);
+ const [isOnline,setIsOnline]=useState(true);
  const [requests,setRequests]=useState<Array<MinistryCloudRequest & {id:string}>>([]);
  const [pendingRequests,setPendingRequests]=useState<Array<{id:string;serviceName:string;createdAt:string;message:string}>>([]);
  const [busy,setBusy]=useState(false),[error,setError]=useState("");
@@ -102,15 +103,19 @@ export default function CitizenAccountPage() {
    }catch{setError("Your enquiries could not be loaded. Please try again.");}
    finally{setAuthReady(true);}
   });
+  setIsOnline(navigator.onLine);
   const onOnline=()=>{
+   setIsOnline(true);
    if(auth.currentUser&&!auth.currentUser.isAnonymous){
     void retryCitizenOutbox();
    }
   };
-  const onVisible=()=>{if(document.visibilityState==="visible"&&navigator.onLine&&auth.currentUser&&!auth.currentUser.isAnonymous)void retryCitizenOutbox();};
+  const onOffline=()=>setIsOnline(false);
+  const onVisible=()=>{setIsOnline(navigator.onLine);if(document.visibilityState==="visible"&&navigator.onLine&&auth.currentUser&&!auth.currentUser.isAnonymous)void retryCitizenOutbox();};
   window.addEventListener("online",onOnline);
+  window.addEventListener("offline",onOffline);
   document.addEventListener("visibilitychange",onVisible);
-  return()=>{unsubscribe();window.removeEventListener("online",onOnline);document.removeEventListener("visibilitychange",onVisible);};
+  return()=>{unsubscribe();window.removeEventListener("online",onOnline);window.removeEventListener("offline",onOffline);document.removeEventListener("visibilitychange",onVisible);};
  },[]);
  async function connect(){setBusy(true);setError("");try{await signInCitizenWithGoogle();}catch(e){setError("Sign-in could not be completed.");}finally{setBusy(false);}}
  async function retryCitizenOutbox(){
@@ -184,6 +189,7 @@ export default function CitizenAccountPage() {
   <header className="ca-masthead"><Link href="/" className="ca-brand" aria-label="Ministry of Labour and Home Affairs home"><small>REPUBLIC OF BOTSWANA</small><strong>Ministry of Labour and Home Affairs</strong></Link><MinistryLanguageToggle/><div className="ca-masthead-account"><span>CITIZEN ACCOUNT</span><i aria-hidden="true"><UserRound size={19}/></i></div></header>
   <header className="ca-hero"><div className="ca-hero-copy"><div className="ca-eyebrow">{section==="services"?"MINISTRY SERVICES / "+topic.toUpperCase():section==="overview"?"CITIZEN ACCOUNT / BOTSWANA":section==="activity"?"CITIZEN ACCOUNT / ACTIVITY":"CITIZEN ACCOUNT / PROFILE"}</div><h1>{section==="overview"?(user?"Dumela, "+user.name.split(" ")[0]+".":"Your Ministry account."):section==="services"?(selectedService?selectedService.name+".":topic+"."):section==="activity"?"Your activity.":"Your profile."}</h1><p>{section==="overview"?"A personal place to continue your Ministry enquiries, keep useful services close and find your next step.":section==="services"?(selectedService?"Read the service guidance and prepare an enquiry when you are ready.":MINISTRY_CATEGORY_DESCRIPTIONS[topic]):section==="activity"?"See the enquiries connected to your account and drafts saved on this device.":"Your signed-in account details and the information used to contact you."}</p></div></header>
   <nav className="ca-nav" aria-label="Citizen account sections">{navItems.map(item=><button key={item.id} type="button" className={section===item.id?"is-active":""} aria-current={section===item.id?"page":undefined} onClick={()=>{setSection(item.id);setSelectedServiceId(null);}}>{item.label}</button>)}</nav>
+  {!isOnline&&<p className="ca-muted" role="status">Offline · showing Ministry services and account records previously saved on this device. New enquiries will remain saved here until you reconnect.</p>}
   {error&&<p className="ca-alert" role="alert">{error}</p>}
 
   {section==="overview"&&<>
