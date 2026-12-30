@@ -93,7 +93,7 @@ export default function CitizenAccountPage() {
   let lastCitizenUid:string|null|undefined;
   const unsubscribe=onAuthStateChanged(auth,async current=>{
    const nextCitizenUid=current&&!current.isAnonymous?current.uid:null;
-   if(lastCitizenUid!==undefined&&lastCitizenUid!==nextCitizenUid){setSelectedServiceId(null);setEnquiryStage("editing");setSubmittedReference("");}
+   if(lastCitizenUid!==undefined&&lastCitizenUid!==nextCitizenUid&&(lastCitizenUid!==null||nextCitizenUid===null)){setSelectedServiceId(null);setEnquiryStage("editing");setSubmittedReference("");}
    lastCitizenUid=nextCitizenUid;
    if(!current||current.isAnonymous){setDraftStorageUid(null);setEnquiryDrafts(loadMinistryCitizenDrafts(null));setUser(null);setRequests([]);void loadPendingMinistryCitizenRequests().then(setPendingRequests).catch(()=>setPendingRequests([]));setAuthReady(true);return;}
    setDraftStorageUid(current.uid);setEnquiryDrafts(loadMinistryCitizenDrafts(current.uid,current.email));
