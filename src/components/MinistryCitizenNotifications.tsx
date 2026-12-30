@@ -91,6 +91,7 @@ export default function MinistryCitizenNotifications() {
       const active = current && !current.isAnonymous ? current : null;
       setUid(active?.uid || null);
       setMessage("");
+      setNotices([]);
       if (!active) {
         setEnabled(false);
         setPreferenceKnown(false);
@@ -123,7 +124,13 @@ export default function MinistryCitizenNotifications() {
     const syncConnection = () => {
       setIsOnline(navigator.onLine);
       const active = auth.currentUser;
-      if (navigator.onLine && active && !active.isAnonymous) void refreshPreference(active);
+      if (navigator.onLine && active && !active.isAnonymous) {
+        void refreshPreference(active);
+        const noticeQuery = query(collection(db, "citizenNotifications", active.uid, "items"), orderBy("createdAt", "desc"), limit(20));
+        void getDocs(noticeQuery).catch(() => getDocsFromCache(noticeQuery)).then(snapshot => {
+          if (auth.currentUser?.uid === active.uid) setNotices(snapshot.docs.map(item => ({ id: item.id, ...item.data() } as CitizenNotice)));
+        }).catch(() => {});
+      }
     };
     const syncPermission = () => setPermission(
       typeof window !== "undefined" && "Notification" in window ? Notification.permission : "unsupported",
