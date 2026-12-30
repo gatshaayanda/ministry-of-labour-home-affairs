@@ -26,10 +26,13 @@ check(briefcase.includes("ministry-briefcase-snapshot-v1:") && briefcase.include
 check(briefcase.includes("pendingSync:true") && briefcase.includes("syncStaffOutbox") && briefcase.includes("getDoc(doc(db,\"admins\",staff.uid))") && briefcase.includes("role.metadata.fromCache"), "offline staff edits must remain visibly pending and require a server-confirmed staff-role check before synchronisation");
 check(briefcase.includes("recordStaffAudit(operation,staff.uid)") && briefcase.includes('action:"citizen-enquiry-updated"'), "staff enquiry updates must create a UID-attributed Ministry audit record before clearing the pending outbox");
 check(adminGate.includes("ministry-verified-staff-v1") && adminGate.includes("saved?.uid===next.uid") && adminGate.includes("!snap.metadata.fromCache"), "offline Briefcase access must use a same-device previously verified staff identity and refresh role verification online");
+check(adminGate.includes('getDocFromServer(doc(db,"admins",result.user.uid))') && adminGate.includes("!snap.metadata.fromCache&&snap.exists()"), "staff Google sign-in must verify the role from the server instead of rejecting an initial empty Firestore cache snapshot");
+check(adminGate.includes("readPreparedDemoUid()") && adminGate.includes("setDemoOffline(true)") && adminGate.includes("signInDemo()") && briefcase.includes("readStaffSnapshot(uid)"), "the prepared demo login must open the same-device cached Briefcase while offline");
+check(sw.includes('else if (path === "/admin")') && sw.includes("isSafeAdminShell(request, response)") && sw.includes('if (path === "/admin") return await cache.match(request) || await cache.match("/admin") || Response.error();'), "the safe Ministry staff login shell must be cached and restored at /admin when offline");
 
 const shellCache = sw.match(/const CACHE_VERSION = "([^"]+)"/)?.[1];
 const mediaCache = sw.match(/const MEDIA_CACHE = "([^"]+)"/)?.[1];
-check(shellCache === "ministry-os-shell-v9", "Ministry must use its own current versioned app-shell cache, separate from Iteration 13");
+check(shellCache === "ministry-os-shell-v10", "Ministry must use its own current versioned app-shell cache, separate from Iteration 13");
 check(mediaCache === "ministry-os-media-v4", "Ministry must use its own versioned media cache");
 check(page.includes('shell.match("/offline")') && page.includes('shell.match("/")'), "the connectivity indicator must verify the cached Ministry home page and offline fallback");
 check(sw.includes('const required = path === "/" || path === "/account" || path === "/offline" || path === "/offline/account" || path === "/admin"') && sw.includes("isSafeAccountShell(request, response)") && sw.includes("if (required) throw error;"), "the full Citizen Account shell, Ministry home and offline recovery routes must be stored before the service worker can install");
