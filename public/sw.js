@@ -51,7 +51,7 @@ self.addEventListener("notificationclick", (event) => {
   }));
 });
 
-const CACHE_VERSION = "ministry-os-shell-v9";
+const CACHE_VERSION = "ministry-os-shell-v10";
 const MEDIA_CACHE = "ministry-os-media-v4";
 const SHELL_CACHE = CACHE_VERSION;
 const STATIC_LIMIT = 100;
@@ -89,6 +89,9 @@ async function precacheShell() {
       if (required && !isHtml) throw new Error("Required app-shell route was not HTML: " + path);
       if (path === "/account") {
         if (!isSafeAccountShell(request, response)) throw new Error("The Citizen Account shell is not safe to cache.");
+        await shell.put(request, response.clone());
+      } else if (path === "/admin") {
+        if (!isSafeAdminShell(request, response)) throw new Error("The Ministry Briefcase access shell is not safe to cache.");
         await shell.put(request, response.clone());
       } else if (required) {
         await shell.put(request, response.clone());
@@ -215,6 +218,8 @@ function isSafeAdminShell(request, response) {
   // /admin is a client-rendered access gate and empty Briefcase shell only; private
   // Ministry records are loaded after auth and are never embedded in this HTML.
   const url = new URL(request.url);
+  const cacheControl = response.headers.get("cache-control") || "";
+  const vary = (response.headers.get("vary") || "").split(",").map(value => value.trim().toLowerCase());
   let responseOrigin = self.location.origin;
   try { if (response.url) responseOrigin = new URL(response.url).origin; } catch { return false; }
   return request.method === "GET"
@@ -223,10 +228,11 @@ function isSafeAdminShell(request, response) {
     && response.type === "basic"
     && responseOrigin === self.location.origin
     && (response.headers.get("content-type") || "").includes("text/html")
+    && !/private|no-store/i.test(cacheControl)
+    && !vary.some(value => value === "*" || value === "cookie" || value === "authorization")
     && !response.headers.has("set-cookie")
     && ![...url.searchParams.keys()].some(key => /^(?:token|access_token|code|email|auth|authorization|invite|key|signature|sig)$/i.test(key));
 }
-
 function isSafePublicHtml(request, response) {
   const cacheControl = response.headers.get("cache-control") || "";
   const vary = (response.headers.get("vary") || "").split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
@@ -275,6 +281,7 @@ async function networkFirstNavigation(request, event) {
       const cache = await caches.open(SHELL_CACHE);
       const path = new URL(request.url).pathname;
       if (path === "/account") return await cache.match("/account") || await cache.match("/offline/account") || Response.error();
+      if (path === "/admin") return await cache.match(request) || await cache.match("/admin") || Response.error();
       return await cache.match(request) || await cache.match("/") || await cache.match("/offline") || Response.error();
     } catch {
       return Response.error();
