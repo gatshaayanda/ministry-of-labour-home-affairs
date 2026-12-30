@@ -374,8 +374,13 @@ export async function loadMyMinistryRequests(expectedUid?: string): Promise<Arra
   let snapshot;
   try { snapshot = await getDocs(citizenQuery); }
   catch (error) {
-    if (typeof navigator !== "undefined" && !navigator.onLine) snapshot = await getDocsFromCache(citizenQuery);
-    else throw error;
+    try {
+      const cached = await getDocsFromCache(citizenQuery);
+      if (!cached.empty || (typeof navigator !== "undefined" && !navigator.onLine)) snapshot = cached;
+      else throw error;
+    } catch {
+      throw error;
+    }
   }
   return snapshot.docs.map(item => ({ ...(item.data() as MinistryCloudRequest), id: item.id }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
