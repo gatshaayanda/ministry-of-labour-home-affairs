@@ -141,7 +141,20 @@ export default function CitizenAccountPage() {
     setError("Saved on this device · Not submitted. Sign in with the same email address after reconnecting to send it.");
     return;
    }
-   if(!currentUser||currentUser.isAnonymous)currentUser=await signInCitizenWithGoogle();
+   if(!currentUser||currentUser.isAnonymous){
+    try{currentUser=await signInCitizenWithGoogle();}
+    catch(signInError){
+     const code=typeof signInError==="object"&&signInError!==null&&"code"in signInError?String((signInError as {code?:unknown}).code):"";
+     if(code.includes("network-request-failed")&&currentDraft.email.trim()){
+      const offlineRequest={id,serviceId:selectedService.id,serviceName:selectedService.name,fullName:currentDraft.fullName,email:currentDraft.email,phone:currentDraft.phone,message:currentDraft.message,preferredLanguage:currentDraft.preferredLanguage,createdAt};
+      await queueMinistryCitizenRequest(offlineRequest);
+      setSubmittedReference(id);setPendingRequests(await loadPendingMinistryCitizenRequests());
+      setEnquiryDrafts(current=>{const next={...current};delete next[selectedService.id];return next;});
+      setEnquiryStage("queued");setError("Connection unavailable · Saved on this device, not submitted. Sign in with the same email address after reconnecting.");return;
+     }
+     throw signInError;
+    }
+   }
    if(!currentUser.email)throw new Error("Your Google account did not provide an email address. Choose an account with an email address and try again.");
    const cloudRequest={id,serviceId:selectedService.id,serviceName:selectedService.name,fullName:currentUser.displayName?.trim()||currentDraft.fullName,email:currentUser.email,phone:currentDraft.phone,message:currentDraft.message,preferredLanguage:currentDraft.preferredLanguage,createdAt};
    // Persist locally first; Firebase synchronisation must never block the citizen journey.
