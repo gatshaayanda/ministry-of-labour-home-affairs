@@ -87,11 +87,11 @@ async function precacheShell() {
 
       const isHtml = (response.headers.get("content-type") || "").includes("text/html");
       if (required && !isHtml) throw new Error("Required app-shell route was not HTML: " + path);
-      if (required) await shell.put(request, response.clone());
-      else if (path === "/account") {
-        if (isSafeAccountShell(request, response)) {
-          try { await shell.put(request, response.clone()); } catch {}
-        }
+      if (path === "/account") {
+        if (!isSafeAccountShell(request, response)) throw new Error("The Citizen Account shell is not safe to cache.");
+        await shell.put(request, response.clone());
+      } else if (required) {
+        await shell.put(request, response.clone());
       } else {
         try { await shell.put(request, response.clone()); } catch {}
       }
