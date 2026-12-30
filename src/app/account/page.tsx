@@ -13,14 +13,14 @@ import MinistryTranslationBoundary from "@/components/MinistryTranslationBoundar
 import { useMinistryLanguage } from "@/lib/useMinistryLanguage";
 import MinistryServiceGuide from "@/components/MinistryServiceGuide";
 import MinistryCitizenNotifications from "@/components/MinistryCitizenNotifications";
+import { loadMinistryCitizenDrafts, saveMinistryCitizenDrafts, type MinistryCitizenEnquiryDraft } from "@/lib/ministry-citizen-local";
 
 const topics: MinistryCategory[] = [...MINISTRY_CATEGORIES];
 function isMinistryCategory(value:string):value is MinistryCategory{return (MINISTRY_CATEGORIES as readonly string[]).includes(value);}
 const primary: React.CSSProperties = { background:"#2458e8", color:"#fff", border:"1px solid #2458e8", borderRadius:10, padding:"12px 16px", fontWeight:750, cursor:"pointer" };
 const secondary: React.CSSProperties = { background:"#fff", color:"#202b3c", border:"1px solid #cbd5e1", borderRadius:10, padding:"10px 13px", fontWeight:650, cursor:"pointer" };
-type CitizenEnquiryDraft = { fullName:string; email:string; phone:string; message:string; preferredLanguage:"en"|"tn" };
+type CitizenEnquiryDraft = MinistryCitizenEnquiryDraft;
 type AccountSection = "overview"|"services"|"activity"|"profile";
-const CITIZEN_DRAFTS_KEY = "ministry:citizen-enquiry-drafts:v1";
 const CITIZEN_SAVED_SERVICES_KEY = "ministry:citizen-saved-services:v1";
 const emptyDraft:CitizenEnquiryDraft = {fullName:"",email:"",phone:"",message:"",preferredLanguage:"en"};
 const serviceCardDescription=(description:string)=>description.replace(/\s*This is guidance and enquiry support only; it is not an official government fee or confirmation of an application outcome\.?/gi,"").trim();
@@ -36,7 +36,8 @@ export default function CitizenAccountPage() {
  const [topic,setTopic]=useState<MinistryCategory>(topics[0]);
  const [serviceQuery,setServiceQuery]=useState("");
  const [selectedServiceId,setSelectedServiceId]=useState<string|null>(null);
- const [enquiryDrafts,setEnquiryDrafts]=useState<Record<string,CitizenEnquiryDraft>>(()=>{try{const raw=typeof window!=="undefined"?window.localStorage.getItem(CITIZEN_DRAFTS_KEY):null;return raw?JSON.parse(raw) as Record<string,CitizenEnquiryDraft>:{};}catch{return {};}});
+ const [enquiryDrafts,setEnquiryDrafts]=useState<Record<string,CitizenEnquiryDraft>>({});
+ const [draftStorageUid,setDraftStorageUid]=useState<string|null|undefined>(undefined);
  const [savedServiceIds,setSavedServiceIds]=useState<string[]>(()=>{try{const raw=typeof window!=="undefined"?window.localStorage.getItem(CITIZEN_SAVED_SERVICES_KEY):null;const value=raw?JSON.parse(raw):[];return Array.isArray(value)?value.filter((id):id is string=>typeof id==="string"):[];}catch{return [];}});
  const [enquiryStage,setEnquiryStage]=useState<"editing"|"review"|"ready"|"queued"|"submitted">("editing");
  const [submittedReference,setSubmittedReference]=useState("");
@@ -63,7 +64,7 @@ export default function CitizenAccountPage() {
   setPendingRequests(await loadPendingMinistryCitizenRequests());
   if(submittedReference===id){setSubmittedReference("");setEnquiryStage("editing");}
  }
- useEffect(()=>{try{window.localStorage.setItem(CITIZEN_DRAFTS_KEY,JSON.stringify(enquiryDrafts));}catch{}},[enquiryDrafts]);
+ useEffect(()=>{if(draftStorageUid!==undefined)saveMinistryCitizenDrafts(draftStorageUid,enquiryDrafts);},[draftStorageUid,enquiryDrafts]);
  useEffect(()=>{try{window.localStorage.setItem(CITIZEN_SAVED_SERVICES_KEY,JSON.stringify(savedServiceIds));}catch{}},[savedServiceIds]);
  const topicServices=ministryServices;
  const visibleServices=topicServices.filter(service=>(service.name+" "+service.description).toLowerCase().includes(serviceQuery.trim().toLowerCase()));
@@ -88,7 +89,8 @@ export default function CitizenAccountPage() {
    }catch{if(auth.currentUser?.uid===uid)setError("Your enquiries could not be refreshed. Please try again.");}
   };
   const unsubscribe=onAuthStateChanged(auth,async current=>{
-   if(!current||current.isAnonymous){setUser(null);setRequests([]);void loadPendingMinistryCitizenRequests().then(setPendingRequests).catch(()=>setPendingRequests([]));setAuthReady(true);return;}
+   if(!current||current.isAnonymous){setDraftStorageUid(null);setEnquiryDrafts(loadMinistryCitizenDrafts(null));setUser(null);setRequests([]);void loadPendingMinistryCitizenRequests().then(setPendingRequests).catch(()=>setPendingRequests([]));setAuthReady(true);return;}
+   setDraftStorageUid(current.uid);setEnquiryDrafts(loadMinistryCitizenDrafts(current.uid,current.email));
    setRequests([]);setPendingRequests([]);setAuthReady(false);
    setUser({name:current.displayName||"Citizen",email:current.email||""});
    try{
