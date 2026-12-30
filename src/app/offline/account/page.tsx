@@ -70,7 +70,7 @@ export default function OfflineCitizenAccountPage() {
     const unsubscribe = onAuthStateChanged(auth, current => {
       if (!current || current.isAnonymous) {
         setUid(null);
-        setPending([]);
+        void loadPendingMinistryCitizenRequests().then(rows=>{setPending(rows);setStatus(rows.length?"Your enquiries are saved on this device and have not been submitted.":"No enquiries are waiting to be sent from this device.")}).catch(()=>setPending([]));
         setHistory([]);
         setNotifications([]);
         setStatus(navigator.onLine
