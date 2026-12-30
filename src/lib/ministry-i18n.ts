@@ -781,6 +781,10 @@ const entries: Array<[string, string]> = [
   ["Checking your saved enquiries on this device.", "Go tlhatlhobiwa dipotso tsa gago tse di bolokilweng mo sedirisiweng seno."],
   ["Your saved enquiries remain on this device until you reconnect.", "Dipotso tsa gago tse di bolokilweng di tla nna mo sedirisiweng seno go fitlha o golagana gape."],
   ["Offline · showing Ministry services and account records previously saved on this device. New enquiries will remain saved here until you reconnect.", "Ga go na inthanete · go bontshiwa ditirelo tsa Lefapha le direkoto tsa akhaonto tse di kileng tsa bolokwa mo sedirisiweng seno. Dipotso tse disha di tla nna di bolokilwe fa go fitlha o golagana gape."],
+  ["No submitted enquiry history is available offline on this device.", "Ga go na hisitori ya dipotso tse di rometsweng e e teng mo sedirisiweng seno fa go se na inthanete."],
+  ["Reconnect to refresh your submitted Ministry records.", "Golagana gape go ntšhafatsa direkoto tsa gago tse di rometsweng kwa Lefapheng."],
+  ["Offline · showing your last saved notification preference and updates previously loaded on this device. Reconnect to check for new updates or change settings.", "Ga go na inthanete · go bontshiwa kgetho ya dikitsiso e e bolokilweng la bofelo le dikitsiso tse di kileng tsa laisiwa mo sedirisiweng seno. Golagana gape go bona dikitsiso tse disha kgotsa go fetola di-setting."],
+  ["No previously saved Ministry notifications are available on this device. Reconnect to check for updates.", "Ga go na dikitsiso tsa Lefapha tse di kileng tsa bolokwa mo sedirisiweng seno. Golagana gape go batla dikitsiso tse disha."]
   ["Saved on this device", "E bolokilwe mo sedirisiweng seno"],
   ["Reference:", "Nomoro ya referense:"],
   ["Remove saved enquiry", "Tlosa potso e e bolokilweng"],
