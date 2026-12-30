@@ -51,7 +51,7 @@ self.addEventListener("notificationclick", (event) => {
   }));
 });
 
-const CACHE_VERSION = "ministry-os-shell-v7";
+const CACHE_VERSION = "ministry-os-shell-v8";
 const MEDIA_CACHE = "ministry-os-media-v4";
 const SHELL_CACHE = CACHE_VERSION;
 const STATIC_LIMIT = 100;
@@ -76,7 +76,7 @@ async function precacheShell() {
   const discovered = new Set();
 
   for (const path of APP_SHELL) {
-    const required = path === "/" || path === "/offline" || path === "/offline/account" || path === "/admin";
+    const required = path === "/" || path === "/account" || path === "/offline" || path === "/offline/account" || path === "/admin";
     try {
       const request = new Request(path, { cache: "reload" });
       const response = await fetch(request);
