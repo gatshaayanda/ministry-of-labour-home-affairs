@@ -146,7 +146,7 @@ export default function CitizenAccountPage() {
     const offlineRequest={id,serviceId:selectedService.id,serviceName:selectedService.name,fullName:currentDraft.fullName,email:currentDraft.email,phone:currentDraft.phone,message:currentDraft.message,preferredLanguage:currentDraft.preferredLanguage,createdAt};
     await queueMinistryCitizenRequest(offlineRequest);
     setSubmittedReference(id);
-    setPendingRequests(await loadPendingMinistryCitizenRequests());
+    setPendingRequests(current=>[...current.filter(item=>item.id!==id),{id,serviceName:selectedService.name,createdAt,message:currentDraft.message}]);
     setEnquiryDrafts(current=>{const next={...current};delete next[selectedService.id];return next;});
     setEnquiryStage("queued");
     setError("Saved on this device · Not submitted. Sign in with the same email address after reconnecting to send it.");
@@ -159,7 +159,7 @@ export default function CitizenAccountPage() {
      if(code.includes("network-request-failed")&&currentDraft.email.trim()){
       const offlineRequest={id,serviceId:selectedService.id,serviceName:selectedService.name,fullName:currentDraft.fullName,email:currentDraft.email,phone:currentDraft.phone,message:currentDraft.message,preferredLanguage:currentDraft.preferredLanguage,createdAt};
       await queueMinistryCitizenRequest(offlineRequest);
-      setSubmittedReference(id);setPendingRequests(await loadPendingMinistryCitizenRequests());
+      setSubmittedReference(id);setPendingRequests(current=>[...current.filter(item=>item.id!==id),{id,serviceName:selectedService.name,createdAt,message:currentDraft.message}]);
       setEnquiryDrafts(current=>{const next={...current};delete next[selectedService.id];return next;});
       setEnquiryStage("queued");setError("Connection unavailable · Saved on this device, not submitted. Sign in with the same email address after reconnecting.");return;
      }
@@ -172,7 +172,7 @@ export default function CitizenAccountPage() {
    await queueMinistryCitizenRequest(cloudRequest,currentUser.uid);
    if(auth.currentUser?.uid!==currentUser.uid)return;
    setSubmittedReference(id);
-   setPendingRequests(await loadPendingMinistryCitizenRequests(currentUser.uid));
+   setPendingRequests(current=>[...current.filter(item=>item.id!==id),{id,serviceName:selectedService.name,createdAt,message:currentDraft.message}]);
    setEnquiryDrafts(current=>{const next={...current};delete next[selectedService.id];return next;});
    setUser({name:currentUser.displayName||currentDraft.fullName,email:currentUser.email});
    setEnquiryStage("queued");
