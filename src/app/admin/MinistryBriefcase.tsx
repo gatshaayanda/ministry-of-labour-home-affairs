@@ -8,7 +8,7 @@ import {db} from "@/lib/firebase/client";
 import MINISTRY_PRESET from "@/lib/ministry-preset";
 import type { MinistryFeeRecord, MinistryFeeKind } from "@/lib/ministry-fees";
 import { summarizeMinistryFees } from "@/lib/ministry-fees";
-import {useMinistryDemo} from "@/app/admin/admin-gate";
+import {useMinistryDemo,useMinistryDemoOffline,useMinistryDemoUid} from "@/app/admin/admin-gate";
 type Section="overview"|"operations"|"services"|"connections"|"settings";
 type Service=Omit<(typeof MINISTRY_PRESET.data.services)[number],"feeSchedule"> & {id:string;name:string;industry:string;description:string;active:boolean;status?:string;feeType?:"none"|"fixed"|"varies";feeAmount?:number|string;feeDescription?:string;feeSource?:string;feeSchedule?:MinistryFeeRecord[]};
 type Enquiry={id:string;citizenId:string;serviceName:string;serviceId:string;fullName:string;email?:string;phone?:string;message:string;status:string;createdAt:string;staffResponse?:string;originalStatus?:string;withdrawalRequested?:boolean;withdrawalMessage?:string;pendingSync?:boolean};
@@ -27,10 +27,46 @@ function writeStaffQueue(uid:string,items:PendingEnquiryUpdate[]){localStorage.s
 function awaitStaffWrite<T>(promise:Promise<T>,timeoutMs=12000):Promise<T>{return new Promise((resolve,reject)=>{const timer=window.setTimeout(()=>reject(new Error("Ministry connection timed out; keep this update in the local outbox.")),timeoutMs);promise.then(value=>{window.clearTimeout(timer);resolve(value)},error=>{window.clearTimeout(timer);reject(error)})})}
 
 export default function MinistryBriefcase(){
- const demoAccess=useMinistryDemo();
+ const demoAccess=useMinistryDemo();const demoOffline=useMinistryDemoOffline();const demoUid=useMinistryDemoUid();
  const[section,setSection]=useState<Section>("overview"),[services,setServices]=useState<Service[]>([]),[enquiries,setEnquiries]=useState<Enquiry[]>([]),[responses,setResponses]=useState<Record<string,string>>({});
  const[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState(""),[saving,setSaving]=useState(false),[editingId,setEditingId]=useState<string|null>(null),[form,setForm]=useState(emptyService),[search,setSearch]=useState(""),[online,setOnline]=useState(true),[snapshotTime,setSnapshotTime]=useState(""),[pendingCount,setPendingCount]=useState(0);
- const refresh=useCallback(async()=>{setError("");const user=auth.currentUser;if(!user)throw new Error("Open the Briefcase using the admin demo access or an authorised Ministry staff account.");const uid=user.uid;setOnline(navigator.onLine);setPendingCount(readStaffQueue(uid).length);try{const[s,r]=await Promise.all([getDocs(collection(db,"ministryServices")),getDocs(collection(db,"serviceRequests"))]);const map=new Map<string,Service>();MINISTRY_PRESET.data.services.forEach(x=>map.set(x.id,{...x,status:"published"} as Service));s.docs.forEach(x=>{const record=x.data();const base=map.get(x.id);map.set(x.id,{...base,...record,id:x.id,feeSchedule:base?.feeSchedule?.length?base.feeSchedule:Array.isArray(record.feeSchedule)&&record.feeSchedule.length?record.feeSchedule:undefined} as Service)});const nextServices=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name));const nextEnquiries=r.docs.map(x=>({id:x.id,...x.data(),originalStatus:String(x.data().status||"submitted")} as Enquiry)).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));const snapshot:BriefcaseSnapshot={uid,capturedAt:new Date().toISOString(),services:nextServices,enquiries:nextEnquiries};writeStaffSnapshot(snapshot);setSnapshotTime(snapshot.capturedAt);setServices(nextServices);setEnquiries(nextEnquiries)}catch(cause){const cached=readStaffSnapshot(uid);if(!cached)throw new Error("No saved offline Briefcase is available on this device. Connect once while signed in as Ministry staff to prepare it.");setServices(cached.services);const queued=readStaffQueue(uid);setEnquiries(cached.enquiries.map(item=>{const pending=queued.find(p=>p.requestId===item.id);return pending?{...item,status:pending.status,staffResponse:pending.staffResponse,pendingSync:true}:item}));setSnapshotTime(cached.capturedAt);setError("Offline workspace · Saved "+new Date(cached.capturedAt).toLocaleString()+". Changes remain on this device until synchronised.");setOnline(false);}},[]);
+ const refresh=useCallback(async()=>{
+  setError("");
+  const user=auth.currentUser;
+  const uid=user?.uid??(demoOffline?demoUid:null);
+  if(!uid)throw new Error("Open the Briefcase using the admin demo access or an authorised Ministry staff account.");
+  setOnline(navigator.onLine&&!demoOffline);
+  setPendingCount(readStaffQueue(uid).length);
+  if(demoOffline||!navigator.onLine){
+   const cached=readStaffSnapshot(uid);
+   if(!cached)throw new Error("No saved offline Briefcase is available on this device. Connect once, enter demo access and allow the workspace to load before going offline.");
+   setServices(cached.services);
+   const queued=readStaffQueue(uid);
+   setEnquiries(cached.enquiries.map(item=>{const pending=queued.find(p=>p.requestId===item.id);return pending?{...item,status:pending.status,staffResponse:pending.staffResponse,pendingSync:true}:item}));
+   setSnapshotTime(cached.capturedAt);
+   setError("Offline workspace · Saved "+new Date(cached.capturedAt).toLocaleString()+". Changes remain on this device until synchronised.");
+   setOnline(false);return;
+  }
+  try{
+   const[s,r]=await Promise.all([getDocs(collection(db,"ministryServices")),getDocs(collection(db,"serviceRequests"))]);
+   const map=new Map<string,Service>();
+   MINISTRY_PRESET.data.services.forEach(x=>map.set(x.id,{...x,status:"published"} as Service));
+   s.docs.forEach(x=>{const record=x.data();const base=map.get(x.id);map.set(x.id,{...base,...record,id:x.id,feeSchedule:base?.feeSchedule?.length?base.feeSchedule:Array.isArray(record.feeSchedule)&&record.feeSchedule.length?record.feeSchedule:undefined} as Service)});
+   const nextServices=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name));
+   const nextEnquiries=r.docs.map(x=>({id:x.id,...x.data(),originalStatus:String(x.data().status||"submitted")} as Enquiry)).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+   const snapshot:BriefcaseSnapshot={uid,capturedAt:new Date().toISOString(),services:nextServices,enquiries:nextEnquiries};
+   writeStaffSnapshot(snapshot);setSnapshotTime(snapshot.capturedAt);setServices(nextServices);setEnquiries(nextEnquiries);
+  }catch{
+   const cached=readStaffSnapshot(uid);
+   if(!cached)throw new Error("No saved offline Briefcase is available on this device. Connect once while signed in to prepare it.");
+   setServices(cached.services);
+   const queued=readStaffQueue(uid);
+   setEnquiries(cached.enquiries.map(item=>{const pending=queued.find(p=>p.requestId===item.id);return pending?{...item,status:pending.status,staffResponse:pending.staffResponse,pendingSync:true}:item}));
+   setSnapshotTime(cached.capturedAt);
+   setError("Offline workspace · Saved "+new Date(cached.capturedAt).toLocaleString()+". Changes remain on this device until synchronised.");
+   setOnline(false);
+  }
+ },[demoOffline,demoUid]);
  useEffect(()=>{const update=()=>{setOnline(navigator.onLine);if(navigator.onLine)void syncStaffOutbox().catch(()=>{})};window.addEventListener("online",update);window.addEventListener("offline",update);void refresh().then(()=>{if(navigator.onLine)void syncStaffOutbox()}).catch(error=>setError(error instanceof Error?error.message:"Ministry records could not be loaded. Check staff permissions and connection.")).finally(()=>setLoading(false));return()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update)};},[refresh]);
  const active=useMemo(()=>services.filter(x=>x.active!==false&&x.status!=="archived"),[services]),open=useMemo(()=>enquiries.filter(x=>!["closed","resolved"].includes(x.status)),[enquiries]),filtered=useMemo(()=>services.filter(x=>(x.name+" "+x.industry).toLowerCase().includes(search.toLowerCase())),[services,search]);
  function resetService(){setEditingId(null);setForm(emptyService);setNotice("")}
@@ -39,7 +75,30 @@ export default function MinistryBriefcase(){
  async function deleteEnquiry(item:Enquiry){if(!window.confirm(`Delete the test enquiry from ${item.fullName||"this citizen"}?`))return;setSaving(true);setNotice("");try{await deleteDoc(doc(db,"serviceRequests",item.id));setEnquiries(rows=>rows.filter(x=>x.id!==item.id));setNotice("Test enquiry deleted.")}catch{setNotice("Could not delete the enquiry. Check Firestore permissions.")}finally{setSaving(false)}}
  async function recordStaffAudit(operation:PendingEnquiryUpdate,uid:string){const ref=doc(db,"auditLogs",operation.id);const existing=await awaitStaffWrite(getDoc(ref));if(existing.exists())return;await awaitStaffWrite(setDoc(ref,{actorUid:uid,action:"citizen-enquiry-updated",targetId:operation.requestId,status:operation.status,responseChanged:operation.notifyCitizen,createdAt:operation.createdAt}))}
  async function notifyCitizen(requestId:string){const staff=auth.currentUser;if(!staff||staff.isAnonymous)return;try{const token=await getIdToken(staff,true);await fetch("/api/notifications/citizen/request-updated",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({requestId})})}catch{}}
- async function saveEnquiry(item:Enquiry){setSaving(true);setNotice("");const staff=auth.currentUser;if(!staff){setNotice("Open the Briefcase using the admin demo access or an authorised Ministry staff account.");setSaving(false);return}const response=(responses[item.id]??item.staffResponse??"").trim();const meaningfulChange=response!==(item.staffResponse??"").trim()||item.status!==(item.originalStatus??item.status);const operation:PendingEnquiryUpdate={id:"staff-"+staff.uid+"-"+item.id+"-"+Date.now().toString(36),requestId:item.id,status:item.status||"submitted",staffResponse:response,createdAt:new Date().toISOString(),notifyCitizen:meaningfulChange};try{if(!navigator.onLine){const queue=readStaffQueue(staff.uid).filter(x=>x.requestId!==item.id);queue.push(operation);writeStaffQueue(staff.uid,queue);setPendingCount(queue.length);setEnquiries(rows=>rows.map(x=>x.id===item.id?{...x,staffResponse:response,originalStatus:item.status,pendingSync:true}:x));setNotice("Saved on this device only. This update is pending Ministry synchronisation.");return}await awaitStaffWrite(updateDoc(doc(db,"serviceRequests",item.id),{status:operation.status,staffResponse:response,staffResponseUpdatedAt:serverTimestamp(),staffUpdatedAt:serverTimestamp(),updatedAt:operation.createdAt}));if(!staff.isAnonymous){await recordStaffAudit(operation,staff.uid);if(meaningfulChange)await notifyCitizen(item.id)}setEnquiries(rows=>rows.map(x=>x.id===item.id?{...x,staffResponse:response,originalStatus:item.status,pendingSync:false}:x));setNotice("Enquiry status and response saved to Ministry records.")}catch(error){const failureCode=typeof error==="object"&&error!==null&&"code"in error?String((error as {code?:unknown}).code):"";const shouldQueue=!navigator.onLine||(error instanceof Error&&error.message.includes("connection timed out"))||failureCode.includes("unavailable")||failureCode.includes("deadline-exceeded");if(shouldQueue){const queue=readStaffQueue(staff.uid).filter(x=>x.requestId!==item.id);queue.push(operation);writeStaffQueue(staff.uid,queue);setPendingCount(queue.length);setEnquiries(rows=>rows.map(x=>x.id===item.id?{...x,staffResponse:response,originalStatus:item.status,pendingSync:true}:x));setNotice("Ministry connection unavailable. Saved on this device only; synchronisation is pending.")}else setNotice("Could not save the enquiry. Check staff permissions and try again.")}finally{setSaving(false)}}
+ async function saveEnquiry(item:Enquiry){
+  setSaving(true);setNotice("");
+  const staff=auth.currentUser;const uid=staff?.uid??(demoOffline?demoUid:null);
+  if(!uid){setNotice("Open the Briefcase using the admin demo access or an authorised Ministry staff account.");setSaving(false);return}
+  const response=(responses[item.id]??item.staffResponse??"").trim();
+  const meaningfulChange=response!==(item.staffResponse??"").trim()||item.status!==(item.originalStatus??item.status);
+  const operation:PendingEnquiryUpdate={id:"staff-"+uid+"-"+item.id+"-"+Date.now().toString(36),requestId:item.id,status:item.status||"submitted",staffResponse:response,createdAt:new Date().toISOString(),notifyCitizen:meaningfulChange};
+  if(!navigator.onLine||demoOffline){
+   const queue=readStaffQueue(uid).filter(x=>x.requestId!==item.id);queue.push(operation);writeStaffQueue(uid,queue);setPendingCount(queue.length);
+   setEnquiries(rows=>rows.map(x=>x.id===item.id?{...x,staffResponse:response,originalStatus:item.status,pendingSync:true}:x));
+   setNotice("Saved on this device only. This update is pending Ministry synchronisation.");setSaving(false);return;
+  }
+  try{
+   await awaitStaffWrite(updateDoc(doc(db,"serviceRequests",item.id),{status:operation.status,staffResponse:response,staffResponseUpdatedAt:serverTimestamp(),staffUpdatedAt:serverTimestamp(),updatedAt:operation.createdAt}));
+   if(staff&&!staff.isAnonymous){await recordStaffAudit(operation,staff.uid);if(meaningfulChange)await notifyCitizen(item.id)}
+   setEnquiries(rows=>rows.map(x=>x.id===item.id?{...x,staffResponse:response,originalStatus:item.status,pendingSync:false}:x));
+   setNotice("Enquiry status and response saved to Ministry records.");
+  }catch(error){
+   const failureCode=typeof error==="object"&&error!==null&&"code"in error?String((error as {code?:unknown}).code):"";
+   const shouldQueue=!navigator.onLine||(error instanceof Error&&error.message.includes("connection timed out"))||failureCode.includes("unavailable")||failureCode.includes("deadline-exceeded");
+   if(shouldQueue){const queue=readStaffQueue(uid).filter(x=>x.requestId!==item.id);queue.push(operation);writeStaffQueue(uid,queue);setPendingCount(queue.length);setEnquiries(rows=>rows.map(x=>x.id===item.id?{...x,staffResponse:response,originalStatus:item.status,pendingSync:true}:x));setNotice("Ministry connection unavailable. Saved on this device only; synchronisation is pending.")}
+   else setNotice("Could not save the enquiry. Check staff permissions and try again.");
+  }finally{setSaving(false)}
+ }
  async function syncStaffOutbox(){const staff=auth.currentUser;if(!staff||staff.isAnonymous||!navigator.onLine)return;const queued=readStaffQueue(staff.uid);if(!queued.length){setPendingCount(0);return}try{const role=await awaitStaffWrite(getDoc(doc(db,"admins",staff.uid)));if(role.metadata.fromCache||!role.exists()||!["owner","admin","staff"].includes(String(role.data().role||"").toLowerCase())){setNotice("Pending updates were kept on this device. This account no longer has Ministry staff permission.");return}let remaining=[...queued];for(const operation of queued){try{await awaitStaffWrite(updateDoc(doc(db,"serviceRequests",operation.requestId),{status:operation.status,staffResponse:operation.staffResponse,staffResponseUpdatedAt:serverTimestamp(),staffUpdatedAt:serverTimestamp(),updatedAt:operation.createdAt}));await recordStaffAudit(operation,staff.uid);remaining=remaining.filter(x=>x.id!==operation.id);writeStaffQueue(staff.uid,remaining);setPendingCount(remaining.length);if(operation.notifyCitizen)await notifyCitizen(operation.requestId)}catch{break}}if(remaining.length!==queued.length){await refresh();setNotice(remaining.length?"Some updates synchronised. Remaining updates are still pending.":"All pending staff updates synchronised to Ministry records.")}}catch{setNotice("Could not synchronise staff updates. They remain saved on this device.")}}
 
  return <main className="ministry-briefcase"><header className="mb-header"><Link href="/" className="mb-back">← Public Ministry site</Link><div className="mb-brand"><span className="mb-mark">MI</span><div><span>MINISTRY OF LABOUR AND HOME AFFAIRS</span><strong>Ministry Briefcase</strong></div></div><p>Staff workspace · Botswana</p></header>
