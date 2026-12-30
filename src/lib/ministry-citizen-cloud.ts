@@ -130,6 +130,25 @@ function isMinistryRequestInput(value: unknown): value is MinistryRequestInput {
     typeof item.createdAt === "string";
 }
 
+async function migrateUnassignedOutbox(uid:string,email:string|null){
+  if(!email)return;
+  const records=await getOutboxRecords(LOCAL_OUTBOX_UID);
+  for(const record of records){
+    if(record.request.email.trim().toLowerCase()!==email.trim().toLowerCase())continue;
+    const existing=await getOutboxRecord(uid,record.request.id);
+    if(existing){
+      if(JSON.stringify(existing.request)===JSON.stringify(record.request))await deleteOutboxRecord(LOCAL_OUTBOX_UID,record.request.id);
+      continue;
+    }
+    await addOutboxRecord({...record,key:outboxRecordKey(uid,record.request.id),uid});
+    await deleteOutboxRecord(LOCAL_OUTBOX_UID,record.request.id);
+  }
+}
+
+export async function discardUnassignedMinistryCitizenRequest(id:string):Promise<void>{
+  await deleteOutboxRecord(LOCAL_OUTBOX_UID,id);
+}
+
 async function migrateLegacyOutbox(uid: string, email: string | null) {
   if (!email || typeof window === "undefined") return;
   try {
@@ -283,7 +302,10 @@ export async function queueMinistryCitizenRequest(input: MinistryRequestInput, e
 export async function loadPendingMinistryCitizenRequests(expectedUid?: string): Promise<MinistryRequestInput[]> {
   const currentUser = auth.currentUser;
   const uid = expectedUid ?? (currentUser && !currentUser.isAnonymous ? currentUser.uid : undefined);
-  if (!uid || uid === LOCAL_OUTBOX_UID || !currentUser || currentUser.isAnonymous || currentUser.uid !== uid) return [];
+  if (!uid || uid === LOCAL_OUTBOX_UID || !currentUser || currentUser.isAnonymous || currentUser.uid !== uid) {
+    return (await getOutboxRecords(LOCAL_OUTBOX_UID)).map(record=>record.request);
+  }
+  await migrateUnassignedOutbox(uid,currentUser.email);
   await migrateLegacyOutbox(uid, currentUser.email);
   return (await getOutboxRecords(uid)).map(record => record.request);
 }
@@ -308,6 +330,7 @@ export function syncMinistryCitizenOutbox(expectedUid?: string): Promise<{ synce
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       return { synced: 0, remaining: (await getOutboxRecords(uid)).length, error: "offline" };
     }
+    await migrateUnassignedOutbox(uid,currentUser.email);
     await migrateLegacyOutbox(uid, currentUser.email);
     const queue = await getOutboxRecords(uid);
     let synced = 0;
