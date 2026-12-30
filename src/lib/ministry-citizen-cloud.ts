@@ -356,7 +356,7 @@ export function syncMinistryCitizenOutbox(expectedUid?: string): Promise<{ synce
         break;
       }
     }
-    return { synced, remaining: (await getOutboxRecords(uid)).length, ...(syncError ? { error: syncError } : {}) };
+    const [accountRemaining,unassignedRemaining]=await Promise.all([getOutboxRecords(uid),getOutboxRecords(LOCAL_OUTBOX_UID)]);\n    return { synced, remaining: accountRemaining.length+unassignedRemaining.length, ...(syncError ? { error: syncError } : {}) };
   })();
   const tracked = sync.finally(() => {
     if (outboxSyncPromises.get(uid) === tracked) outboxSyncPromises.delete(uid);
