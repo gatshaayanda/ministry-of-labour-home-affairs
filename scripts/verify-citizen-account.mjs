@@ -5,6 +5,8 @@ const accountCss = readFileSync("src/app/citizen-account.css", "utf8");
 const homepage = readFileSync("src/app/page.tsx", "utf8");
 const cloud = readFileSync("src/lib/ministry-citizen-cloud.ts", "utf8");
 const catalogue = readFileSync("src/lib/ministry-service-catalogue.ts", "utf8");
+const notificationRegister = readFileSync("src/app/api/notifications/citizen/register/route.ts", "utf8");
+const notificationUpdate = readFileSync("src/app/api/notifications/citizen/request-updated/route.ts", "utf8");
 
 const requiredAccountMarkers = [
   'export default function CitizenAccountPage',
@@ -98,4 +100,14 @@ if (homepage.includes("Preparing your business identity")) {
   process.exit(1);
 }
 if (!account.includes("Your enquiry is saved on this device. Reconnect to send it.") || !account.includes("retryCitizenOutbox()")) { console.error("Citizen Account verification failed: plain-language sync recovery and retry are not surfaced."); process.exit(1); }
+const bearerPattern = String.raw`/^Bearer\\s+(.+)$/i`;
+if (!notificationRegister.includes(bearerPattern) || !notificationUpdate.includes(bearerPattern)) {
+  console.error("Citizen Account verification failed: both citizen notification endpoints must parse standard Bearer authorization headers.");
+  process.exit(1);
+}
+const bearerHeader = /^Bearer\\s+(.+)$/i;
+if (!bearerHeader.test("Bearer firebase-id-token") || !bearerHeader.test("bearer firebase-id-token") || bearerHeader.test("Basic firebase-id-token")) {
+  console.error("Citizen Account verification failed: notification Bearer token parsing must accept standard case-insensitive headers only.");
+  process.exit(1);
+}
 console.log("Citizen Account verified: standalone Overview workspace, saved services, bilingual-friendly activity, local-first outbox with plain-language sync recovery, cloud acknowledgement, and preserved draft/review journey.");
