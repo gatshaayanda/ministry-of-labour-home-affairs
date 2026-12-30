@@ -85,7 +85,7 @@ export default function MinistryBriefcase(){
   if(!navigator.onLine||demoOffline){
    const queue=readStaffQueue(uid).filter(x=>x.requestId!==item.id);queue.push(operation);writeStaffQueue(uid,queue);setPendingCount(queue.length);
    setEnquiries(rows=>rows.map(x=>x.id===item.id?{...x,staffResponse:response,originalStatus:item.status,pendingSync:true}:x));
-   setNotice("Saved on this device only. This update is pending Ministry synchronisation.");setSaving(false);return;
+   setNotice(demoOffline?"Saved on this device only. This demo change will remain local and will not update Ministry records.":"Saved on this device only. This update is pending Ministry synchronisation.");setSaving(false);return;
   }
   try{
    await awaitStaffWrite(updateDoc(doc(db,"serviceRequests",item.id),{status:operation.status,staffResponse:response,staffResponseUpdatedAt:serverTimestamp(),staffUpdatedAt:serverTimestamp(),updatedAt:operation.createdAt}));
