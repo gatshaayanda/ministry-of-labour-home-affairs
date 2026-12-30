@@ -53,7 +53,8 @@ export default function MinistryBriefcase(){
    MINISTRY_PRESET.data.services.forEach(x=>map.set(x.id,{...x,status:"published"} as Service));
    s.docs.forEach(x=>{const record=x.data();const base=map.get(x.id);map.set(x.id,{...base,...record,id:x.id,feeSchedule:base?.feeSchedule?.length?base.feeSchedule:Array.isArray(record.feeSchedule)&&record.feeSchedule.length?record.feeSchedule:undefined} as Service)});
    const nextServices=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name));
-   const nextEnquiries=r.docs.map(x=>({id:x.id,...x.data(),originalStatus:String(x.data().status||"submitted")} as Enquiry)).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+   const queued=readStaffQueue(uid);
+   const nextEnquiries=r.docs.map(x=>{const item={id:x.id,...x.data(),originalStatus:String(x.data().status||"submitted")} as Enquiry;const pending=queued.find(operation=>operation.requestId===item.id);return pending?{...item,status:pending.status,staffResponse:pending.staffResponse,pendingSync:true}:item}).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
    const snapshot:BriefcaseSnapshot={uid,capturedAt:new Date().toISOString(),services:nextServices,enquiries:nextEnquiries};
    writeStaffSnapshot(snapshot);setSnapshotTime(snapshot.capturedAt);setServices(nextServices);setEnquiries(nextEnquiries);
   }catch{
