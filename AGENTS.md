@@ -25,6 +25,9 @@ After the current implementation defects are addressed, inspect and complete the
 
 - **Citizen Account:** cached app shell and service information, account-specific local data and drafts, browser-local saved-service shortcuts, queued enquiries, clear not-submitted versus submitted states, safe reconnect, identity matching, duplicate prevention and recovery after reload or account switching.
 - **Ministry Briefcase:** offline reopening, previously verified staff/demo access where supported, the correct locally available workspace data, clearly marked local pending changes, safe reconnect/synchronisation and preservation of audit and identity boundaries.
+  - The current implementation caches service and enquiry snapshots under the staff UID and keeps enquiry status/response updates in a separate UID-scoped local outbox. On reconnect or app return, refresh the server snapshot and retry the outbox; never lose the pending overlay during refresh.
+  - Google staff sign-in and first-time role verification require connectivity. Offline staff access is limited to a same-device Firebase-authenticated session with a previously server-verified role. Demo access is separate and must never be described as an authenticated staff identity or as a write to Ministry records.
+  - Service catalogue edits and newsroom publishing currently require connectivity. Keep these limitations explicit unless a complete, role-checked offline draft and synchronisation path is implemented.
 
 Offline must not be described as online parity merely because the route shell loads or a local queue exists. Test actual user journeys: prepare online, disconnect, reload/reopen, perform supported actions, reconnect, sync, reload and confirm the resulting server state. Clearly identify actions that genuinely require connectivity. Do not represent queued local changes as saved Ministry records.
 
