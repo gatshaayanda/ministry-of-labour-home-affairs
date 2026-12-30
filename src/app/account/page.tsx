@@ -88,7 +88,7 @@ export default function CitizenAccountPage() {
    }catch{if(auth.currentUser?.uid===uid)setError("Your enquiries could not be refreshed. Please try again.");}
   };
   const unsubscribe=onAuthStateChanged(auth,async current=>{
-   if(!current||current.isAnonymous){setUser(null);setRequests([]);setPendingRequests([]);setAuthReady(true);return;}
+   if(!current||current.isAnonymous){setUser(null);setRequests([]);void loadPendingMinistryCitizenRequests().then(setPendingRequests).catch(()=>setPendingRequests([]));setAuthReady(true);return;}
    setRequests([]);setPendingRequests([]);setAuthReady(false);
    setUser({name:current.displayName||"Citizen",email:current.email||""});
    try{
@@ -128,10 +128,21 @@ export default function CitizenAccountPage() {
   setBusy(true);setError("");
   try{
    let currentUser=auth.currentUser;
-   if(!currentUser||currentUser.isAnonymous)currentUser=await signInCitizenWithGoogle();
-   if(!currentUser.email)throw new Error("Your Google account did not provide an email address. Choose an account with an email address and try again.");
    const id=globalThis.crypto?.randomUUID?.()||`citizen-${Date.now()}-${Math.random().toString(36).slice(2,10)}`;
    const createdAt=new Date().toISOString();
+   if((!currentUser||currentUser.isAnonymous)&&!navigator.onLine){
+    if(!currentDraft.email.trim())throw new Error("Add an email address so this saved enquiry can be matched to your Citizen Account when you reconnect.");
+    const offlineRequest={id,serviceId:selectedService.id,serviceName:selectedService.name,fullName:currentDraft.fullName,email:currentDraft.email,phone:currentDraft.phone,message:currentDraft.message,preferredLanguage:currentDraft.preferredLanguage,createdAt};
+    await queueMinistryCitizenRequest(offlineRequest);
+    setSubmittedReference(id);
+    setPendingRequests(await loadPendingMinistryCitizenRequests());
+    setEnquiryDrafts(current=>{const next={...current};delete next[selectedService.id];return next;});
+    setEnquiryStage("queued");
+    setError("Saved on this device · Not submitted. Sign in with the same email address after reconnecting to send it.");
+    return;
+   }
+   if(!currentUser||currentUser.isAnonymous)currentUser=await signInCitizenWithGoogle();
+   if(!currentUser.email)throw new Error("Your Google account did not provide an email address. Choose an account with an email address and try again.");
    const cloudRequest={id,serviceId:selectedService.id,serviceName:selectedService.name,fullName:currentUser.displayName?.trim()||currentDraft.fullName,email:currentUser.email,phone:currentDraft.phone,message:currentDraft.message,preferredLanguage:currentDraft.preferredLanguage,createdAt};
    // Persist locally first; Firebase synchronisation must never block the citizen journey.
    await queueMinistryCitizenRequest(cloudRequest,currentUser.uid);
