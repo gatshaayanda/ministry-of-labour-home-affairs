@@ -334,7 +334,8 @@ export function syncMinistryCitizenOutbox(expectedUid?: string): Promise<{ synce
   if (existing) return existing;
   const sync = (async () => {
     if (typeof navigator !== "undefined" && !navigator.onLine) {
-      return { synced: 0, remaining: (await getOutboxRecords(uid)).length, error: "offline" };
+      const [accountRecords,unassignedRecords]=await Promise.all([getOutboxRecords(uid),getOutboxRecords(LOCAL_OUTBOX_UID)]);
+      return { synced: 0, remaining: accountRecords.length+unassignedRecords.length, error: "offline" };
     }
     await migrateUnassignedOutbox(uid,currentUser.email);
     await migrateLegacyOutbox(uid, currentUser.email);
