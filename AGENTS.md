@@ -36,7 +36,7 @@ Inspect the service worker, cache strategy, IndexedDB/local storage, Firebase pe
 - Inspect the current `main` code before each change. Preserve existing working functionality and data.
 - Make the smallest complete, maintainable change. Do not perform broad refactors.
 - Work on one defect or offline gap at a time. Push scoped, requested changes to `main`.
-- Do not alter the preserved golden recovery branch.
+- Preserve the current baseline snapshot at `golden/ministry-os-2026-12-30` (starting commit `d45689bd6ba3a56c11f4d30c3db7bdb31dac5883`) as the recovery point for this development cycle. Do not commit to, rebase, force-update or otherwise alter that branch. Also leave the earlier `golden/ministry-os-2026-12-27` branch untouched. Continue development on `main` only.
 - Run the relevant existing checks and add/update focused verification where needed.
 - Report separately what was inspected, changed, tested locally, passed in GitHub CI, deployed and actually verified in a browser or on a device. Never claim a test or QA step that was not performed.
 - The product owner is the final reviewer. Do not substitute unsolicited product opinions or expand the agreed scope.
