@@ -9,7 +9,6 @@ const catalogue = readFileSync("src/lib/ministry-service-catalogue.ts", "utf8");
 const requiredAccountMarkers = [
   'export default function CitizenAccountPage',
   'import "../citizen-account.css";',
-  'const CITIZEN_DRAFTS_KEY = "ministry:citizen-enquiry-drafts:v1"',
   'const CITIZEN_SAVED_SERVICES_KEY = "ministry:citizen-saved-services:v1"',
   'type AccountSection = "overview"|"services"|"activity"|"profile"',
   'label:"Overview"',
@@ -74,7 +73,7 @@ if (!catalogue.includes("MINISTRY_PRESET.data.services.filter(service=>service.a
   console.error("Citizen Account verification failed: shared published service catalogue must supply the active bundled services.");
   process.exit(1);
 }
-if (!cloud.includes("LEGACY_OUTBOX_KEY") || !cloud.includes("outboxSyncPromises") || !cloud.includes("indexedDB.open(OUTBOX_DB_NAME, OUTBOX_DB_VERSION)") || !cloud.includes("export async function loadPendingMinistryCitizenRequests") || !cloud.includes("record?.uid === uid") || !cloud.includes("describeFirestoreFailure") || !cloud.includes("citizen profile write") || !cloud.includes("service request write")) {
+if (!account.includes("loadMinistryCitizenDrafts") || !account.includes("saveMinistryCitizenDrafts") || !account.includes("draftStorageUid") || !cloud.includes("LEGACY_OUTBOX_KEY") || !cloud.includes("outboxSyncPromises") || !cloud.includes("indexedDB.open(OUTBOX_DB_NAME, OUTBOX_DB_VERSION)") || !cloud.includes("export async function loadPendingMinistryCitizenRequests") || !cloud.includes("record?.uid === uid") || !cloud.includes("describeFirestoreFailure") || !cloud.includes("citizen profile write") || !cloud.includes("service request write")) {
   console.error("Citizen Account verification failed: local request outbox and serial synchronisation must remain available.");
   process.exit(1);
 }
