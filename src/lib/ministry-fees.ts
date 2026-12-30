@@ -44,6 +44,15 @@ export function summarizeMinistryFees(schedule: MinistryFeeRecord[] | undefined,
   if (current.length === 1) return formatMinistryFee(current[0]);
   if (current.length > 1 && current.every(row => row.kind === "free")) return "No fee";
   if (current.length > 1 && current.every(row => row.kind === "varies")) return "Varies";
-  if (current.length > 1) return "Multiple rates";
+  if (current.length > 1) {
+    const amounts = [...new Set(current.filter(row => row.kind === "fixed" && typeof row.amount === "number" && Number.isFinite(row.amount)).map(row => row.amount as number))].sort((a, b) => a - b);
+    const otherRates = [...new Set(current.filter(row => row.kind !== "fixed" || typeof row.amount !== "number" || !Number.isFinite(row.amount)).map(formatMinistryFee))];
+    const formatted = (amount: number) => new Intl.NumberFormat("en-BW", { style: "currency", currency: "BWP", maximumFractionDigits: 2 }).format(amount);
+    const visibleRates = amounts.length <= 4
+      ? amounts.map(formatted)
+      : [`${formatted(amounts[0])}–${formatted(amounts[amounts.length - 1])}`];
+    const rates = [...visibleRates, ...otherRates];
+    return rates.length ? rates.join(" · ") : "Fee details";
+  }
   return upcoming.length ? `Changes ${upcoming[0].effectiveFrom}` : "";
 }
