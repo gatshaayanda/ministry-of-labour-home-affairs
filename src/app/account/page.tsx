@@ -83,11 +83,12 @@ export default function CitizenAccountPage() {
   const refreshCitizenData=async()=>{
    const uid=auth.currentUser?.uid;
    if(!uid||auth.currentUser?.isAnonymous)return;
-   try{
-    const [cloud,pending]=await Promise.all([loadMyMinistryRequests(uid),loadPendingMinistryCitizenRequests(uid)]);
-    if(auth.currentUser?.uid!==uid)return;
-    setRequests(cloud);setPendingRequests(pending);
-   }catch{if(auth.currentUser?.uid===uid)setError("Your enquiries could not be refreshed. Please try again.");}
+   const [cloudResult,pendingResult]=await Promise.allSettled([loadMyMinistryRequests(uid),loadPendingMinistryCitizenRequests(uid)]);
+   if(auth.currentUser?.uid!==uid)return;
+   if(cloudResult.status==="fulfilled")setRequests(cloudResult.value);
+   if(pendingResult.status==="fulfilled")setPendingRequests(pendingResult.value);
+   if(cloudResult.status==="rejected"||pendingResult.status==="rejected")setError("Some saved account information could not be opened on this device. Reconnect and try again.");
+   else setError("");
   };
   const unsubscribe=onAuthStateChanged(auth,async current=>{
    if(!current||current.isAnonymous){setDraftStorageUid(null);setEnquiryDrafts(loadMinistryCitizenDrafts(null));setUser(null);setRequests([]);void loadPendingMinistryCitizenRequests().then(setPendingRequests).catch(()=>setPendingRequests([]));setAuthReady(true);return;}
@@ -99,7 +100,6 @@ export default function CitizenAccountPage() {
     if(navigator.onLine&&(await loadPendingMinistryCitizenRequests()).length){
      void retryCitizenOutbox();
     }
-    setError("");
    }catch{setError("Your enquiries could not be loaded. Please try again.");}
    finally{setAuthReady(true);}
   });
@@ -124,10 +124,14 @@ export default function CitizenAccountPage() {
   setError("");
   try{
    const result=await syncMinistryCitizenOutbox(uid);
-   const [cloud,pending]=await Promise.all([loadMyMinistryRequests(uid),loadPendingMinistryCitizenRequests(uid)]);
+   const [cloudResult,pendingResult]=await Promise.allSettled([loadMyMinistryRequests(uid),loadPendingMinistryCitizenRequests(uid)]);
    if(auth.currentUser?.uid!==uid)return;
-   setRequests(cloud);setPendingRequests(pending);
+   if(cloudResult.status==="fulfilled")setRequests(cloudResult.value);
+   if(pendingResult.status==="fulfilled")setPendingRequests(pendingResult.value);
+   if(pendingResult.status==="rejected"){setError("Your saved enquiries could not be opened on this device. Please try again.");return;}
+   if(cloudResult.status==="rejected"){setError("Your submitted enquiry history could not be refreshed. Reconnect and try again.");return;}
    if(result.remaining>0){if(result.error&&result.error!=="offline"&&result.error!=="sign-in-required")console.error("Ministry citizen outbox sync failed",result.error);setError(result.error==="offline"?"Your enquiry is saved on this device. Reconnect to send it.":result.error==="sign-in-required"?"Sign in to send your saved enquiry.":"Your enquiry is still saved on this device. Please retry when your connection is ready.");}
+   else setError("");
   }catch(e){if(auth.currentUser?.uid===uid)setError("Your enquiry is still saved on this device. Please try sending it again.");}
  }
  async function submitEnquiry(){
