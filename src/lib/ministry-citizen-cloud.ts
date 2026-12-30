@@ -313,7 +313,7 @@ export async function loadPendingMinistryCitizenRequests(expectedUid?: string): 
 export async function discardPendingMinistryCitizenRequest(id: string, expectedUid?: string): Promise<void> {
   const currentUser = auth.currentUser;
   const uid = expectedUid ?? currentUser?.uid;
-  if (!uid && !currentUser) {
+  if (!expectedUid && (!currentUser || currentUser.isAnonymous)) {
     await deleteOutboxRecord(LOCAL_OUTBOX_UID,id);
     return;
   }
