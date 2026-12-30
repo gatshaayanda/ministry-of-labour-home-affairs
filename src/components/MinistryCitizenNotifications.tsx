@@ -250,7 +250,7 @@ export default function MinistryCitizenNotifications() {
       <p>Choose whether this device can show updates when Ministry staff respond to your enquiry or change its status. Your notification history is available below.</p>
       {uid ? <>
         <p className="ca-muted">Browser permission: {permission}</p>
-        {!isOnline && <p className="ca-muted" role="status">Offline · showing your last saved notification preference. Reconnect to change it.</p>}
+        {!isOnline && <p className="ca-muted" role="status">Offline · showing your last saved notification preference and updates previously loaded on this device. Reconnect to check for new updates or change settings.</p>}
         {!preferenceKnown && !isOnline && <p className="ca-muted">Your notification preference has not been saved on this device yet.</p>}
         <button
           type="button"
@@ -266,7 +266,7 @@ export default function MinistryCitizenNotifications() {
             <strong>{item.title || "Ministry update"}</strong>
             <p>{item.body}</p>
             <small>{date(item.createdAt)}</small>
-          </article>) : <p className="ca-muted">No Ministry notifications yet. Updates from staff will appear here when available.</p>}
+          </article>) : <p className="ca-muted">{isOnline ? "No Ministry notifications yet. Updates from staff will appear here when available." : "No previously saved Ministry notifications are available on this device. Reconnect to check for updates."}</p>}
         </div>
       </> : <p className="ca-muted">Sign in to enable notifications and view account updates.</p>}
       {message && <p role="status" aria-live="polite">{message}</p>}
