@@ -64,6 +64,8 @@ export default function OfflineCitizenAccountPage() {
   }, [refresh]);
 
   useEffect(() => {
+    try{const raw=localStorage.getItem(DEVICE_DRAFTS_KEY);const parsed=raw?JSON.parse(raw):{};if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))setDeviceDrafts(parsed as Record<string,DeviceDraft>)}catch{}
+    try{const raw=localStorage.getItem(DEVICE_SAVED_SERVICES_KEY);const parsed=raw?JSON.parse(raw):[];if(Array.isArray(parsed))setSavedServiceIds(parsed.filter((id):id is string=>typeof id==="string"))}catch{}
     setIsOnline(navigator.onLine);
     const unsubscribe = onAuthStateChanged(auth, current => {
       if (!current || current.isAnonymous) {
