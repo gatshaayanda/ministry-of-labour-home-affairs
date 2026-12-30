@@ -12,10 +12,10 @@ import { useMinistryLanguage } from "@/lib/useMinistryLanguage";
 import { translateMinistryText } from "@/lib/ministry-i18n";
 import { MINISTRY_BUNDLED_SERVICES } from "@/lib/ministry-service-catalogue";
 import { discardPendingMinistryCitizenRequest, loadMyMinistryRequests, loadPendingMinistryCitizenRequests, syncMinistryCitizenOutbox, type MinistryCloudRequest, type MinistryRequestInput } from "@/lib/ministry-citizen-cloud";
+import { loadMinistryCitizenDrafts, type MinistryCitizenEnquiryDraft } from "@/lib/ministry-citizen-local";
 
-const DEVICE_DRAFTS_KEY="ministry:citizen-enquiry-drafts:v1";
 const DEVICE_SAVED_SERVICES_KEY="ministry:citizen-saved-services:v1";
-type DeviceDraft={fullName?:string;email?:string;phone?:string;message?:string;preferredLanguage?:"en"|"tn"};
+type DeviceDraft=MinistryCitizenEnquiryDraft;
 const secondary: React.CSSProperties = { background: "#fff", color: "#202b3c", border: "1px solid #cbd5e1", borderRadius: 10, padding: "10px 13px", fontWeight: 650, cursor: "pointer" };
 
 export default function OfflineCitizenAccountPage() {
@@ -64,11 +64,11 @@ export default function OfflineCitizenAccountPage() {
   }, [refresh]);
 
   useEffect(() => {
-    try{const raw=localStorage.getItem(DEVICE_DRAFTS_KEY);const parsed=raw?JSON.parse(raw):{};if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))setDeviceDrafts(parsed as Record<string,DeviceDraft>)}catch{}
     try{const raw=localStorage.getItem(DEVICE_SAVED_SERVICES_KEY);const parsed=raw?JSON.parse(raw):[];if(Array.isArray(parsed))setSavedServiceIds(parsed.filter((id):id is string=>typeof id==="string"))}catch{}
     setIsOnline(navigator.onLine);
     const unsubscribe = onAuthStateChanged(auth, current => {
       if (!current || current.isAnonymous) {
+        setDeviceDrafts(loadMinistryCitizenDrafts(null));
         setUid(null);
         void loadPendingMinistryCitizenRequests().then(rows=>{setPending(rows);setStatus(rows.length?"Your enquiries are saved on this device and have not been submitted.":"No enquiries are waiting to be sent from this device.")}).catch(()=>setPending([]));
         setHistory([]);
@@ -79,6 +79,7 @@ export default function OfflineCitizenAccountPage() {
         return;
       }
       setUid(current.uid);
+      setDeviceDrafts(loadMinistryCitizenDrafts(current.uid,current.email));
       setPending([]);
       setHistory([]);
       setNotifications([]);
