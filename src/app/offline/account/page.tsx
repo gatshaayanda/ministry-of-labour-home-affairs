@@ -10,8 +10,12 @@ import MinistryLanguageToggle from "@/components/MinistryLanguageToggle";
 import MinistryTranslationBoundary from "@/components/MinistryTranslationBoundary";
 import { useMinistryLanguage } from "@/lib/useMinistryLanguage";
 import { translateMinistryText } from "@/lib/ministry-i18n";
+import { MINISTRY_BUNDLED_SERVICES } from "@/lib/ministry-service-catalogue";
 import { discardPendingMinistryCitizenRequest, loadMyMinistryRequests, loadPendingMinistryCitizenRequests, syncMinistryCitizenOutbox, type MinistryCloudRequest, type MinistryRequestInput } from "@/lib/ministry-citizen-cloud";
 
+const DEVICE_DRAFTS_KEY="ministry:citizen-enquiry-drafts:v1";
+const DEVICE_SAVED_SERVICES_KEY="ministry:citizen-saved-services:v1";
+type DeviceDraft={fullName?:string;email?:string;phone?:string;message?:string;preferredLanguage?:"en"|"tn"};
 const secondary: React.CSSProperties = { background: "#fff", color: "#202b3c", border: "1px solid #cbd5e1", borderRadius: 10, padding: "10px 13px", fontWeight: 650, cursor: "pointer" };
 
 export default function OfflineCitizenAccountPage() {
@@ -23,6 +27,8 @@ export default function OfflineCitizenAccountPage() {
   const [status, setStatus] = useState("Your saved enquiries will appear here when you sign in.");
   const [busy, setBusy] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
+  const [deviceDrafts,setDeviceDrafts]=useState<Record<string,DeviceDraft>>({});
+  const [savedServiceIds,setSavedServiceIds]=useState<string[]>([]);
 
   const refresh = useCallback(async (uidToLoad: string, shouldSync = false) => {
     const noticeQuery=query(collection(db,"citizenNotifications",uidToLoad,"items"),orderBy("createdAt","desc"),limit(10));
@@ -123,6 +129,8 @@ export default function OfflineCitizenAccountPage() {
           <span className="kicker">Citizen Account · Offline</span>
           <h1 id="offline-account-title">Saved enquiries</h1>
           <p role="status" aria-live="polite">{status}</p>
+          {Object.entries(deviceDrafts).filter(([,draft])=>!!(draft.fullName||draft.email||draft.phone||draft.message)).length>0&&<section style={{marginTop:22,textAlign:"left"}} aria-labelledby="offline-drafts-title"><h2 id="offline-drafts-title">Enquiry drafts saved on this device</h2><p>These drafts have not been submitted to the Ministry. Continue editing when you open Citizen Account.</p><div style={{display:"grid",gap:10}}>{Object.entries(deviceDrafts).filter(([,draft])=>!!(draft.fullName||draft.email||draft.phone||draft.message)).map(([serviceId,draft])=>{const service=MINISTRY_BUNDLED_SERVICES.find(item=>item.id===serviceId);return <article key={serviceId} style={{border:"1px solid #d6deea",borderRadius:12,padding:14,background:"#fff",textAlign:"left"}}><strong>{service?.name||"Ministry service enquiry"}</strong><p style={{margin:"6px 0",fontSize:".84rem",color:"#526176"}}>Draft · saved on this device · not submitted</p>{draft.message&&<p style={{margin:"6px 0"}}>{draft.message}</p>}<Link className="button buttonLight" href={"/account?service="+encodeURIComponent(serviceId)}>Continue draft</Link></article>})}</div></section>}
+          {savedServiceIds.length>0&&<section style={{marginTop:22,textAlign:"left"}} aria-labelledby="offline-services-title"><h2 id="offline-services-title">Saved Ministry services</h2><div style={{display:"grid",gap:8}}>{savedServiceIds.map(id=>{const service=MINISTRY_BUNDLED_SERVICES.find(item=>item.id===id);return <article key={id} style={{border:"1px solid #d6deea",borderRadius:12,padding:12,background:"#fff"}}><strong>{service?.name||"Saved Ministry service"}</strong>{service&&<p style={{margin:"5px 0",color:"#526176"}}>{service.industry}</p>}<Link href={"/account?service="+encodeURIComponent(id)}>Open service guidance →</Link></article>})}</div></section>}
           {!uid && <p>Reconnect and sign in with the Google account used to save your enquiries. Your saved enquiries are kept separate between Citizen Accounts.</p>}
           {uid && notifications.length>0 && <section style={{marginTop:22,textAlign:"left"}} aria-labelledby="offline-notifications-title"><h2 id="offline-notifications-title">Ministry notifications</h2><div style={{display:"grid",gap:10}}>{notifications.map(item=><article key={item.id} style={{border:"1px solid #d6deea",borderRadius:12,padding:14,background:"#fff"}}><strong>{item.title||"Ministry update"}</strong><p style={{margin:"6px 0"}}>{item.body}</p><small style={{color:"#526176"}}>{item.createdAt&&typeof item.createdAt==="object"&&item.createdAt.toDate?item.createdAt.toDate().toLocaleString():typeof item.createdAt==="string"?new Date(item.createdAt).toLocaleString():"Previously received"}</small></article>)}</div></section>}
           {uid && history.length>0 && <section style={{marginTop:22,textAlign:"left"}} aria-labelledby="offline-history-title"><h2 id="offline-history-title">Enquiry history available on this device</h2><p>These are previously submitted Ministry records. The latest server status may require a connection.</p><div style={{display:"grid",gap:10}}>{history.map(item=><article key={item.id} style={{border:"1px solid #d6deea",borderRadius:12,padding:14,background:"#fff"}}><div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><strong>{item.serviceName}</strong><span style={{fontSize:".75rem",color:"#526176"}}>{String(item.status||"submitted").replaceAll("_"," ")}</span></div><p style={{margin:"8px 0 4px",fontSize:".84rem",color:"#40516a"}}>Reference: <span data-ministry-translate="false">{item.id}</span></p><p style={{margin:"0 0 8px",fontSize:".78rem",color:"#526176"}}>{new Date(item.createdAt).toLocaleString("en-BW")}</p>{item.staffResponse&&<p style={{margin:0,borderTop:"1px solid #e2e8f0",paddingTop:8}}><strong>Ministry response:</strong> {item.staffResponse}</p>}</article>)}</div></section>}
