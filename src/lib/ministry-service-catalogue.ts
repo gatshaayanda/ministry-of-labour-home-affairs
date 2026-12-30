@@ -1,5 +1,5 @@
 "use client";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, getDocsFromCache } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import MINISTRY_PRESET from "@/lib/ministry-preset";
 import type { MinistryFeeRecord } from "@/lib/ministry-fees";
@@ -30,7 +30,13 @@ export const MINISTRY_BUNDLED_SERVICES: MinistryCatalogueService[] = MINISTRY_PR
 export async function loadMinistryServiceCatalogue():Promise<MinistryCatalogueService[]> {
  const fallback=MINISTRY_BUNDLED_SERVICES;
  try {
-  const snapshot=await getDocs(collection(db,"ministryServices"));
+  const servicesQuery=collection(db,"ministryServices");
+  let snapshot;
+  try { snapshot=await getDocs(servicesQuery); }
+  catch {
+   try { snapshot=await getDocsFromCache(servicesQuery); }
+   catch { return fallback; }
+  }
   const merged=new Map<string,MinistryCatalogueService>();
   fallback.forEach(service=>merged.set(service.id,service));
   snapshot.docs.forEach(item=>{
