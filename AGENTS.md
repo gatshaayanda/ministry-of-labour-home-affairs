@@ -14,7 +14,7 @@ Inspect the actual current code and identify defects that prevent existing funct
 Current confirmed issues to address:
 
 - **Citizen notifications:** both `src/app/api/notifications/citizen/register/route.ts` and `src/app/api/notifications/citizen/request-updated/route.ts` contain a malformed Bearer-token regular expression. Correct authentication parsing and test the citizen registration/preferences and staff-triggered notification flows.
-- **Citizen local drafts:** `src/app/account/page.tsx` stores enquiry drafts and saved-service selections in device-wide localStorage keys rather than isolating personal drafts by signed-in citizen. Prevent one account on a shared device from seeing another account's personal draft data. Preserve an intentional signed-out, device-local journey where appropriate.
+- **Citizen local drafts:** enquiry drafts must be isolated by signed-in citizen UID so one account on a shared device cannot see another account's personal draft data. Preserve email-matched migration from the older signed-out device-local draft store. Saved-service shortcuts remain non-sensitive browser-local preferences, not account records, and must be labelled accordingly.
 - **Fee schedule authority:** the bundled service catalogue currently takes precedence over Firestore fee schedules for bundled services, while the Briefcase can save fee edits to Firestore. Resolve the conflicting source-of-truth behavior so staff edits, published fee schedules and citizen-facing service details agree. Do not invent fees; retain source references and effective dates.
 
 Re-inspect each issue before changing it. The list is a starting point, not permission to assume surrounding code is unchanged. Complete and verify one defect before moving to the next. Do not mix unrelated fixes into a commit.
@@ -23,7 +23,7 @@ Re-inspect each issue before changing it. The list is a starting point, not perm
 
 After the current implementation defects are addressed, inspect and complete the offline journeys for both:
 
-- **Citizen Account:** cached app shell and service information, account-specific local data, drafts, saved services, queued enquiries, clear not-submitted versus submitted states, safe reconnect, identity matching, duplicate prevention and recovery after reload or account switching.
+- **Citizen Account:** cached app shell and service information, account-specific local data and drafts, browser-local saved-service shortcuts, queued enquiries, clear not-submitted versus submitted states, safe reconnect, identity matching, duplicate prevention and recovery after reload or account switching.
 - **Ministry Briefcase:** offline reopening, previously verified staff/demo access where supported, the correct locally available workspace data, clearly marked local pending changes, safe reconnect/synchronisation and preservation of audit and identity boundaries.
 
 Offline must not be described as online parity merely because the route shell loads or a local queue exists. Test actual user journeys: prepare online, disconnect, reload/reopen, perform supported actions, reconnect, sync, reload and confirm the resulting server state. Clearly identify actions that genuinely require connectivity. Do not represent queued local changes as saved Ministry records.
