@@ -48,7 +48,7 @@ check(sw.includes('else if (path === "/admin")') && sw.includes("isSafeAdminShel
 
 const shellCache = sw.match(/const CACHE_VERSION = "([^"]+)"/)?.[1];
 const mediaCache = sw.match(/const MEDIA_CACHE = "([^"]+)"/)?.[1];
-check(shellCache === "ministry-os-shell-v11", "Ministry must use its own current versioned app-shell cache, separate from Iteration 13");
+check(shellCache === "ministry-os-shell-v12", "Ministry must use its own current versioned app-shell cache, separate from Iteration 13");
 check(mediaCache === "ministry-os-media-v4", "Ministry must use its own versioned media cache");
 check(page.includes('shell.match("/offline")') && page.includes('shell.match("/")'), "the connectivity indicator must verify the cached Ministry home page and offline fallback");
 check(sw.includes('const required = path === "/" || path === "/account" || path === "/offline" || path === "/offline/account" || path === "/admin"') && sw.includes("isSafeAccountShell(request, response)") && sw.includes("if (required) throw error;"), "the full Citizen Account shell, Ministry home and offline recovery routes must be stored before the service worker can install");
@@ -65,6 +65,7 @@ check(sw.includes('const isPrivate =') && sw.includes('url.pathname.startsWith("
 check(sw.includes('return await cache.match(request) || await cache.match("/") || await cache.match("/offline")'), "offline public navigation must fall back to cached content and the offline route");
 check(sw.includes('event.waitUntil(self.skipWaiting())') && sw.includes('event.data?.type === "SKIP_WAITING"'), "a waiting update must activate only after the explicit user refresh action");
 check(pwaRegister.includes('register("/sw.js", { updateViaCache: "none" })') && pwaRegister.includes("await registration.update()"), "service worker registration and update checks must bypass stale HTTP caching");
+check(pwaRegister.includes("Refresh app shell") && pwaRegister.includes("registration.update()") && pwaRegister.includes("registration.waiting") && pwaRegister.includes("SKIP_WAITING") && pwaRegister.includes("shellMessage"), "users must have a persistent manual control to check, install and activate the latest app shell");
 check(pwaRegister.includes("MinistryTranslationBoundary") && pwaRegister.includes("useMinistryLanguage"), "PWA install, embedded-browser and update states must follow the citizen language preference");
 check(manifest.shortcuts?.some(shortcut => shortcut.url === "/account"), "Citizen Account PWA shortcut must target the actual /account route");
 check(!ministryAccount.includes("Synchronisation diagnostic:") && ministryAccount.includes("Your enquiry is saved on this device. Reconnect to send it."), "Citizen Account sync feedback must use plain-language recovery states rather than raw diagnostics");
