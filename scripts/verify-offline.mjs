@@ -53,7 +53,7 @@ check(sw.includes('else if (path === "/admin")') && sw.includes("isSafeAdminShel
 
 const shellCache = sw.match(/const CACHE_VERSION = "([^"]+)"/)?.[1];
 const mediaCache = sw.match(/const MEDIA_CACHE = "([^"]+)"/)?.[1];
-check(shellCache === "ministry-os-shell-v13", "Ministry must use its own current versioned app-shell cache, separate from Iteration 13");
+check(shellCache === "ministry-os-shell-v14", "Ministry must use its own current versioned app-shell cache, separate from Iteration 13");
 check(mediaCache === "ministry-os-media-v4", "Ministry must use its own versioned media cache");
 check(page.includes('shell.match("/offline")') && page.includes('shell.match("/")'), "the connectivity indicator must verify the cached Ministry home page and offline fallback");
 check(sw.includes('const required = path === "/" || path === "/account" || path === "/offline" || path === "/offline/account" || path === "/admin"') && sw.includes("isSafeAccountShell(request, response)") && sw.includes("if (required) throw error;"), "the full Citizen Account shell, Ministry home and offline recovery routes must be stored before the service worker can install");
@@ -67,7 +67,7 @@ check(sw.includes("for (const match of html.matchAll") && sw.includes("/_next\\/
 check(sw.includes("function isSafePublicHtml") && sw.includes("responseOrigin === self.location.origin") && sw.includes("sensitiveQuery.test(key)") && sw.includes("private|no-store"), "only safe same-origin public HTML may be cached");
 check(sw.includes("networkFirstNavigation(request, event)") && sw.includes("event.preloadResponse") && sw.includes("navigationPreload.enable()"), "public navigation must use network-first with optional navigation preload");
 check(sw.includes('const isPrivate =') && sw.includes('url.pathname.startsWith("/api/")'), "private routes and API endpoints must remain outside public offline caching");
-check(sw.includes('return await cache.match(request) || await cache.match("/") || await cache.match("/offline")'), "offline public navigation must fall back to cached content and the offline route");
+check(sw.includes('return await cache.match(request) || await cache.match(new URL(request.url).pathname) || await cache.match("/") || await cache.match("/offline")'), "offline public navigation must fall back to the exact cached route, its query-free route shell, the home page and offline guidance");
 check(sw.includes('event.waitUntil(self.skipWaiting())') && sw.includes('event.data?.type === "SKIP_WAITING"'), "a waiting update must activate only after the explicit user refresh action");
 check(pwaRegister.includes('register("/sw.js", { updateViaCache: "none" })') && pwaRegister.includes("await registration.update()"), "service worker registration and update checks must bypass stale HTTP caching");
 check(pwaRegister.includes("registration.update()") && pwaRegister.includes("registration.waiting") && pwaRegister.includes("SKIP_WAITING") && pwaRegister.includes("A Ministry update is ready to apply.") && pwaRegister.includes("{updateReady && <button") && pwaRegister.includes("if (installing.state === \"installed\" || installing.state === \"redundant\")") && pwaRegister.includes("(shellRefreshing || shellMessage || updateReady)"), "the app-shell notice must appear only while checking or when an update/error needs attention, wait for installation to settle, and offer Apply only for a waiting update");
