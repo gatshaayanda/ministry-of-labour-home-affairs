@@ -59,7 +59,7 @@ const PUBLIC_PAGE_LIMIT = 12;
 const MEDIA_LIMIT = 24;
 const MEDIA_MAX_BYTES = 4 * 1024 * 1024;
 const MEDIA_HOSTS = ["images.unsplash.com", "utfs.io", "ufs.sh"];
-const APP_SHELL = ["/", "/account", "/offline", "/offline/account", "/admin", "/patterns", "/iphone-install", "/iphone-install.svg", "/ministry-icon.svg", "/manifest.webmanifest"];
+const APP_SHELL = ["/", "/account", "/offline", "/offline/account", "/admin", "/admin/news", "/news", "/patterns", "/iphone-install", "/iphone-install.svg", "/ministry-icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -311,6 +311,11 @@ self.addEventListener("fetch", event => {
   if (isNavigation && isPrivate) {
     if (url.pathname === "/admin") {
       event.respondWith(networkFirstNavigation(request, event));
+    } else if (url.pathname === "/admin/news") {
+      event.respondWith(fetch(new Request(request, { cache: "no-store" })).then(async response => {
+        if (response.ok && await isSafeAdminShell(request, response)) { try { const cache = await caches.open(SHELL_CACHE); await cache.put("/admin/news", response.clone()); } catch {} }
+        return response;
+      }).catch(async () => { const cache = await caches.open(SHELL_CACHE); return await cache.match("/admin/news") || await cache.match("/admin") || Response.error(); }));
     } else if (url.pathname === "/account") {
       // Keep the real Citizen Account route available offline. Its generic HTML
       // shell and hashed Next assets are precached during worker installation;

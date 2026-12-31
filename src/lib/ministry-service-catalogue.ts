@@ -29,13 +29,15 @@ export const MINISTRY_BUNDLED_SERVICES: MinistryCatalogueService[] = MINISTRY_PR
 
 export async function loadMinistryServiceCatalogue():Promise<MinistryCatalogueService[]> {
  const fallback=MINISTRY_BUNDLED_SERVICES;
+ const cacheKey="ministry:published-service-catalogue:v2";
+ const cached=(()=>{try{const raw=typeof window!=="undefined"?window.localStorage.getItem(cacheKey):null;const value=raw?JSON.parse(raw):null;return Array.isArray(value)?value as MinistryCatalogueService[]:fallback}catch{return fallback}})();
  try {
   const servicesQuery=collection(db,"ministryServices");
   let snapshot;
   try { snapshot=await getDocs(servicesQuery); }
   catch {
    try { snapshot=await getDocsFromCache(servicesQuery); }
-   catch { return fallback; }
+   catch { return cached; }
   }
   const merged=new Map<string,MinistryCatalogueService>();
   fallback.forEach(service=>merged.set(service.id,service));
@@ -49,11 +51,13 @@ export async function loadMinistryServiceCatalogue():Promise<MinistryCatalogueSe
     price:typeof record.price==="number"?record.price:base?.price??0,
     media:typeof record.media==="string"?record.media:base?.media??"",
     mediaType:record.mediaType==="video"?"video":"image",
-    feeSchedule:base?.feeSchedule?.length?base.feeSchedule:Array.isArray(record.feeSchedule)&&record.feeSchedule.length?record.feeSchedule:undefined,
+    feeSchedule:Array.isArray(record.feeSchedule)?record.feeSchedule as MinistryFeeRecord[]:base?.feeSchedule,
     active:true,
    } as MinistryCatalogueService;
    merged.set(item.id,service);
   });
-  return [...merged.values()].filter(service=>service.active);
- } catch { return fallback; }
+  const result=[...merged.values()].filter(service=>service.active);
+  try{if(typeof window!=="undefined")window.localStorage.setItem(cacheKey,JSON.stringify(result));}catch{}
+  return result;
+ } catch { return cached; }
 }

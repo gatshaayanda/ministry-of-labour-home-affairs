@@ -22,6 +22,9 @@ const secondary: React.CSSProperties = { background:"#fff", color:"#202b3c", bor
 type CitizenEnquiryDraft = MinistryCitizenEnquiryDraft;
 type AccountSection = "overview"|"services"|"activity"|"profile";
 const CITIZEN_SAVED_SERVICES_KEY = "ministry:citizen-saved-services:v1";
+const citizenHistoryKey=(uid:string)=>"ministry:citizen-history:v1:"+encodeURIComponent(uid);
+function readCitizenHistory(uid:string):Array<MinistryCloudRequest & {id:string}>{try{const raw=window.localStorage.getItem(citizenHistoryKey(uid));const value=raw?JSON.parse(raw):[];return Array.isArray(value)?value:[]}catch{return []}}
+function saveCitizenHistory(uid:string,items:Array<MinistryCloudRequest & {id:string}>){try{window.localStorage.setItem(citizenHistoryKey(uid),JSON.stringify(items))}catch{}}
 const emptyDraft:CitizenEnquiryDraft = {fullName:"",email:"",phone:"",message:"",preferredLanguage:"en"};
 const serviceCardDescription=(description:string)=>description.replace(/\s*This is guidance and enquiry support only; it is not an official government fee or confirmation of an application outcome\.?/gi,"").trim();
 
@@ -85,7 +88,7 @@ export default function CitizenAccountPage() {
    if(!uid||auth.currentUser?.isAnonymous)return;
    const [cloudResult,pendingResult]=await Promise.allSettled([loadMyMinistryRequests(uid),loadPendingMinistryCitizenRequests(uid)]);
    if(auth.currentUser?.uid!==uid)return;
-   if(cloudResult.status==="fulfilled")setRequests(cloudResult.value);
+   if(cloudResult.status==="fulfilled"){setRequests(cloudResult.value);saveCitizenHistory(uid,cloudResult.value)}
    if(pendingResult.status==="fulfilled")setPendingRequests(pendingResult.value);
    if(cloudResult.status==="rejected"||pendingResult.status==="rejected")setError("Some saved account information could not be opened on this device. Reconnect and try again.");
    else setError("");
@@ -97,7 +100,7 @@ export default function CitizenAccountPage() {
    lastCitizenUid=nextCitizenUid;
    if(!current||current.isAnonymous){setDraftStorageUid(null);setEnquiryDrafts(loadMinistryCitizenDrafts(null));setUser(null);setRequests([]);void loadPendingMinistryCitizenRequests().then(setPendingRequests).catch(()=>setPendingRequests([]));setAuthReady(true);return;}
    setDraftStorageUid(current.uid);setEnquiryDrafts(loadMinistryCitizenDrafts(current.uid,current.email));
-   setRequests([]);setPendingRequests([]);setAuthReady(false);
+   setRequests(readCitizenHistory(current.uid));setPendingRequests([]);setAuthReady(false);
    setUser({name:current.displayName||"Citizen",email:current.email||""});
    try{
     await refreshCitizenData();
