@@ -93,6 +93,10 @@ async function precacheShell() {
       } else if (path === "/admin") {
         if (!isSafeAdminShell(request, response)) throw new Error("The Ministry Briefcase access shell is not safe to cache.");
         await shell.put(request, response.clone());
+      } else if (path === "/admin/news") {
+        // News Desk HTML is a private staff shell; validate it before caching.
+        if (!isSafeAdminShell(request, response)) continue;
+        await shell.put(request, response.clone());
       } else if (required) {
         await shell.put(request, response.clone());
       } else {
