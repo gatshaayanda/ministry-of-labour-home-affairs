@@ -51,7 +51,7 @@ self.addEventListener("notificationclick", (event) => {
   }));
 });
 
-const CACHE_VERSION = "ministry-os-shell-v12";
+const CACHE_VERSION = "ministry-os-shell-v13";
 const MEDIA_CACHE = "ministry-os-media-v4";
 const SHELL_CACHE = CACHE_VERSION;
 const STATIC_LIMIT = 100;
@@ -223,7 +223,7 @@ function isSafeAdminShell(request, response) {
   let responseOrigin = self.location.origin;
   try { if (response.url) responseOrigin = new URL(response.url).origin; } catch { return false; }
   return request.method === "GET"
-    && url.pathname === "/admin"
+    && (url.pathname === "/admin" || url.pathname === "/admin/news")
     && !request.headers.has("authorization")
     && response.type === "basic"
     && responseOrigin === self.location.origin
