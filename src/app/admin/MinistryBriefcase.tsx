@@ -19,15 +19,19 @@ const label=(v:string)=>statuses.find(x=>x.value===v)?.label||v.replaceAll("_","
 type BriefcaseSnapshot={uid:string;capturedAt:string;services:Service[];enquiries:Enquiry[]};
 type PendingEnquiryUpdate={id:string;requestId:string;status:string;staffResponse:string;createdAt:string;notifyCitizen:boolean};
 type PendingServiceChange={id:string;serviceId:string;payload:Record<string,unknown>;createdAt:string};
+type PendingEnquiryDelete={id:string;requestId:string;createdAt:string};
 const snapshotKey=(uid:string)=>"ministry-briefcase-snapshot-v1:"+uid;
 const queueKey=(uid:string)=>"ministry-briefcase-outbox-v1:"+uid;
 const serviceQueueKey=(uid:string)=>"ministry-briefcase-service-outbox-v1:"+uid;
+const deleteQueueKey=(uid:string)=>"ministry-briefcase-delete-outbox-v1:"+uid;
 function readStaffSnapshot(uid:string):BriefcaseSnapshot|null{try{const value=localStorage.getItem(snapshotKey(uid));if(!value)return null;const parsed=JSON.parse(value) as BriefcaseSnapshot;return parsed.uid===uid&&Array.isArray(parsed.services)&&Array.isArray(parsed.enquiries)?parsed:null}catch{return null}}
 function writeStaffSnapshot(snapshot:BriefcaseSnapshot){try{localStorage.setItem(snapshotKey(snapshot.uid),JSON.stringify(snapshot))}catch{}}
 function readStaffQueue(uid:string):PendingEnquiryUpdate[]{try{const value=localStorage.getItem(queueKey(uid));if(!value)return[];const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed.filter(x=>x&&typeof x.id==="string"&&typeof x.requestId==="string"):[]}catch{return[]}}
 function writeStaffQueue(uid:string,items:PendingEnquiryUpdate[]){localStorage.setItem(queueKey(uid),JSON.stringify(items))}
 function readStaffServiceQueue(uid:string):PendingServiceChange[]{try{const value=localStorage.getItem(serviceQueueKey(uid));const parsed=value?JSON.parse(value):[];return Array.isArray(parsed)?parsed.filter(x=>x&&typeof x.id==="string"&&typeof x.serviceId==="string"):[]}catch{return[]}}
 function writeStaffServiceQueue(uid:string,items:PendingServiceChange[]){localStorage.setItem(serviceQueueKey(uid),JSON.stringify(items))}
+function readStaffDeleteQueue(uid:string):PendingEnquiryDelete[]{try{const value=localStorage.getItem(deleteQueueKey(uid));const parsed=value?JSON.parse(value):[];return Array.isArray(parsed)?parsed.filter(x=>x&&typeof x.id==="string"&&typeof x.requestId==="string"):[]}catch{return[]}}
+function writeStaffDeleteQueue(uid:string,items:PendingEnquiryDelete[]){localStorage.setItem(deleteQueueKey(uid),JSON.stringify(items))}
 function awaitStaffWrite<T>(promise:Promise<T>,timeoutMs=12000):Promise<T>{return new Promise((resolve,reject)=>{const timer=window.setTimeout(()=>reject(new Error("Ministry connection timed out; keep this update in the local outbox.")),timeoutMs);promise.then(value=>{window.clearTimeout(timer);resolve(value)},error=>{window.clearTimeout(timer);reject(error)})})}
 
 export default function MinistryBriefcase(){
@@ -40,7 +44,7 @@ export default function MinistryBriefcase(){
   const uid=user?.uid??(demoOffline?demoUid:null);
   if(!uid)throw new Error("Open the Briefcase using the admin demo access or an authorised Ministry staff account.");
   setOnline(navigator.onLine&&!demoOffline);
-  setPendingCount(readStaffQueue(uid).length+readStaffServiceQueue(uid).length);
+  setPendingCount(readStaffQueue(uid).length+readStaffServiceQueue(uid).length+readStaffDeleteQueue(uid).length);
   if(demoOffline||!navigator.onLine){
    const cached=readStaffSnapshot(uid);
    if(!cached)throw new Error("No saved offline Briefcase is available on this device. Connect once, enter demo access and allow the workspace to load before going offline.");
@@ -59,7 +63,7 @@ export default function MinistryBriefcase(){
    const serviceQueue=readStaffServiceQueue(uid);serviceQueue.forEach(operation=>map.set(operation.serviceId,{...(map.get(operation.serviceId)||{}),...operation.payload,id:operation.serviceId} as Service));
    const nextServices=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name));
    const queued=readStaffQueue(uid);
-   const nextEnquiries=r.docs.map(x=>{const item={id:x.id,...x.data(),originalStatus:String(x.data().status||"submitted")} as Enquiry;const pending=queued.find(operation=>operation.requestId===item.id);return pending?{...item,status:pending.status,staffResponse:pending.staffResponse,pendingSync:true}:item}).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+   const nextEnquiries=r.docs.map(x=>{const item={id:x.id,...x.data(),originalStatus:String(x.data().status||"submitted")} as Enquiry;const pending=queued.find(operation=>operation.requestId===item.id);return pending?{...item,status:pending.status,staffResponse:pending.staffResponse,pendingSync:true}:item}).filter(item=>!pendingDeletes.has(item.id)).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
    const snapshot:BriefcaseSnapshot={uid,capturedAt:new Date().toISOString(),services:nextServices,enquiries:nextEnquiries};
    writeStaffSnapshot(snapshot);setSnapshotTime(snapshot.capturedAt);setServices(nextServices);setEnquiries(nextEnquiries);
   }catch{
@@ -97,7 +101,14 @@ export default function MinistryBriefcase(){
   catch(error){const code=typeof error==="object"&&error!==null&&"code"in error?String((error as {code?:unknown}).code):"";if(!navigator.onLine||code.includes("unavailable")||code.includes("deadline-exceeded"))saveLocal();else setNotice("The service could not be archived.")}
   finally{setSaving(false)}
  }
- async function deleteEnquiry(item:Enquiry){if(!window.confirm(`Delete the test enquiry from ${item.fullName||"this citizen"}?`))return;setSaving(true);setNotice("");try{await deleteDoc(doc(db,"serviceRequests",item.id));setEnquiries(rows=>rows.filter(x=>x.id!==item.id));const staff=auth.currentUser;const uid=staff?.uid??(demoOffline?demoUid:null);const cached=uid?readStaffSnapshot(uid):null;if(cached)writeStaffSnapshot({...cached,capturedAt:new Date().toISOString(),enquiries:cached.enquiries.filter(x=>x.id!==item.id)});setNotice("Test enquiry deleted.")}catch{setNotice("Could not delete the enquiry. Check Firestore permissions.")}finally{setSaving(false)}}
+ async function deleteEnquiry(item:Enquiry){
+  if(!window.confirm(`Delete the test enquiry from ${item.fullName||"this citizen"}?`))return;setSaving(true);setNotice("");
+  const staff=auth.currentUser,uid=staff?.uid??(demoOffline?demoUid:null);if(!uid){setSaving(false);setNotice("Open the Briefcase using the admin demo access or an authorised Ministry staff account.");return}
+  const saveLocal=()=>{setEnquiries(rows=>rows.filter(x=>x.id!==item.id));const cached=readStaffSnapshot(uid);if(cached)writeStaffSnapshot({...cached,capturedAt:new Date().toISOString(),enquiries:cached.enquiries.filter(x=>x.id!==item.id)});if(!demoOffline){const q=readStaffDeleteQueue(uid).filter(x=>x.requestId!==item.id);q.push({id:"delete-"+uid+"-"+item.id+"-"+Date.now().toString(36),requestId:item.id,createdAt:new Date().toISOString()});writeStaffDeleteQueue(uid,q);setPendingCount(readStaffQueue(uid).length+readStaffServiceQueue(uid).length+q.length)}setNotice(demoOffline?"Test enquiry removed from this local demo workspace.":"Enquiry removal saved on this device and awaiting synchronisation.")};
+  try{if(!navigator.onLine||demoOffline){saveLocal();return}await awaitStaffWrite(deleteDoc(doc(db,"serviceRequests",item.id)));setEnquiries(rows=>rows.filter(x=>x.id!==item.id));const cached=readStaffSnapshot(uid);if(cached)writeStaffSnapshot({...cached,capturedAt:new Date().toISOString(),enquiries:cached.enquiries.filter(x=>x.id!==item.id)});setNotice("Test enquiry deleted.")}
+  catch(error){const code=typeof error==="object"&&error!==null&&"code"in error?String((error as {code?:unknown}).code):"";if(!navigator.onLine||code.includes("unavailable")||code.includes("deadline-exceeded"))saveLocal();else setNotice("Could not delete the enquiry. Check Firestore permissions.")}
+  finally{setSaving(false)}
+ }
  async function recordStaffAudit(operation:PendingEnquiryUpdate,uid:string){const ref=doc(db,"auditLogs",operation.id);const existing=await awaitStaffWrite(getDoc(ref));if(existing.exists())return;await awaitStaffWrite(setDoc(ref,{actorUid:uid,action:"citizen-enquiry-updated",targetId:operation.requestId,status:operation.status,responseChanged:operation.notifyCitizen,createdAt:operation.createdAt}))}
  async function notifyCitizen(requestId:string){const staff=auth.currentUser;if(!staff||staff.isAnonymous)return;try{const token=await getIdToken(staff,true);await fetch("/api/notifications/citizen/request-updated",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({requestId})})}catch{}}
  async function saveEnquiry(item:Enquiry){
@@ -130,11 +141,12 @@ export default function MinistryBriefcase(){
  }
  async function syncStaffOutbox(){
   const staff=auth.currentUser;if(!staff||staff.isAnonymous||!navigator.onLine)return;
-  const serviceQueue=readStaffServiceQueue(staff.uid),queued=readStaffQueue(staff.uid);if(!serviceQueue.length&&!queued.length){setPendingCount(0);return}
+  const serviceQueue=readStaffServiceQueue(staff.uid),queued=readStaffQueue(staff.uid),deleteQueue=readStaffDeleteQueue(staff.uid);if(!serviceQueue.length&&!queued.length&&!deleteQueue.length){setPendingCount(0);return}
   try{const role=await awaitStaffWrite(getDoc(doc(db,"admins",staff.uid)));if(role.metadata.fromCache||!role.exists()||!["owner","admin","staff"].includes(String(role.data().role||"").toLowerCase())){setNotice("Pending updates were kept on this device. This account no longer has Ministry staff permission.");return}
-   let remainingServices=[...serviceQueue];for(const op of serviceQueue){try{await awaitStaffWrite(setDoc(doc(db,"ministryServices",op.serviceId),{...op.payload,updatedAt:serverTimestamp()},{merge:true}));remainingServices=remainingServices.filter(v=>v.id!==op.id);writeStaffServiceQueue(staff.uid,remainingServices);setPendingCount(remainingServices.length+readStaffQueue(staff.uid).length)}catch{break}}
-   let remaining=[...queued];for(const op of queued){try{await awaitStaffWrite(updateDoc(doc(db,"serviceRequests",op.requestId),{status:op.status,staffResponse:op.staffResponse,staffResponseUpdatedAt:serverTimestamp(),staffUpdatedAt:serverTimestamp(),updatedAt:op.createdAt}));await recordStaffAudit(op,staff.uid);remaining=remaining.filter(v=>v.id!==op.id);writeStaffQueue(staff.uid,remaining);setPendingCount(remainingServices.length+remaining.length);if(op.notifyCitizen)await notifyCitizen(op.requestId)}catch{break}}
-   if(remainingServices.length!==serviceQueue.length||remaining.length!==queued.length){await refresh();setNotice(remainingServices.length||remaining.length?"Some changes synchronised. Remaining changes are still pending.":"All pending Briefcase changes synchronised.")}
+   let remainingServices=[...serviceQueue];for(const op of serviceQueue){try{await awaitStaffWrite(setDoc(doc(db,"ministryServices",op.serviceId),{...op.payload,updatedAt:serverTimestamp()},{merge:true}));remainingServices=remainingServices.filter(v=>v.id!==op.id);writeStaffServiceQueue(staff.uid,remainingServices);setPendingCount(remainingServices.length+readStaffQueue(staff.uid).length+readStaffDeleteQueue(staff.uid).length)}catch{break}}
+   let remaining=[...queued];for(const op of queued){try{await awaitStaffWrite(updateDoc(doc(db,"serviceRequests",op.requestId),{status:op.status,staffResponse:op.staffResponse,staffResponseUpdatedAt:serverTimestamp(),staffUpdatedAt:serverTimestamp(),updatedAt:op.createdAt}));await recordStaffAudit(op,staff.uid);remaining=remaining.filter(v=>v.id!==op.id);writeStaffQueue(staff.uid,remaining);setPendingCount(remainingServices.length+remaining.length+readStaffDeleteQueue(staff.uid).length);if(op.notifyCitizen)await notifyCitizen(op.requestId)}catch{break}}
+   let remainingDeletes=[...deleteQueue];for(const op of deleteQueue){try{await awaitStaffWrite(deleteDoc(doc(db,"serviceRequests",op.requestId)));remainingDeletes=remainingDeletes.filter(item=>item.id!==op.id);writeStaffDeleteQueue(staff.uid,remainingDeletes);setPendingCount(remainingServices.length+remaining.length+remainingDeletes.length)}catch{break}}
+   if(remainingServices.length!==serviceQueue.length||remaining.length!==queued.length||remainingDeletes.length!==deleteQueue.length){await refresh();setNotice(remainingServices.length||remaining.length||remainingDeletes.length?"Some changes synchronised. Remaining changes are still pending.":"All pending Briefcase changes synchronised.")}
   }catch{setNotice("Could not synchronise Briefcase changes. They remain saved on this device.")}
  }
 
