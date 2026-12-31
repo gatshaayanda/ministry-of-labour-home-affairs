@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
 const account = readFileSync("src/app/account/page.tsx", "utf8");
+const offlineAccountRoute = readFileSync("src/app/offline/account/page.tsx", "utf8");
 const accountCss = readFileSync("src/app/citizen-account.css", "utf8");
 const homepage = readFileSync("src/app/page.tsx", "utf8");
 const cloud = readFileSync("src/lib/ministry-citizen-cloud.ts", "utf8");
@@ -8,6 +9,10 @@ const catalogue = readFileSync("src/lib/ministry-service-catalogue.ts", "utf8");
 const notificationRegister = readFileSync("src/app/api/notifications/citizen/register/route.ts", "utf8");
 const notificationUpdate = readFileSync("src/app/api/notifications/citizen/request-updated/route.ts", "utf8");
 
+if (!offlineAccountRoute.includes('export { default } from "../../account/page";')) {
+  console.error("Citizen Account verification failed: offline recovery must render the same full Citizen Account experience, not a reduced saved-enquiries screen.");
+  process.exit(1);
+}
 const requiredAccountMarkers = [
   'export default function CitizenAccountPage',
   'import "../citizen-account.css";',
