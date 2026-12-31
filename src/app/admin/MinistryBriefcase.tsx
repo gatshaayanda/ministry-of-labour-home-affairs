@@ -49,7 +49,7 @@ export default function MinistryBriefcase(){
    const cached=readStaffSnapshot(uid);
    if(!cached)throw new Error("No saved offline Briefcase is available on this device. Connect once, enter demo access and allow the workspace to load before going offline.");
    const serviceQueue=readStaffServiceQueue(uid),queued=readStaffQueue(uid),pendingDeletes=new Set(readStaffDeleteQueue(uid).map(item=>item.requestId));
-   setServices(cached.services.map(item=>{const pending=serviceQueue.find(operation=>operation.serviceId===item.id);return pending?{...item,...pending.payload,id:item.id,pendingSync:true}:item}));
+   const pendingServices=new Map<string,Service>(cached.services.map(item=>[item.id,item]));serviceQueue.forEach(operation=>pendingServices.set(operation.serviceId,{...(pendingServices.get(operation.serviceId)||{}),...operation.payload,id:operation.serviceId,pendingSync:true} as Service));setServices([...pendingServices.values()].sort((a,b)=>a.name.localeCompare(b.name)));
    setEnquiries(cached.enquiries.filter(item=>!pendingDeletes.has(item.id)).map(item=>{const pending=queued.find(operation=>operation.requestId===item.id);return pending?{...item,status:pending.status,staffResponse:pending.staffResponse,pendingSync:true}:item}));
    setSnapshotTime(cached.capturedAt);
    setError("Offline workspace · Saved "+new Date(cached.capturedAt).toLocaleString()+". Changes remain on this device until synchronised.");
@@ -70,7 +70,7 @@ export default function MinistryBriefcase(){
    const cached=readStaffSnapshot(uid);
    if(!cached)throw new Error("No saved offline Briefcase is available on this device. Connect once while signed in to prepare it.");
    const serviceQueue=readStaffServiceQueue(uid),queued=readStaffQueue(uid),pendingDeletes=new Set(readStaffDeleteQueue(uid).map(item=>item.requestId));
-   setServices(cached.services.map(item=>{const pending=serviceQueue.find(operation=>operation.serviceId===item.id);return pending?{...item,...pending.payload,id:item.id,pendingSync:true}:item}));
+   const pendingServices=new Map<string,Service>(cached.services.map(item=>[item.id,item]));serviceQueue.forEach(operation=>pendingServices.set(operation.serviceId,{...(pendingServices.get(operation.serviceId)||{}),...operation.payload,id:operation.serviceId,pendingSync:true} as Service));setServices([...pendingServices.values()].sort((a,b)=>a.name.localeCompare(b.name)));
    setEnquiries(cached.enquiries.filter(item=>!pendingDeletes.has(item.id)).map(item=>{const pending=queued.find(operation=>operation.requestId===item.id);return pending?{...item,status:pending.status,staffResponse:pending.staffResponse,pendingSync:true}:item}));
    setSnapshotTime(cached.capturedAt);
    setError("Offline workspace · Saved "+new Date(cached.capturedAt).toLocaleString()+". Changes remain on this device until synchronised.");
