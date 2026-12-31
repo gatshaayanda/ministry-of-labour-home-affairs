@@ -23,6 +23,7 @@ const newsEditor = read("../src/app/admin/news/NewsEditor.tsx");
 const publicNewsCache = read("../src/lib/ministry-news-cache.ts");
 const publicNewsArchive = read("../src/app/news/page.tsx");
 const adminGate = read("../src/app/admin/admin-gate.tsx");
+const firebaseClient = read("../src/lib/firebase/client.ts");
 const ministryAccount = read("../src/app/account/page.tsx");
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
@@ -40,6 +41,8 @@ check(publicNewsCache.includes("ministry:public-news-snapshot:v1") && publicNews
 check(adminGate.includes("ministry-verified-staff-v1") && adminGate.includes("saved?.uid===next.uid") && adminGate.includes("!snap.metadata.fromCache"), "offline Briefcase access must use a same-device previously verified staff identity and refresh role verification online");
 check(adminGate.includes('getDocFromServer(doc(db,"admins",result.user.uid))') && adminGate.includes("!snap.metadata.fromCache&&snap.exists()"), "staff Google sign-in must verify the role from the server instead of rejecting an initial empty Firestore cache snapshot");
 check(adminGate.includes("Google staff sign-in needs an internet connection") && adminGate.includes("Offline · Google staff sign-in needs a connection") && adminGate.includes("ministry-verified-staff-v1"), "the staff gate must clearly explain that first-time Google sign-in needs connectivity while preserving same-device previously verified access");
+check(firebaseClient.includes("initializeAuth(app") && firebaseClient.includes("indexedDBLocalPersistence") && firebaseClient.includes("browserLocalPersistence") && firebaseClient.includes("inMemoryPersistence"), "Firebase Auth must persist the existing staff identity across browser and installed-PWA restarts");
+check(adminGate.includes('code==="auth/network-request-failed"||!navigator.onLine') && adminGate.includes("Connection unavailable. Google staff sign-in requires an internet connection."), "staff sign-in must translate offline Firebase network failures into clear recovery guidance");
 check(adminGate.includes("readPreparedDemoUid()") && adminGate.includes("setDemoOffline(true)") && adminGate.includes("signInDemo()") && briefcase.includes("readStaffSnapshot(uid)"), "the prepared demo login must open the same-device cached Briefcase while offline");
 check(sw.includes('else if (path === "/admin")') && sw.includes("isSafeAdminShell(request, response)") && sw.includes('if (path === "/admin") return await cache.match(request) || await cache.match("/admin") || Response.error();'), "the safe Ministry staff login shell must be cached and restored at /admin when offline");
 
