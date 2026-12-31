@@ -51,7 +51,7 @@ self.addEventListener("notificationclick", (event) => {
   }));
 });
 
-const CACHE_VERSION = "ministry-os-shell-v13";
+const CACHE_VERSION = "ministry-os-shell-v14";
 const MEDIA_CACHE = "ministry-os-media-v4";
 const SHELL_CACHE = CACHE_VERSION;
 const STATIC_LIMIT = 100;
@@ -76,7 +76,7 @@ async function precacheShell() {
   const discovered = new Set();
 
   for (const path of APP_SHELL) {
-    const required = path === "/" || path === "/account" || path === "/offline" || path === "/offline/account" || path === "/admin";
+    const required = path === "/" || path === "/account" || path === "/offline" || path === "/offline/account" || path === "/admin" || path === "/news";
     try {
       const request = new Request(path, { cache: "reload" });
       const response = await fetch(request);
@@ -281,8 +281,9 @@ async function networkFirstNavigation(request, event) {
       const cache = await caches.open(SHELL_CACHE);
       const path = new URL(request.url).pathname;
       if (path === "/account") return await cache.match("/account") || await cache.match("/offline/account") || Response.error();
+      if (path === "/news") return await cache.match("/news") || await cache.match("/") || Response.error();
       if (path === "/admin") return await cache.match(request) || await cache.match("/admin") || Response.error();
-      return await cache.match(request) || await cache.match("/") || await cache.match("/offline") || Response.error();
+      return await cache.match(request) || await cache.match(new URL(request.url).pathname) || await cache.match("/") || await cache.match("/offline") || Response.error();
     } catch {
       return Response.error();
     }
