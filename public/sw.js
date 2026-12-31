@@ -267,12 +267,17 @@ async function networkFirstNavigation(request, event) {
           // Cache quota failures must not affect the live navigation response.
         }
       }).catch(() => {});
-    } else if (response.status >= 500) {
-      // A transient server failure should not blank a previously cached public page.
+    } else if (!response.ok) {
+      // An error-status navigation response (including navigation-preload failures)
+      // must not hide a previously cached public newsroom shell.
       try {
         const cache = await caches.open(SHELL_CACHE);
         const cached = await cache.match(request);
         if (cached) return cached;
+        if (new URL(request.url).pathname === "/news") {
+          const newsroom = await cache.match("/news");
+          if (newsroom) return newsroom;
+        }
       } catch {}
     }
     return response;
