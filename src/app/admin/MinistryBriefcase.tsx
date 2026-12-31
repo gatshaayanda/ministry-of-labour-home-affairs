@@ -59,7 +59,7 @@ export default function MinistryBriefcase(){
    const[s,r]=await Promise.all([getDocs(collection(db,"ministryServices")),getDocs(collection(db,"serviceRequests"))]);
    const map=new Map<string,Service>();
    MINISTRY_PRESET.data.services.forEach(x=>map.set(x.id,{...x,status:"published"} as Service));
-   s.docs.forEach(x=>{const record=x.data();const base=map.get(x.id);map.set(x.id,{...base,...record,id:x.id,feeSchedule:base?.feeSchedule?.length?base.feeSchedule:Array.isArray(record.feeSchedule)&&record.feeSchedule.length?record.feeSchedule:undefined} as Service)});
+   s.docs.forEach(x=>{const record=x.data();const base=map.get(x.id);map.set(x.id,{...base,...record,id:x.id,feeSchedule:Array.isArray(record.feeSchedule)?record.feeSchedule:base?.feeSchedule} as Service)});
    const serviceQueue=readStaffServiceQueue(uid);serviceQueue.forEach(operation=>map.set(operation.serviceId,{...(map.get(operation.serviceId)||{}),...operation.payload,id:operation.serviceId} as Service));
    const nextServices=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name));
    const queued=readStaffQueue(uid);const pendingDeletes=new Set(readStaffDeleteQueue(uid).map(item=>item.requestId));

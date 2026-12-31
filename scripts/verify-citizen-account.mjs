@@ -76,6 +76,7 @@ if (account.includes("saveMinistryCitizenRequest(")) {
   console.error("Citizen Account verification failed: use the local-first outbox, not a blocking direct Firestore write.");
   process.exit(1);
 }
+if (!catalogue.includes("feeSchedule:Array.isArray(record.feeSchedule)?record.feeSchedule:base?.feeSchedule") || !readFileSync("src/app/admin/MinistryBriefcase.tsx", "utf8").includes("feeSchedule:Array.isArray(record.feeSchedule)?record.feeSchedule:base?.feeSchedule")) { console.error("Citizen Account verification failed: Firestore fee schedules must override bundled fallback fees consistently in the citizen catalogue and staff Briefcase, including an intentionally empty published schedule."); process.exit(1); }
 if (!catalogue.includes("MINISTRY_PRESET.data.services.filter(service=>service.active)") || !catalogue.includes("export const MINISTRY_BUNDLED_SERVICES") || !account.includes("MINISTRY_BUNDLED_SERVICES")) {
   console.error("Citizen Account verification failed: shared published service catalogue must supply the active bundled services.");
   process.exit(1);
