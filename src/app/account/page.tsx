@@ -133,7 +133,7 @@ export default function CitizenAccountPage() {
    const result=await syncMinistryCitizenOutbox(uid);
    const [cloudResult,pendingResult]=await Promise.allSettled([loadMyMinistryRequests(uid),loadPendingMinistryCitizenRequests(uid)]);
    if(auth.currentUser?.uid!==uid)return;
-   if(cloudResult.status==="fulfilled")setRequests(cloudResult.value);
+   if(cloudResult.status==="fulfilled"){setRequests(cloudResult.value);saveCitizenHistory(uid,cloudResult.value)}
    if(pendingResult.status==="fulfilled")setPendingRequests(pendingResult.value);
    if(pendingResult.status==="rejected"){setError("Your saved enquiries could not be opened on this device. Please try again.");return;}
    if(cloudResult.status==="rejected"){setError("Your submitted enquiry history could not be refreshed. Reconnect and try again.");return;}
@@ -187,7 +187,7 @@ export default function CitizenAccountPage() {
     if(auth.currentUser?.uid!==currentUser.uid)return;
     const [cloud,pending]=await Promise.all([loadMyMinistryRequests(currentUser.uid),loadPendingMinistryCitizenRequests(currentUser.uid)]);
     if(auth.currentUser?.uid!==currentUser.uid)return;
-    setRequests(cloud);setPendingRequests(pending);
+    setRequests(cloud);saveCitizenHistory(currentUser.uid,cloud);setPendingRequests(pending);
     if(!pending.some(item=>item.id===id))setEnquiryStage("submitted");
     else setError(result.error==="offline"?"Your enquiry is saved on this device. Reconnect to send it.":result.error==="sign-in-required"?"Sign in to send your saved enquiry.":"Your enquiry is still saved on this device. Please retry when your connection is ready.");
    }).catch(e=>{if(auth.currentUser?.uid===currentUser.uid)setError("Your enquiry is saved on this device. Reconnect to send it.");});

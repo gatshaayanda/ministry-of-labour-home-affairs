@@ -75,6 +75,7 @@ if (!catalogue.includes("MINISTRY_PRESET.data.services.filter(service=>service.a
   console.error("Citizen Account verification failed: shared published service catalogue must supply the active bundled services.");
   process.exit(1);
 }
+if (!account.includes("saveCitizenHistory(uid,cloudResult.value)") || !account.includes("saveCitizenHistory(currentUser.uid,cloud)") || !account.includes("citizenHistoryKey=(uid:string)=>\"ministry:citizen-history:v1:\"+encodeURIComponent(uid)")) { console.error("Citizen Account verification failed: successful cloud reads and reconnect sync must update the local history cache under the signed-in UID."); process.exit(1); }
 if (!account.includes("loadMinistryCitizenDrafts") || !account.includes("saveMinistryCitizenDrafts") || !account.includes("draftStorageUid") || !cloud.includes("LEGACY_OUTBOX_KEY") || !cloud.includes("outboxSyncPromises") || !cloud.includes("indexedDB.open(OUTBOX_DB_NAME, OUTBOX_DB_VERSION)") || !cloud.includes("export async function loadPendingMinistryCitizenRequests") || !cloud.includes("record?.uid === uid") || !cloud.includes("describeFirestoreFailure") || !cloud.includes("citizen profile write") || !cloud.includes("service request write")) {
   console.error("Citizen Account verification failed: local request outbox and serial synchronisation must remain available.");
   process.exit(1);
