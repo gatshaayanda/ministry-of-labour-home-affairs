@@ -53,6 +53,9 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   const promptRef = useRef<InstallPromptEvent | null>(null);
   const embeddedActionRef = useRef<HTMLButtonElement | null>(null);
   const reloadForUpdate = useRef(false);
+  const registrationRef = useRef<ServiceWorkerRegistration | null>(null);
+  const [shellRefreshing, setShellRefreshing] = useState(false);
+  const [shellMessage, setShellMessage] = useState("");
   const [installState, setInstallState] = useState<InstallState>(initialEmbedded ? "embedded" : "hidden");
   const [updateReady, setUpdateReady] = useState<ServiceWorker | null>(null);
   const [embeddedAndroid, setEmbeddedAndroid] = useState(initialEmbedded && initialAndroid);
@@ -124,6 +127,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       if (!("serviceWorker" in navigator)) return;
       try {
         registration = await navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
+        registrationRef.current = registration;
         if (!active) return;
         inspect();
         registration.addEventListener("updatefound", () => {
@@ -193,6 +197,45 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       });
   }
 
+  async function refreshAppShell() {
+    if (!navigator.onLine) {
+      setShellMessage("Connect to the internet to refresh the app shell.");
+      return;
+    }
+    setShellRefreshing(true);
+    setShellMessage("Checking for the latest Ministry app shell…");
+    try {
+      let registration = registrationRef.current;
+      if (!registration) registration = await navigator.serviceWorker.getRegistration() || null;
+      if (!registration) registration = await navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
+      registrationRef.current = registration;
+      await registration.update();
+      if (registration.waiting) {
+        setShellMessage("New app shell ready. Applying it…");
+        applyUpdate(registration.waiting);
+        return;
+      }
+      const installing = registration.installing;
+      if (installing) {
+        installing.addEventListener("statechange", () => {
+          if (installing.state === "installed" && registration?.waiting) {
+            setShellMessage("New app shell ready. Applying it…");
+            applyUpdate(registration.waiting);
+          } else if (installing.state === "redundant") {
+            setShellMessage("The update could not be installed. Try again while online.");
+            setShellRefreshing(false);
+          }
+        });
+        return;
+      }
+      setShellMessage("The app shell is current. Reloading…");
+      window.location.reload();
+    } catch {
+      setShellMessage("Could not refresh the app shell. Check your connection and try again.");
+      setShellRefreshing(false);
+    }
+  }
+
   function dismissInstall() {
     setDismissed(true);
     setIosHelpOpen(false);
@@ -208,9 +251,9 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
     }
   }
 
-  function applyUpdate() {
+  function applyUpdate(worker: ServiceWorker | null = updateReady) {
     reloadForUpdate.current = true;
-    try { updateReady?.postMessage({ type: "SKIP_WAITING" }); } catch {}
+    try { worker?.postMessage({ type: "SKIP_WAITING" }); } catch {}
     window.setTimeout(() => {
       if (reloadForUpdate.current) window.location.reload();
     }, 1800);
@@ -245,9 +288,9 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
         <button ref={embeddedActionRef} type="button" onClick={openBrowser}>{embeddedAndroid ? "Open in Chrome" : "Open in browser"}</button>
       </section>
     </div>}
-    {updateReady && <div className="pwaUpdate" role="status" aria-live="polite" aria-atomic="true">
-      <div><strong>Ministry update ready</strong><span>Refresh to load the latest service information and app shell.</span></div>
-      <div className="pwaUpdateActions"><button type="button" className="pwaUpdateDismiss" onClick={() => setUpdateReady(null)}>Later</button><button type="button" className="button buttonPrimary" onClick={applyUpdate}>Refresh</button></div>
-    </div>}
+    <div className="pwaShellRefresh" role="status" aria-live="polite" aria-atomic="true">
+      <div><strong>Ministry app</strong>{shellMessage && <span>{shellMessage}</span>}</div>
+      <button type="button" onClick={() => updateReady ? applyUpdate(updateReady) : void refreshAppShell()} disabled={shellRefreshing}>{shellRefreshing ? "Checking…" : updateReady ? "Apply update" : "Refresh app shell"}</button>
+    </div>
   </></MinistryTranslationBoundary>;
 }
