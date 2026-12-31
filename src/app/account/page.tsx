@@ -123,7 +123,7 @@ export default function CitizenAccountPage() {
   window.addEventListener("offline",onOffline);
   document.addEventListener("visibilitychange",onVisible);
   return()=>{unsubscribe();window.removeEventListener("online",onOnline);window.removeEventListener("offline",onOffline);document.removeEventListener("visibilitychange",onVisible);};
- },[]);
+ },[openDraft]);
  async function connect(){if(!navigator.onLine){setError("Google sign-in needs an internet connection. Your drafts and saved enquiries remain on this device; reconnect to access your account.");return;}setBusy(true);setError("");try{await signInCitizenWithGoogle();}catch{setError("Sign-in could not be completed.");}finally{setBusy(false);}}
  async function retryCitizenOutbox(){
   const uid=auth.currentUser?.uid;
