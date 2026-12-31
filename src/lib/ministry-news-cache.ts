@@ -16,7 +16,7 @@ export function saveMinistryNewsSnapshot<T extends {id:string;slug:string;status
   }else{
    // Firestore's local query cache may be empty or incomplete. Merge it into the
    // last complete saved snapshot instead of erasing articles not in that cache.
-   const merged=new Map<string,MinistryCachedNewsArticle>(previous.items.map(item=>[item.id,item]));
+   const merged=new Map<string,MinistryCachedNewsArticle>(previous.items.map(item=>[item.id,item] as const));
    published.forEach(item=>merged.set(item.id,{...(merged.get(item.id)||{}),...item}));
    snapshotItems=[...merged.values()];
   }
