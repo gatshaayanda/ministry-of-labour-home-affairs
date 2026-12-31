@@ -1,6 +1,6 @@
 "use client";
 import "../citizen-account.css";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
@@ -52,7 +52,7 @@ export default function CitizenAccountPage() {
  function updateCurrentDraft(field:keyof CitizenEnquiryDraft,value:string){if(!selectedServiceId)return;setEnquiryDrafts(current=>({...current,[selectedServiceId]:{...(current[selectedServiceId]||emptyDraft),[field]:value}}));}
  useEffect(()=>{if(!selectedServiceId)return;setEnquiryDrafts(current=>({...current,[selectedServiceId]:{...(current[selectedServiceId]||emptyDraft),preferredLanguage:language}}));},[language,selectedServiceId]);
  function openServiceDirectory(nextTopic?:string){if(nextTopic&&isMinistryCategory(nextTopic))setTopic(nextTopic);setSelectedServiceId(null);setEnquiryStage("editing");setSection("services");}
- function openDraft(serviceId:string){const service=ministryServices.find(item=>item.id===serviceId);if(!service)return;setTopic(service.industry==="Employment Services"||service.industry==="Labour & Workplace"?topics[1]:service.industry==="Immigration & Citizenship"?(service.id==="imm-citizenship"?topics[3]:topics[2]):topics[0]);setSelectedServiceId(serviceId);setEnquiryStage("editing");setSection("services");}
+ const openDraft=useCallback((serviceId:string)=>{const service=ministryServices.find(item=>item.id===serviceId);if(!service)return;setTopic(service.industry==="Employment Services"||service.industry==="Labour & Workplace"?topics[1]:service.industry==="Immigration & Citizenship"?(service.id==="imm-citizenship"?topics[3]:topics[2]):topics[0]);setSelectedServiceId(serviceId);setEnquiryStage("editing");setSection("services");},[ministryServices]);
  function toggleSavedService(serviceId:string){setSavedServiceIds(current=>current.includes(serviceId)?current.filter(id=>id!==serviceId):[...current,serviceId]);}
  function clearDraft(serviceId:string){
   const service=ministryServices.find(item=>item.id===serviceId);
@@ -124,7 +124,7 @@ export default function CitizenAccountPage() {
   document.addEventListener("visibilitychange",onVisible);
   return()=>{unsubscribe();window.removeEventListener("online",onOnline);window.removeEventListener("offline",onOffline);document.removeEventListener("visibilitychange",onVisible);};
  },[]);
- async function connect(){if(!navigator.onLine){setError("Google sign-in needs an internet connection. Your drafts and saved enquiries remain on this device; reconnect to access your account.");return;}setBusy(true);setError("");try{await signInCitizenWithGoogle();}catch(e){setError("Sign-in could not be completed.");}finally{setBusy(false);}}
+ async function connect(){if(!navigator.onLine){setError("Google sign-in needs an internet connection. Your drafts and saved enquiries remain on this device; reconnect to access your account.");return;}setBusy(true);setError("");try{await signInCitizenWithGoogle();}catch{setError("Sign-in could not be completed.");}finally{setBusy(false);}}
  async function retryCitizenOutbox(){
   const uid=auth.currentUser?.uid;
   if(!uid||auth.currentUser?.isAnonymous)return;
@@ -139,7 +139,7 @@ export default function CitizenAccountPage() {
    if(cloudResult.status==="rejected"){setError("Your submitted enquiry history could not be refreshed. Reconnect and try again.");return;}
    if(result.remaining>0){if(result.error&&result.error!=="offline"&&result.error!=="sign-in-required")console.error("Ministry citizen outbox sync failed",result.error);setError(result.error==="offline"?"Your enquiry is saved on this device. Reconnect to send it.":result.error==="sign-in-required"?"Sign in to send your saved enquiry.":"Your enquiry is still saved on this device. Please retry when your connection is ready.");}
    else setError("");
-  }catch(e){if(auth.currentUser?.uid===uid)setError("Your enquiry is still saved on this device. Please try sending it again.");}
+  }catch{if(auth.currentUser?.uid===uid)setError("Your enquiry is still saved on this device. Please try sending it again.");}
  }
  async function submitEnquiry(){
   if(!selectedService||!selectedServiceId)return;
