@@ -76,11 +76,52 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
 
     let active = true;
     let registration: ServiceWorkerRegistration | null = null;
+    let checkInProgress = false;
     const inspect = () => {
-      if (registration?.waiting && navigator.serviceWorker.controller) setUpdateReady(registration.waiting);
+      if (!active || !registration) return;
+      if (registration.waiting && navigator.serviceWorker.controller) {
+        setUpdateReady(registration.waiting);
+        setShellRefreshing(false);
+        setShellMessage("A Ministry update is ready to apply.");
+      } else if (!registration.installing) {
+        setUpdateReady(null);
+        setShellRefreshing(false);
+        setShellMessage("");
+      }
     };
-    const checkUpdates = () => {
-      if (registration && navigator.onLine) void registration.update().then(inspect).catch(() => {});
+    const checkUpdates = async () => {
+      if (!registration || !navigator.onLine || checkInProgress) return;
+      checkInProgress = true;
+      setShellRefreshing(true);
+      setShellMessage("Checking for Ministry updates…");
+      try {
+        await registration.update();
+        if (!active) return;
+        inspect();
+        const installing = registration.installing;
+        if (installing) {
+          await new Promise<void>(resolve => {
+            const finish = () => {
+              if (installing.state === "installed" || installing.state === "redundant") {
+                installing.removeEventListener("statechange", finish);
+                resolve();
+              }
+            };
+            installing.addEventListener("statechange", finish);
+            finish();
+            window.setTimeout(resolve, 30000);
+          });
+        }
+        if (active) inspect();
+      } catch {
+        if (active) {
+          setShellRefreshing(false);
+          setShellMessage("Could not check for updates. Will retry when you reconnect.");
+          window.setTimeout(() => { if (active && !updateReady) setShellMessage(""); }, 5000);
+        }
+      } finally {
+        checkInProgress = false;
+      }
     };
     const onPrompt = (event: Event) => {
       if (environment().standalone) return;
@@ -133,8 +174,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
         registration.addEventListener("updatefound", () => {
           registration?.installing?.addEventListener("statechange", inspect);
         });
-        await registration.update();
-        inspect();
+        await checkUpdates();
       } catch (error) {
         console.error("Ministry offline support could not register.", error);
       }
@@ -197,42 +237,11 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       });
   }
 
-  async function refreshAppShell() {
-    if (!navigator.onLine) {
-      setShellMessage("Connect to the internet to refresh the app shell.");
-      return;
-    }
-    setShellRefreshing(true);
-    setShellMessage("Checking for the latest Ministry app shell…");
-    try {
-      let registration = registrationRef.current;
-      if (!registration) registration = await navigator.serviceWorker.getRegistration() || null;
-      if (!registration) registration = await navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
-      registrationRef.current = registration;
-      await registration.update();
-      if (registration.waiting) {
-        setShellMessage("New app shell ready. Applying it…");
-        applyUpdate(registration.waiting);
-        return;
-      }
-      const installing = registration.installing;
-      if (installing) {
-        installing.addEventListener("statechange", () => {
-          if (installing.state === "installed" && registration?.waiting) {
-            setShellMessage("New app shell ready. Applying it…");
-            applyUpdate(registration.waiting);
-          } else if (installing.state === "redundant") {
-            setShellMessage("The update could not be installed. Try again while online.");
-            setShellRefreshing(false);
-          }
-        });
-        return;
-      }
-      setShellMessage("The app shell is current. Reloading…");
-      window.location.reload();
-    } catch {
-      setShellMessage("Could not refresh the app shell. Check your connection and try again.");
-      setShellRefreshing(false);
+  function refreshAppShell() {
+    const worker = updateReady || registrationRef.current?.waiting || null;
+    if (worker) {
+      setShellMessage("Applying the Ministry update…");
+      applyUpdate(worker);
     }
   }
 
@@ -288,9 +297,9 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
         <button ref={embeddedActionRef} type="button" onClick={openBrowser}>{embeddedAndroid ? "Open in Chrome" : "Open in browser"}</button>
       </section>
     </div>}
-    <div className="pwaShellRefresh" role="status" aria-live="polite" aria-atomic="true">
+    {(shellRefreshing || shellMessage || updateReady) && <div className="pwaShellRefresh" role="status" aria-live="polite" aria-atomic="true">
       <div><strong>Ministry app</strong>{shellMessage && <span>{shellMessage}</span>}</div>
-      <button type="button" onClick={() => updateReady ? applyUpdate(updateReady) : void refreshAppShell()} disabled={shellRefreshing}>{shellRefreshing ? "Checking…" : updateReady ? "Apply update" : "Refresh app shell"}</button>
-    </div>
+      {updateReady && <button type="button" onClick={refreshAppShell}>Apply update</button>}
+    </div>}
   </></MinistryTranslationBoundary>;
 }
