@@ -1347,3 +1347,17 @@ html,body{background:#f4f6fa;color:var(--ministry-ink)}body{font-family:Inter,"S
  border-radius:5px;
  box-shadow:0 0 0 2px #fff!important;
 }
+
+
+/* Ministry Briefcase: concise operational status and identity cues */
+.ministry-briefcase .mb-workspace-status{width:min(1180px,calc(100% - 32px));margin:0 auto 18px;padding:16px 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:center;gap:16px;background:#fff;border:1px solid #dce3ed;border-radius:14px;box-shadow:0 8px 22px rgba(32,43,60,.035)}
+.ministry-briefcase .mb-workspace-status>div{display:grid;gap:5px;min-width:0}
+.ministry-briefcase .mb-workspace-status strong{color:#202b3c;font-size:15px;overflow-wrap:anywhere}
+.ministry-briefcase .mb-workspace-status small{color:#617086;font-size:12px;line-height:1.45}
+.ministry-briefcase .mb-workspace-status>button{min-height:40px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#2458e8;font-weight:750;white-space:nowrap;cursor:pointer}
+.ministry-briefcase .mb-connection-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ministry-briefcase .mb-setting-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.ministry-briefcase .mb-setting-actions a,.ministry-briefcase .mb-setting-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#2458e8;font:inherit;font-size:13px;font-weight:750;text-decoration:none;cursor:pointer}
+.ministry-briefcase .mb-work-link:focus-visible,.ministry-briefcase .mb-nav button:focus-visible,.ministry-briefcase .mb-nav a:focus-visible,.ministry-briefcase .mb-workspace-status button:focus-visible,.ministry-briefcase .mb-setting-actions a:focus-visible,.ministry-briefcase .mb-setting-actions button:focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
+@media(max-width:760px){.ministry-briefcase .mb-workspace-status{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ministry-briefcase .mb-workspace-status>button{justify-self:start}}
+@media(max-width:480px){.ministry-briefcase .mb-workspace-status{padding:14px;gap:12px}.ministry-briefcase .mb-workspace-status strong{font-size:14px}.ministry-briefcase .mb-workspace-status small{font-size:11px}.ministry-briefcase .mb-connection-summary{grid-template-columns:1fr 1fr}}
