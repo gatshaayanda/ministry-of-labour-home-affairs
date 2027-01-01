@@ -13,7 +13,8 @@ function dateValue(value:Article["publishedAt"]){if(!value)return 0;const date=t
 function dateLabel(value:Article["publishedAt"],language:"en"|"tn"="en"){if(!value)return "Latest updates";const date=typeof value==="string"?new Date(value):value.toDate?.();return date&&!Number.isNaN(date.getTime())?new Intl.DateTimeFormat(language==="tn"?"tn-BW":"en-BW",{day:"numeric",month:"short",year:"numeric"}).format(date):"Recently published"}
 export default function MinistryNewsPreview(){
  const[language]=useMinistryLanguage();
- const[article,setArticle]=useState<Article|null>(null);\n const[articleOpen,setArticleOpen]=useState(false);
+ const[article,setArticle]=useState<Article|null>(null);
+ const[articleOpen,setArticleOpen]=useState(false);
  useEffect(()=>{let active=true;void getDocs(query(collection(db,"ministryNews"),where("status","==","published"))).then(snapshot=>{if(!active)return;const items=snapshot.docs.map(doc=>({id:doc.id,...doc.data()} as Article));saveMinistryNewsSnapshot(items,{serverConfirmed:!snapshot.metadata.fromCache});const saved=loadMinistryNewsSnapshot() as Article[];const preferred=snapshot.metadata.fromCache&&saved.length?saved:items;setArticle(preferred.sort((a,b)=>dateValue(b.publishedAt)-dateValue(a.publishedAt))[0]||null)}).catch(()=>{if(active)setArticle((loadMinistryNewsSnapshot() as Article[]).sort((a,b)=>dateValue(b.publishedAt)-dateValue(a.publishedAt))[0]||null)});return()=>{active=false}},[]);
  return <MinistryTranslationBoundary language={language}><section className="ministry-news-card-section" aria-labelledby="ministry-news-card-title"><div className="ministry-news-card-wrap">
   <div className="ministry-news-card-mark" aria-hidden="true"><Newspaper size={24}/></div>
