@@ -70,3 +70,41 @@
 .ca-topic-tabs button[aria-pressed=true] small{opacity:.88}
 .ca-topic-tabs button:focus-visible{outline:3px solid #78a1ff;outline-offset:3px}
 @media(max-width:480px){.ca-masthead{min-height:54px;gap:8px}.ca-brand small{font-size:8px}.ca-brand strong{font-size:12px}.ca-masthead-account{gap:6px;font-size:8px}.ca-masthead-account i{width:38px;height:38px}.citizen-account-shell .ca-nav{top:62px}.citizen-account-shell .ca-hero{padding:12px 1px 15px}.citizen-account-shell .ca-hero h1{font-size:34px}.ca-topic-tabs button{min-height:145px;padding:11px}}
+
+
+/* Citizen Account workspace dashboard — aligned with the Ministry Briefcase overview. */
+.ca-workspace-status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 17px;border:1px solid #dce3ed;border-radius:14px;background:#fff;box-shadow:0 5px 18px #202b3c08;overflow:hidden}
+.ca-workspace-status>div{display:grid;align-content:start;gap:6px;min-width:0;padding:15px 16px;border-right:1px solid #e7ecf3}
+.ca-workspace-status>div:last-child{border-right:0}
+.ca-workspace-status .ca-eyebrow{font-size:9px;letter-spacing:.11em}
+.ca-workspace-status strong{color:#202b3c;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.ca-workspace-status small{color:#536174;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.ca-account-intro{align-items:center}
+.ca-refresh-button{flex:0 0 auto;min-height:42px;padding:9px 14px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#202b3c;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.ca-refresh-button:disabled{opacity:.55;cursor:not-allowed}
+.ca-stat-grid-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ca-overview-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 15px}
+.ca-overview-work{display:flex;flex-direction:column;min-height:100%}
+.ca-overview-work .ca-panel-heading{margin-bottom:14px}
+.ca-overview-pending{display:grid;gap:0}
+.ca-overview-pending article{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #e8edf3}
+.ca-overview-pending article>div{display:grid;gap:5px;min-width:0}
+.ca-overview-pending article strong{color:#202b3c;font-size:14px;line-height:1.35}
+.ca-overview-pending article small{color:#64748b;font-size:10px;overflow-wrap:anywhere}
+.ca-overview-pending article button,.ca-panel-action{flex:0 0 auto;min-height:38px;padding:8px 11px;border:1px solid #d6e0f2;border-radius:9px;background:#f3f6fc;color:#20365e;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.ca-overview-latest{display:grid;gap:6px;margin-top:12px;padding:12px;border:1px solid #dce3ed;border-radius:10px;background:#fbfcfe}
+.ca-overview-latest strong{color:#202b3c;font-size:14px}
+.ca-overview-latest small{color:#64748b;font-size:11px}
+.ca-panel-action{align-self:flex-start;margin-top:auto;padding-inline:13px}
+.ca-work-areas{margin-bottom:15px}
+.ca-work-area-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ca-work-area-grid>button{display:grid;align-content:start;gap:8px;min-width:0;min-height:142px;padding:15px;text-align:left;border:1px solid #dce3ed;border-radius:12px;background:#fbfcfe;color:#202b3c;cursor:pointer}
+.ca-work-area-grid>button>span{color:#2458e8;font-size:9px;font-weight:850;letter-spacing:.1em}
+.ca-work-area-grid>button strong{font-size:14px;line-height:1.35}
+.ca-work-area-grid>button small{color:#536174;font-size:11px;line-height:1.5}
+.ca-work-area-grid>button b{align-self:end;margin-top:auto;color:#2458e8;font-size:11px}
+.ca-work-area-grid>button:disabled{opacity:.55;cursor:not-allowed}
+.ca-work-area-grid>button:focus-visible,.ca-refresh-button:focus-visible,.ca-panel-action:focus-visible{outline:3px solid #78a1ff;outline-offset:3px}
+@media(max-width:900px){.ca-workspace-status{grid-template-columns:repeat(2,minmax(0,1fr))}.ca-workspace-status>div:nth-child(2){border-right:0}.ca-workspace-status>div:nth-child(-n+2){border-bottom:1px solid #e7ecf3}.ca-stat-grid-four{grid-template-columns:repeat(2,minmax(0,1fr))}.ca-work-area-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.ca-overview-columns{grid-template-columns:1fr}.ca-account-intro{align-items:flex-start;flex-direction:column}.ca-refresh-button{width:100%}}
+@media(max-width:420px){.ca-workspace-status>div{padding:12px 10px}.ca-workspace-status strong{font-size:14px}.ca-workspace-status small{font-size:10px}.ca-stat-grid-four{gap:7px}.ca-stat-grid-four .ca-stat{padding:12px 10px}.ca-stat-grid-four .ca-stat span{font-size:9px}.ca-stat-grid-four .ca-stat small{font-size:10px}.ca-work-area-grid{gap:8px}.ca-work-area-grid>button{min-height:150px;padding:12px}}
