@@ -51,7 +51,7 @@ self.addEventListener("notificationclick", (event) => {
   }));
 });
 
-const CACHE_VERSION = "ministry-os-shell-v17";
+const CACHE_VERSION = "ministry-os-shell-v18";
 const MEDIA_CACHE = "ministry-os-media-v4";
 const SHELL_CACHE = CACHE_VERSION;
 const STATIC_LIMIT = 100;
@@ -278,9 +278,14 @@ async function networkFirstNavigation(request, event) {
         const cache = await caches.open(SHELL_CACHE);
         const cached = await cache.match(request);
         if (cached) return cached;
-        if (new URL(request.url).pathname === "/news") {
+        const failedPath = new URL(request.url).pathname;
+        if (failedPath === "/news") {
           const newsroom = await cache.match("/news");
           if (newsroom) return newsroom;
+        }
+        if (failedPath.startsWith("/news/")) {
+          const slug = failedPath.slice("/news/".length).split("/")[0];
+          if (slug) return Response.redirect(new URL("/news?article=" + encodeURIComponent(slug), self.location.origin), 302);
         }
       } catch {}
     }
@@ -291,6 +296,11 @@ async function networkFirstNavigation(request, event) {
       const path = new URL(request.url).pathname;
       if (path === "/account") return await cache.match("/account") || await cache.match("/offline/account") || Response.error();
       if (path === "/news") return await cache.match("/news") || await cache.match("/") || Response.error();
+      if (path.startsWith("/news/")) {
+        const slug = path.slice("/news/".length).split("/")[0];
+        if (slug) return Response.redirect(new URL("/news?article=" + encodeURIComponent(slug), self.location.origin), 302);
+        return await cache.match("/news") || Response.error();
+      }
       if (path === "/admin") return await cache.match(request) || await cache.match("/admin") || Response.error();
       return await cache.match(request) || await cache.match(new URL(request.url).pathname) || await cache.match("/") || await cache.match("/offline") || Response.error();
     } catch {
