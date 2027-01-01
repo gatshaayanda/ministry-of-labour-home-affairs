@@ -1361,3 +1361,12 @@ html,body{background:#f4f6fa;color:var(--ministry-ink)}body{font-family:Inter,"S
 .ministry-briefcase .mb-work-link:focus-visible,.ministry-briefcase .mb-nav button:focus-visible,.ministry-briefcase .mb-nav a:focus-visible,.ministry-briefcase .mb-workspace-status button:focus-visible,.ministry-briefcase .mb-setting-actions a:focus-visible,.ministry-briefcase .mb-setting-actions button:focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
 @media(max-width:760px){.ministry-briefcase .mb-workspace-status{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ministry-briefcase .mb-workspace-status>button{justify-self:start}}
 @media(max-width:480px){.ministry-briefcase .mb-workspace-status{padding:14px;gap:12px}.ministry-briefcase .mb-workspace-status strong{font-size:14px}.ministry-briefcase .mb-workspace-status small{font-size:11px}.ministry-briefcase .mb-connection-summary{grid-template-columns:1fr 1fr}}
+
+/* Offline-readable latest Ministry article in the home news preview */
+.ministry-news-card-link{border:0;background:transparent;padding:4px 0;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ministry-news-card-link:focus-visible{outline:3px solid #8fb0ff;outline-offset:3px;border-radius:4px}
+.ministry-news-card-expanded{flex-basis:100%;width:100%;margin:10px 0 0 62px;padding:14px 16px;border:1px solid #dce3db;border-radius:12px;background:#f7f8f4;color:#163d2d}
+.ministry-news-card-expanded h3{margin:0 0 8px;font-size:17px;line-height:1.35}
+.ministry-news-card-expanded h4{margin:12px 0 5px;font-size:14px}
+.ministry-news-card-expanded p{margin:7px 0;color:#34483d;font-size:13px;line-height:1.65;white-space:pre-wrap}
+@media(max-width:640px){.ministry-news-card-expanded{margin-left:0;padding:12px}.ministry-news-card-expanded h3{font-size:16px}}
