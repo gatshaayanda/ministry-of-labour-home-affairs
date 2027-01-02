@@ -1,5 +1,5 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { browserLocalPersistence, getAuth, indexedDBLocalPersistence, inMemoryPersistence, initializeAuth } from "firebase/auth";
+import { getAuth } from "firebase/auth";
 import { getStorage } from "firebase/storage";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "firebase/firestore";
 const firebaseProjectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "min-of-labour-home-affairs";
@@ -14,18 +14,7 @@ const firebaseConfig = {
 };
 export const hasFirebaseWebConfig = Boolean(firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId && firebaseConfig.appId && firebaseConfig.messagingSenderId);
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-// Persist Firebase identity across browser and installed-PWA restarts so an
-// already authenticated staff session can be restored before offline access.
-export const auth = (() => {
-  try {
-    return initializeAuth(app, {
-      persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence],
-    });
-  } catch {
-    // Another module may already have initialised Auth for this app instance.
-    return getAuth(app);
-  }
-})();
+export const auth = getAuth(app);
 // Existing conversation attachments still use the Firebase Storage SDK.
 // New Ministry media uploads should use the approved UploadThing flow.
 export const storage = getStorage(app);
