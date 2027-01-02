@@ -25,6 +25,19 @@ const CITIZEN_SAVED_SERVICES_KEY = "ministry:citizen-saved-services:v1";
 const citizenHistoryKey=(uid:string)=>"ministry:citizen-history:v1:"+encodeURIComponent(uid);
 function readCitizenHistory(uid:string):Array<MinistryCloudRequest & {id:string}>{try{const raw=window.localStorage.getItem(citizenHistoryKey(uid));const value=raw?JSON.parse(raw):[];return Array.isArray(value)?value:[]}catch{return []}}
 function saveCitizenHistory(uid:string,items:Array<MinistryCloudRequest & {id:string}>){try{window.localStorage.setItem(citizenHistoryKey(uid),JSON.stringify(items))}catch{}}
+const citizenSnapshotKey=(uid:string)=>"ministry:citizen-account-snapshot:v1:"+encodeURIComponent(uid);
+type CitizenAccountSnapshot={version:1;uid:string;capturedAt:string;name:string;email:string;requests:Array<MinistryCloudRequest & {id:string}>;drafts:Record<string,CitizenEnquiryDraft>;services:MinistryCatalogueService[]};
+function readCitizenSnapshot(uid:string):CitizenAccountSnapshot|null{
+ try{
+  const raw=window.localStorage.getItem(citizenSnapshotKey(uid));if(!raw)return null;
+  const value=JSON.parse(raw) as Partial<CitizenAccountSnapshot>;
+  if(value.version!==1||value.uid!==uid||!Array.isArray(value.requests)||!Array.isArray(value.services)||!value.drafts||typeof value.drafts!=="object")return null;
+  return {version:1,uid,capturedAt:typeof value.capturedAt==="string"?value.capturedAt:"",name:typeof value.name==="string"?value.name:"Citizen",email:typeof value.email==="string"?value.email:"",requests:value.requests.filter(item=>item&&item.citizenId===uid&&typeof item.id==="string"),drafts:value.drafts,services:value.services};
+ }catch{return null}
+}
+function saveCitizenSnapshot(snapshot:CitizenAccountSnapshot){
+ try{window.localStorage.setItem(citizenSnapshotKey(snapshot.uid),JSON.stringify(snapshot));}catch{}
+}
 const emptyDraft:CitizenEnquiryDraft = {fullName:"",email:"",phone:"",message:"",preferredLanguage:"en"};
 const serviceCardDescription=(description:string)=>description.replace(/\s*This is guidance and enquiry support only; it is not an official government fee or confirmation of an application outcome\.?/gi,"").trim();
 
@@ -69,6 +82,11 @@ export default function CitizenAccountPage() {
   if(submittedReference===id){setSubmittedReference("");setEnquiryStage("editing");}
  }
  useEffect(()=>{if(draftStorageUid!==undefined)saveMinistryCitizenDrafts(draftStorageUid,enquiryDrafts);},[draftStorageUid,enquiryDrafts]);
+ useEffect(()=>{
+  const uid=draftStorageUid;
+  if(!uid||!user||auth.currentUser?.uid!==uid)return;
+  saveCitizenSnapshot({version:1,uid,capturedAt:new Date().toISOString(),name:user.name,email:user.email,requests:requests.filter(item=>item.citizenId===uid),drafts:enquiryDrafts,services:ministryServices});
+ },[draftStorageUid,user,requests,enquiryDrafts,ministryServices]);
  useEffect(()=>{try{window.localStorage.setItem(CITIZEN_SAVED_SERVICES_KEY,JSON.stringify(savedServiceIds));}catch{}},[savedServiceIds]);
  const topicServices=ministryServices;
  const visibleServices=topicServices.filter(service=>(service.name+" "+service.description).toLowerCase().includes(serviceQuery.trim().toLowerCase()));
@@ -86,6 +104,7 @@ export default function CitizenAccountPage() {
   const refreshCitizenData=async()=>{
    const uid=auth.currentUser?.uid;
    if(!uid||auth.currentUser?.isAnonymous)return;
+   if(!navigator.onLine){const pending=await loadPendingMinistryCitizenRequests(uid).catch(()=>[]);if(auth.currentUser?.uid===uid)setPendingRequests(pending);return;}
    const [cloudResult,pendingResult]=await Promise.allSettled([loadMyMinistryRequests(uid),loadPendingMinistryCitizenRequests(uid)]);
    if(auth.currentUser?.uid!==uid)return;
    if(cloudResult.status==="fulfilled"){setRequests(cloudResult.value);saveCitizenHistory(uid,cloudResult.value)}
@@ -99,9 +118,18 @@ export default function CitizenAccountPage() {
    if(lastCitizenUid!==undefined&&lastCitizenUid!==nextCitizenUid&&(lastCitizenUid!==null||nextCitizenUid===null)){setSelectedServiceId(null);setEnquiryStage("editing");setSubmittedReference("");}
    lastCitizenUid=nextCitizenUid;
    if(!current||current.isAnonymous){setDraftStorageUid(null);setEnquiryDrafts(loadMinistryCitizenDrafts(null));setUser(null);setRequests([]);void loadPendingMinistryCitizenRequests().then(setPendingRequests).catch(()=>setPendingRequests([]));setAuthReady(true);return;}
-   setDraftStorageUid(current.uid);setEnquiryDrafts(loadMinistryCitizenDrafts(current.uid,current.email));
-   setRequests(readCitizenHistory(current.uid));setPendingRequests([]);setAuthReady(false);
-   setUser({name:current.displayName||"Citizen",email:current.email||""});
+   const cachedSnapshot=readCitizenSnapshot(current.uid);
+   setDraftStorageUid(current.uid);setEnquiryDrafts(cachedSnapshot?.drafts||loadMinistryCitizenDrafts(current.uid,current.email));
+   setRequests(cachedSnapshot?.requests||readCitizenHistory(current.uid));setPendingRequests([]);
+   if(cachedSnapshot?.services.length)setMinistryServices(cachedSnapshot.services);
+   setSavedServiceIds(()=>{try{const raw=window.localStorage.getItem(CITIZEN_SAVED_SERVICES_KEY);const value=raw?JSON.parse(raw):[];return Array.isArray(value)?value.filter((id):id is string=>typeof id==="string"):[];}catch{return [];}});
+   setAuthReady(false);
+   setUser({name:current.displayName||cachedSnapshot?.name||"Citizen",email:current.email||cachedSnapshot?.email||""});
+   if(!navigator.onLine){
+    setAuthReady(true);setError("");
+    void loadPendingMinistryCitizenRequests(current.uid).then(items=>{if(auth.currentUser?.uid===current.uid)setPendingRequests(items);}).catch(()=>{});
+    return;
+   }
    try{
     await refreshCitizenData();
     if(navigator.onLine&&(await loadPendingMinistryCitizenRequests()).length){
