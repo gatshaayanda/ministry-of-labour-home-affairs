@@ -180,8 +180,17 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       }
     };
     void register();
+    let hadController = Boolean(navigator.serviceWorker.controller);
     const onControllerChange = () => {
-      if (reloadForUpdate.current) window.location.reload();
+      // A newly installed worker now activates itself after its shell is safely
+      // cached. Reload an already-controlled PWA once so the new route handler
+      // and matching Next.js application shell are used together.
+      if (reloadForUpdate.current || hadController) {
+        reloadForUpdate.current = false;
+        window.location.reload();
+      } else {
+        hadController = true;
+      }
     };
     navigator.serviceWorker?.addEventListener("controllerchange", onControllerChange);
     if (env.standalone && !embedded) setInstallState("hidden");
