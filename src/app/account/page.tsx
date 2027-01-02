@@ -26,7 +26,7 @@ const citizenHistoryKey=(uid:string)=>"ministry:citizen-history:v1:"+encodeURICo
 function readCitizenHistory(uid:string):Array<MinistryCloudRequest & {id:string}>{try{const raw=window.localStorage.getItem(citizenHistoryKey(uid));const value=raw?JSON.parse(raw):[];return Array.isArray(value)?value:[]}catch{return []}}
 function saveCitizenHistory(uid:string,items:Array<MinistryCloudRequest & {id:string}>){try{window.localStorage.setItem(citizenHistoryKey(uid),JSON.stringify(items))}catch{}}
 const citizenSnapshotKey=(uid:string)=>"ministry:citizen-account-snapshot:v1:"+encodeURIComponent(uid);
-type CitizenAccountSnapshot={version:1;uid:string;capturedAt:string;name:string;email:string;requests:Array<MinistryCloudRequest & {id:string}>;drafts:Record<string,CitizenEnquiryDraft>;services:MinistryCatalogueService[]};
+type CitizenAccountSnapshot={version:1;uid:string;capturedAt:string;name:string;email:string;requests:Array<MinistryCloudRequest & {id:string}>;drafts:Record<string,CitizenEnquiryDraft>;savedServiceIds:string[];services:MinistryCatalogueService[]};
 function readCitizenSnapshot(uid:string):CitizenAccountSnapshot|null{
  try{
   const raw=window.localStorage.getItem(citizenSnapshotKey(uid));if(!raw)return null;
@@ -85,8 +85,8 @@ export default function CitizenAccountPage() {
  useEffect(()=>{
   const uid=draftStorageUid;
   if(!uid||!user||auth.currentUser?.uid!==uid)return;
-  saveCitizenSnapshot({version:1,uid,capturedAt:new Date().toISOString(),name:user.name,email:user.email,requests:requests.filter(item=>item.citizenId===uid),drafts:enquiryDrafts,services:ministryServices});
- },[draftStorageUid,user,requests,enquiryDrafts,ministryServices]);
+  saveCitizenSnapshot({version:1,uid,capturedAt:new Date().toISOString(),name:user.name,email:user.email,requests:requests.filter(item=>item.citizenId===uid),drafts:enquiryDrafts,savedServiceIds,services:ministryServices});
+ },[draftStorageUid,user,requests,enquiryDrafts,savedServiceIds,ministryServices]);
  useEffect(()=>{try{window.localStorage.setItem(CITIZEN_SAVED_SERVICES_KEY,JSON.stringify(savedServiceIds));}catch{}},[savedServiceIds]);
  const topicServices=ministryServices;
  const visibleServices=topicServices.filter(service=>(service.name+" "+service.description).toLowerCase().includes(serviceQuery.trim().toLowerCase()));
@@ -122,7 +122,7 @@ export default function CitizenAccountPage() {
    setDraftStorageUid(current.uid);setEnquiryDrafts(cachedSnapshot?.drafts||loadMinistryCitizenDrafts(current.uid,current.email));
    setRequests(cachedSnapshot?.requests||readCitizenHistory(current.uid));setPendingRequests([]);
    if(cachedSnapshot?.services.length)setMinistryServices(cachedSnapshot.services);
-   setSavedServiceIds(()=>{try{const raw=window.localStorage.getItem(CITIZEN_SAVED_SERVICES_KEY);const value=raw?JSON.parse(raw):[];return Array.isArray(value)?value.filter((id):id is string=>typeof id==="string"):[];}catch{return [];}});
+   setSavedServiceIds(()=>{if(cachedSnapshot)return cachedSnapshot.savedServiceIds;try{const raw=window.localStorage.getItem(CITIZEN_SAVED_SERVICES_KEY);const value=raw?JSON.parse(raw):[];return Array.isArray(value)?value.filter((id):id is string=>typeof id==="string"):[];}catch{return [];}});
    setAuthReady(false);
    setUser({name:current.displayName||cachedSnapshot?.name||"Citizen",email:current.email||cachedSnapshot?.email||""});
    if(!navigator.onLine){
