@@ -51,7 +51,7 @@ self.addEventListener("notificationclick", (event) => {
   }));
 });
 
-const CACHE_VERSION = "ministry-os-shell-v18";
+const CACHE_VERSION = "ministry-os-shell-v19";
 const MEDIA_CACHE = "ministry-os-media-v4";
 const SHELL_CACHE = CACHE_VERSION;
 const STATIC_LIMIT = 100;
@@ -59,7 +59,7 @@ const PUBLIC_PAGE_LIMIT = 12;
 const MEDIA_LIMIT = 24;
 const MEDIA_MAX_BYTES = 4 * 1024 * 1024;
 const MEDIA_HOSTS = ["images.unsplash.com", "utfs.io", "ufs.sh"];
-const APP_SHELL = ["/", "/account", "/offline", "/offline/account", "/admin", "/admin/news", "/news", "/patterns", "/iphone-install", "/iphone-install.svg", "/ministry-icon.svg", "/manifest.webmanifest"];
+const APP_SHELL = ["/", "/account", "/offline", "/admin", "/admin/news", "/news", "/patterns", "/iphone-install", "/iphone-install.svg", "/ministry-icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -76,7 +76,7 @@ async function precacheShell() {
   const discovered = new Set();
 
   for (const path of APP_SHELL) {
-    const required = path === "/" || path === "/account" || path === "/offline" || path === "/offline/account" || path === "/admin" || path === "/news";
+    const required = path === "/" || path === "/account" || path === "/offline" || path === "/admin" || path === "/news";
     try {
       const request = new Request(path, { cache: "reload" });
       const response = await fetch(request);
@@ -294,7 +294,7 @@ async function networkFirstNavigation(request, event) {
     try {
       const cache = await caches.open(SHELL_CACHE);
       const path = new URL(request.url).pathname;
-      if (path === "/account") return await cache.match("/account") || await cache.match("/offline/account") || Response.error();
+      if (path === "/account") return await cache.match("/account") || Response.error();
       if (path === "/news") return await cache.match("/news") || await cache.match("/") || Response.error();
       if (path.startsWith("/news/")) {
         const slug = path.slice("/news/".length).split("/")[0];
@@ -324,6 +324,12 @@ self.addEventListener("fetch", event => {
   if (url.pathname.startsWith("/api/")) return;
 
   const isNavigation = request.mode === "navigate" || request.headers.get("accept")?.includes("text/html");
+  // The legacy offline-account URL is only an entry point, never a second account
+  // experience. Canonicalise it to the one Citizen Account route before navigation.
+  if (isNavigation && url.pathname === "/offline/account") {
+    event.respondWith(Response.redirect(new URL("/account", self.location.origin), 302));
+    return;
+  }
   const isPrivate = /^\/(?:account|requests|orders|admin|invite)(?:\/|$)/.test(url.pathname);
 
   // Private/member routes are network-only. Never serve a cached account/request page as
