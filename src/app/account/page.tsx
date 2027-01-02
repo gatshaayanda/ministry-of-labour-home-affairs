@@ -32,7 +32,7 @@ function readCitizenSnapshot(uid:string):CitizenAccountSnapshot|null{
   const raw=window.localStorage.getItem(citizenSnapshotKey(uid));if(!raw)return null;
   const value=JSON.parse(raw) as Partial<CitizenAccountSnapshot>;
   if(value.version!==1||value.uid!==uid||!Array.isArray(value.requests)||!Array.isArray(value.services)||!value.drafts||typeof value.drafts!=="object")return null;
-  return {version:1,uid,capturedAt:typeof value.capturedAt==="string"?value.capturedAt:"",name:typeof value.name==="string"?value.name:"Citizen",email:typeof value.email==="string"?value.email:"",requests:value.requests.filter(item=>item&&item.citizenId===uid&&typeof item.id==="string"),drafts:value.drafts,services:value.services};
+  return {version:1,uid,capturedAt:typeof value.capturedAt==="string"?value.capturedAt:"",name:typeof value.name==="string"?value.name:"Citizen",email:typeof value.email==="string"?value.email:"",requests:value.requests.filter(item=>item&&item.citizenId===uid&&typeof item.id==="string"),drafts:value.drafts,savedServiceIds:Array.isArray(value.savedServiceIds)?value.savedServiceIds.filter((id):id is string=>typeof id==="string"):[],services:value.services};
  }catch{return null}
 }
 function saveCitizenSnapshot(snapshot:CitizenAccountSnapshot){
