@@ -64,8 +64,11 @@ const APP_SHELL = ["/", "/account", "/offline", "/admin", "/admin/news", "/news"
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     await precacheShell();
-    // Keep updates waiting until the user chooses Refresh in the app's update notice.
-    // First installation still activates normally because there is no prior controller.
+    // Activate the worker that contains the canonical Citizen Account route as soon
+    // as its complete shell is cached. A waiting worker would leave installed PWAs
+    // controlled by the older worker, which can still route citizens to the legacy
+    // reduced offline-account screen.
+    await self.skipWaiting();
   })());
 });
 
@@ -326,8 +329,16 @@ self.addEventListener("fetch", event => {
   const isNavigation = request.mode === "navigate" || request.headers.get("accept")?.includes("text/html");
   // The legacy offline-account URL is only an entry point, never a second account
   // experience. Canonicalise it to the one Citizen Account route before navigation.
-  if (isNavigation && url.pathname === "/offline/account") {
-    event.respondWith(Response.redirect(new URL("/account", self.location.origin), 302));
+  if (isNavigation && /^\/offline\/account\/?$/.test(url.pathname)) {
+    const canonical = new URL(url.href);
+    canonical.pathname = "/account";
+    event.respondWith(Response.redirect(canonical, 302));
+    return;
+  }
+  if (isNavigation && url.pathname === "/account/") {
+    const canonical = new URL(url.href);
+    canonical.pathname = "/account";
+    event.respondWith(Response.redirect(canonical, 302));
     return;
   }
   const isPrivate = /^\/(?:account|requests|orders|admin|invite)(?:\/|$)/.test(url.pathname);
