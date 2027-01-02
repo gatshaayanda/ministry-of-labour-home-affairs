@@ -26,7 +26,7 @@ const requiredAccountMarkers = [
   'A personal place to continue your Ministry enquiries, keep useful services close and find your next step.',
   'CITIZEN ACCOUNT / BOTSWANA',
   'SUBMITTED ENQUIRIES',
-  'CONTINUE WHERE YOU LEFT OFF',
+  'PICK UP WHERE YOU LEFT OFF',
   'YOUR SHORTLIST',
   'SUBMITTED ENQUIRIES',
   'ENQUIRY DRAFTS',
